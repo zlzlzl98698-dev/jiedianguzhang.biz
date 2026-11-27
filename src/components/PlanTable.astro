@@ -1,0 +1,52 @@
+---
+import { renderInlineMarkdown } from '@/utils/inlineMarkdown';
+import type { BrandPlan } from '@/data/brands/types';
+
+interface Props {
+  brandName: string;
+  plans: BrandPlan[];
+  note?: string;
+}
+
+const { brandName, plans, note } = Astro.props;
+---
+
+<section class="my-6">
+  <h2 class="text-xl font-bold text-slate-900 mb-3">{brandName} 套餐价格与流量成本表</h2>
+  {plans.length === 0 ? (
+    <div class="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+      现有资料不足以列出 {brandName} 的当期完整套餐明细表（仅保留历史起步价记录），本站不予推演补全，标注为「待核实」。
+    </div>
+  ) : (
+    <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+      <table class="w-full text-left border-collapse text-xs sm:text-sm">
+        <thead>
+          <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-700 whitespace-nowrap">
+            <th class="py-2.5 px-3">套餐名称</th>
+            <th class="py-2.5 px-3">计费周期</th>
+            <th class="py-2.5 px-3 font-mono">标注价格</th>
+            <th class="py-2.5 px-3 font-mono">流量 / 周期</th>
+            <th class="py-2.5 px-3 font-mono">每 GB 成本</th>
+            <th class="py-2.5 px-3">口径备注</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+          {plans.map((plan) => (
+            <tr class="hover:bg-slate-50/70">
+              <td class="py-2.5 px-3 font-medium text-slate-900 whitespace-nowrap">{plan.name}</td>
+              <td class="py-2.5 px-3 text-slate-700 whitespace-nowrap">{plan.billingCycle}</td>
+              <td class="py-2.5 px-3 font-mono font-semibold text-slate-900 whitespace-nowrap">¥{plan.priceCny}</td>
+              <td class="py-2.5 px-3 font-mono text-slate-700 whitespace-nowrap">{plan.trafficLabel}</td>
+              <td class="py-2.5 px-3 font-mono text-blue-700 whitespace-nowrap">{plan.costPerGb || '—'}</td>
+              <td class="py-2.5 px-3 text-xs text-slate-500 min-w-[200px]">
+                {plan.monthlyEquivalent && <span class="block text-slate-700">{plan.monthlyEquivalent}</span>}
+                {plan.note && <span>{plan.note}</span>}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )}
+  <p class="mt-2 text-xs text-slate-500" set:html={renderInlineMarkdown(note || '注：以上价格源于公开品牌档案整理，非实时自动抓取价格；年付折合月均成本不等于单月月付购买价，下单前请以官网结账页为准。')} />
+</section>

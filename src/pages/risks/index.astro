@@ -1,0 +1,548 @@
+---
+import PillarShell, { type PillarHeading } from '@/components/pillar/PillarShell.astro';
+import PillarFaq, { type FaqItem } from '@/components/pillar/PillarFaq.astro';
+import AnswerSummary from '@/components/AnswerSummary.astro';
+import BrandCard from '@/components/BrandCard.astro';
+import AffiliateDisclosure from '@/components/AffiliateDisclosure.astro';
+import SourceNote from '@/components/SourceNote.astro';
+import { ALL_BRANDS, PRIMARY_BRAND, TIER1_PROMO_BRANDS } from '@/data/brands';
+import { getTopicsByPillar } from '@/data/pillars';
+import { SITE } from '@/data/site';
+import { renderInlineMarkdown, stripInlineMarkdown } from '@/utils/inlineMarkdown';
+import conflictsData from '../../../data/seo/data-conflicts.json';
+
+const topics = getTopicsByPillar('risks');
+
+const headings: PillarHeading[] = [
+  { slug: 'risks-answer', text: '一、服务风险识别与信息分级核心原则' },
+  { slug: 'outage-vs-shutdown', text: '二、如何客观区分「临时技术故障」与「停止运营跑路」' },
+  { slug: 'verify-status', text: '三、如何交叉核实品牌当前真实运营状态' },
+  { slug: 'high-risk-models', text: '四、四大高风险收费模式、长期锁定与异常话术拆解' },
+  { slug: 'refund-payment', text: '五、退款条款边界、支付安全与消费证据保存规范' },
+  { slug: 'security-privacy', text: '六、机场流量加密边界、订阅泄露止损与客户端供应链安全' },
+  { slug: 'archive-risk-notes', text: '七、本站品牌档案里的历史记录、异常链接与冲突透明清单' },
+  { slug: 'backup-migration', text: '八、服务疑似中断后的应急处置与异构替代迁移指南' },
+  { slug: 'subtopics', text: '九、延伸阅读：风险与替代 13 大决策专题' },
+  { slug: 'faq', text: '十、机场风险与替代决策高频 FAQ（15 问）' },
+];
+
+const historicalBrands = ALL_BRANDS.filter((b) => b.promoTier === 'historical');
+const anomalyBrands = ALL_BRANDS.filter((b) => b.affiliateStatus === 'format-anomaly');
+
+const faqItems: FaqItem[] = [
+  {
+    q: '发现机场节点今天突然全部连不上了，我怎么判断是暂时故障还是已经跑路？',
+    a: '切勿在断连后数小时内仅凭群聊情绪贴就定性「跑路」。可观测的科学核查分七个维度：① 官网主域打不开时，备用域名/发布页/官方公告频道是否仍在更新通知；② 是否为特定地区宽带干扰（用手机 5G 热点测或核对不同协议）；③ 客服工单通道是否仍在正常回复；④ 是否恰好发生在重大节点/面板升级期；⑤ 订阅 URL 返回是 404/重置 Token 还是整个服务器彻底失联。通常持续观察 72 小时以上且一切公告/面板/客服彻底消失无回应，才属于高概率停服失联。',
+    note: '参见正文「临时故障 vs 停止运营 7 项鉴别表」。',
+  },
+  {
+    q: '网上的「跑路预警清单」和社交群传闻可信吗？如何识别客观事实？',
+    a: '极需谨慎对待匿名群聊情绪贴。很多传闻会把竞争对手抹黑、个别用户因合租超设备封号引发的投诉、或是仅因旧域名遭国内阻断打不开而尚未找到发布页的情况渲染成「跑路」。在本站规范里，严格将信息区分为五级：「已核实事实」「官方公告」「用户反馈」「历史事件」与「待核实情况」，不凭孤立传闻直接定性任何品牌欺诈或跑路。',
+  },
+  {
+    q: '买机场如果中途用得不爽或者断联了，能按剩余天数申请退款吗？',
+    a: '几乎不能。虚拟网络租赁服务在行业内属于消耗型数字权益，一旦订阅下发生成，绝大多数品牌（例如光速云等均在公开说明中明确写明）采用「不支持无理由退款」的条款，且支付渠道通常无法像电商实物退货那样强制原路撤回。控制亏损的唯一可靠途径是：首单永远只买最低起付周期（单月月付 ¥15–¥27）而非年付或三年付。',
+  },
+  {
+    q: '为什么说「两年付/三年付超低折上折」和「永久无限流量几十元」是最危险的信号？',
+    a: '因为跨境物理专线带宽和海外落地 IP 是按月持续向运营商结算成本的刚性支出。若服务商推出显著低于持续运维成本的极低价「永久会员」或强推「三年付折合每月不到几元」的大额预收活动，在商业逻辑上极易演变成用后续新进资金补贴前期带宽窟窿的脆弱结构，一旦新增放缓或上游成本波动就面临资金链断裂。',
+  },
+  {
+    q: '把我的订阅链接发给朋友试一试，或者贴到网上给网友帮忙调试配置有多大危害？',
+    a: '危害极高！你的完整订阅 URL 末尾携带了等价于「账号+密码合一密钥」的专属 Token。任何拿到链接的人无需登录你的官网邮箱，就可以把全部节点直接导入自己电脑消耗你的套餐流量，甚至同时并发连接导致你的账号因触发异地多人风控被服务商封禁。如果误发，应立即登录官网点击「重置订阅链接（Reset Token）」作废旧地址！',
+  },
+  {
+    q: '用机场访问 HTTPS 网银、工作后台或输入账号密码，机场运营方看得到我的明文密码吗？',
+    a: '正常情况下**看不到加密内容本身**。现代绝大多数网站强制采用 HTTPS（浏览器地址栏有锁标），TLS 加密发生在你的浏览器和目标网站服务器之间（端到端加密），中转节点服务端看到的是经过二次加密的乱码字节流，它能够知晓的元数据主要是「你请求连接的域名（SNI/DNS）与连接时长/字节量」。唯一能窥探明文密码的高危漏洞是你主动手动在系统信任并安装了来自不明渠道的 MITM 抓包根证书。',
+  },
+  {
+    q: '如何避免下载到被恶意篡改投毒的「假 Clash / 假小火箭」客户端？',
+    a: '严格执行三条铁律：① 绝不在搜索引擎竞价广告结果或贴吧网盘群文件里下载任何所谓的「绿色汉化高速安装包」；② 只认准本项目 客户端实体库 中核实列出的 GitHub 官方仓库路径（或核查 Release SHA256），不随便降级或安装停止维护的旧软件「二改版」；③ 苹果端切勿将来源不明的共享 Apple ID 登录到系统顶部 iCloud 设置，谨防被远程锁机勒索。',
+  },
+  {
+    q: '发现原服务商彻底停服后，已经冲的余额或年付还能挽回吗？下单时留什么证据有用？',
+    a: '跨境虚拟订阅服务一旦失联停止运营，消费者维权挽回资金的实际概率极低。尽管如此，日常购买时养成保存「订单流水号、支付渠道交易单号、官网截图与沟通工单截图」的习惯，在遇到第三方收款网关争议期或发起平台风控申诉时仍有辅助作用。更务实的方案始终是小额月付控制最大敞口损失，不赌长周期。',
+  },
+  {
+    q: '为什么不能用「同一个团队换了个名字出的关联品牌」作为自己的主力备用机场？',
+    a: '如果两家品牌背后的老板、上游专线网关机房甚至面板集群都是同一个基础设施架构（即同构风险），一旦某个关键机房光缆割接或上游团队遭遇不可抗力，这两家就会在同一分钟内全部挂掉。真正的有效灾备必须是「异构备用」——首选与主力不同传输协议、不同运营团队成立时期、甚至入口地区与客户端形式互补的第二家（例如主力 Clash 专线月付 + 备用另一老牌/新锐不限时小包）。',
+  },
+  {
+    q: '档案里灵动云、浪网、EdgeNova 被标为「历史档案（Historical）」，云界线等被标「format-anomaly」该怎么理解？',
+    a: '这正是本站「透明归档」机制的体现：灵动云、浪网、EdgeNova 数据采集自 2026-08-09 旧批次（部分表格含图片遮挡或优惠码待核），尚未做当季重新实测验证，因此诚实留档并禁止直接推荐；云界线、环球梯、榴莲云则是原文记录的推广入口缺少前端 `#` 或 `/`，本站按不篡改原始记录原则标记 `format-anomaly` 提示用户跳转前慎重核实，并不代表直接认定它们已停止运行。',
+  },
+  {
+    q: '从一家不再好用的旧机场平滑迁移到新替代服务，有哪几步可以不断档切换？',
+    a: '五步无痛迁移：① 在新候选品牌的单月套餐下单前，不要卸载旧环境配置；② 在同一款支持多配置切换的开源客户端（如 Clash Verge Rev/Shadowrocket）内新建第二条 Profile 导入新订阅；③ 用 3–7 天对比晚高峰表现和 AI/流媒体实际需求；④ 把旧配置的自定义直连分流覆写规则同步复制进新规则模板；⑤ 确认旧套餐剩余流量耗尽或到期后停止续费并删除旧订阅。',
+  },
+  {
+    q: '做跨国重要线上会议、外贸收单或紧急考研提交作业，单靠一家最贵的专线机场保险吗？',
+    a: '单点基础设施永远存在概率性波动风险。对于哪怕 1 小时断网都会带来重大商业或学业损失的场景，合理的配置方案永远不是「把钱全花在一家昂贵三年套餐」，而是「主力月付专线 + 备选一套不过期一次性流量包（如 100GB–247GB ¥99–¥147 级异构备用）」组合，双活成本每月摊下来通常多花不到 ¥8–¥10，却能消除绝大部分突发风险。',
+  },
+  {
+    q: '发现原机场主域名在本地打不开时，怎么安全地找回官方新地址而不掉入高仿钓鱼网站？',
+    a: '千万不要直接在百度、必应或 Google 随意搜索机场名字然后点击靠前的推广网站——高仿钓鱼站极其擅长购买热门机场品牌词投放假登录页盗取账号与收银资金！最安全的寻回路径只有两条：一是打开你初次购买时收藏在书签里的官方「防迷路发布页」；二是在本地电子邮箱里查找当初官方发送的账单通知或注册验证邮件里附带的原始公告入口。',
+  },
+  {
+    q: '为什么部分品牌存在跨批次资料冲突（例如 59GB vs 69GB 或两个不同优惠码），这代表诈骗吗？',
+    a: '绝大多数口径冲突来自品牌自身迭代调价、摘要文章编辑滞后或不同批次汇总文档采集时间差（例如本站如实收录的 C-001 至 C-016）。它提示信息存在待核对偏差，要求你在付款前在官方结账界面当场确认最新显示参数；本知识库将此类冲突全部透明披露而非单方删去，恰恰是为了保护用户知情权而不被过时摘要误导。',
+  },
+  {
+    q: '在预算允许的情况下，推荐几条最稳妥的消费级防坑安全铁律？',
+    a: '浓缩为四句话：① 无论多老的品牌首单也只选月付（或最小可控档位）实测自家宽带晚高峰；② 不碰低价无限量与三年超长预收；③ 用「独立小号邮箱 + 不保存支付凭据 + 第三方开源客户端」把账户与终端风险降到最低；④ 对工作流不可断网的人群，永远备一套不同底层传输架构的异构不过期小包随时兜底。',
+  },
+];
+
+const schemas = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: '机场服务风险评估、安全边界与备用替代方案决策中心',
+    url: `${SITE.url}/risks/`,
+    description:
+      '基于五级可核实信息分级，提供临时故障与跑路失联鉴别矩阵、高危营销陷阱剖析、退款支付与订阅 Token 安全、异构灾备选型与平稳迁移教程。',
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqItems.map((f) => ({
+      '@type': 'Question',
+      name: stripInlineMarkdown(f.q),
+      acceptedAnswer: { '@type': 'Answer', text: stripInlineMarkdown(f.a) },
+    })),
+  },
+];
+---
+
+<PillarShell
+  title="风险与替代方案 — 机场跑路鉴别、服务中断排查、避坑与异构备用选型 | 节点故障"
+  description="客观区分暂时性网络故障与服务终止风险，覆盖高风险收费模式、退款条款边界、订阅泄露重置、第三方客户端安全与主力+备用异构替代迁移指引。"
+  breadcrumbName="风险与替代"
+  breadcrumbHref="/risks/"
+  headings={headings}
+  structuredData={schemas}
+  quickActionLabel="断联时先排查本地网络与时钟 →"
+  quickActionHref="/troubleshooting/"
+>
+  <article class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 lg:p-10 space-y-8 prose-article">
+    <header class="pb-6 border-b border-slate-200 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span class="px-2.5 py-1 rounded bg-blue-50 text-blue-800 border border-blue-200 font-mono text-xs font-semibold">
+          PILLAR 10 · RISK IDENTIFICATION & FALLBACK DECISION · AUDIT READY
+        </span>
+        <span class="text-xs font-mono text-slate-500">合规与档案核对：{SITE.verifiedAt}</span>
+      </div>
+      <h1 class="text-2xl sm:text-4xl font-bold text-slate-900 tracking-tight leading-tight">
+        机场服务风险评估、信息核实规范与平滑替代方案决策中心
+      </h1>
+      <p class="text-base text-slate-600 leading-relaxed !mb-0">
+        在代理服务行业，由于信息高度不对称，消费者极易在两个极端间摇摆：要么看到「三年付超级特惠」「一分体验无限流量」盲目重仓，要么在节点偶然断网半天时就被社交媒体恐慌情绪带动误判跑路。本专题以可核查证据为核心，建立起「状态鉴别 → 消费防坑 → 隐私止损 → 异构备用替代」完整防御决策框架。
+      </p>
+    </header>
+
+    <!-- 1. AnswerSummary & 5-Level Fact Classification -->
+    <section id="risks-answer" class="!mt-6 space-y-4">
+      <AnswerSummary
+        title="风险评估与替代决策核心结论（Answer-First）"
+        tag="事实核查 · 不轻信传闻"
+        answer="面对服务波动、停服风险与选型避坑，本站坚持三条刚性铁律：① 不将单次节点超时、域名前端屏蔽或面板更新直接定性为「跑路或欺诈」，一切高风险判断必须依据公开公告、失联周期与多维核实记录；② 虚拟网络租赁普遍不支持无理由退款，因此最低成本且最可靠的防坑机制就是「首购仅选月付、绝不碰高折超长两年/三年付及低价无限包」；③ 关键工作与学业用户必须通过「主力 + 不同架构异构备用」组合对抗单点故障，而不是把筹码全押在同一家服务商。"
+        conditions={[
+          '风险与档案说明严格区分为「已核实事实」「官方公告」「用户反馈」「历史事件」「待核实情况」五个维度，不编造无出处负面结论。',
+          '若怀疑订阅链接曾经泄露，应立即到品牌面板后台点击重置订阅 Token。',
+        ]}
+      />
+
+      <h2>一、五级信息可信度分级规范与行业风险全景</h2>
+      <p>
+        购买及长期使用网络代理服务的风险，主要分布在四个维度：<strong>资金沉没风险（停服/不退款）、连接中断风险（阻断/上行故障）、数据隐私风险（订阅泄露/假客户端木马）和信息误导风险（年付假口径/虚假宣传）</strong>。在审核或查阅任何风险报告前，我们强制使用下表五级证据尺度来划分事实：
+      </p>
+      <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white not-prose">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-200 font-semibold text-slate-700">
+              <th class="py-2.5 px-4 whitespace-nowrap">信息分级标签</th>
+              <th class="py-2.5 px-4 whitespace-nowrap">认定门槛与依据示例</th>
+              <th class="py-2.5 px-4 whitespace-nowrap">读者参考决策权重</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <tr>
+              <td class="py-2 px-4 font-semibold text-emerald-800 whitespace-nowrap">1. 已核实事实</td>
+              <td class="py-2 px-4 text-slate-700">经过公开存档原图、可复现链接结构审计（如 <code>C-014</code> 链接格式缺 <code>#</code>）或条款原文比对确证。</td>
+              <td class="py-2 px-4 text-slate-600">高权重：直接作为选型排除或警示刚性条件。</td>
+            </tr>
+            <tr>
+              <td class="py-2 px-4 font-semibold text-blue-800 whitespace-nowrap">2. 官方公告</td>
+              <td class="py-2 px-4 text-slate-700">服务商官网面板弹窗、官方通知频道公布的节点迁移、停服清退或新备用域名说明。</td>
+              <td class="py-2 px-4 text-slate-600">高权重：可用于立刻确认究竟是维护停摆还是切换迁移。</td>
+            </tr>
+            <tr>
+              <td class="py-2 px-4 font-semibold text-slate-800 whitespace-nowrap">3. 历史事件记录</td>
+              <td class="py-2 px-4 text-slate-700">如 2026-08-09 旧批次收录档案快照、既往冲突差异合并记录（Firefly 并档等）。</td>
+              <td class="py-2 px-4 text-slate-600">对照参考：需结合最新核查时间判断时效变化。</td>
+            </tr>
+            <tr>
+              <td class="py-2 px-4 font-semibold text-amber-800 whitespace-nowrap">4. 用户反馈</td>
+              <td class="py-2 px-4 text-slate-700">来自社群关于晚高峰特定宽带速度卡顿、工单回复快慢的主观使用反馈。</td>
+              <td class="py-2 px-4 text-slate-600">辅助参考：不以孤立个案否定或证实全盘服务质量。</td>
+            </tr>
+            <tr>
+              <td class="py-2 px-4 font-semibold text-orange-800 whitespace-nowrap">5. 待核实情况</td>
+              <td class="py-2 px-4 text-slate-700">尚未复验的新域名变更、未截全日期图片或数值雷同条目（如 C-003/C-016）。</td>
+              <td class="py-2 px-4 text-slate-600">谨慎止步：在新一轮验证完成前暂缓重仓投入。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 2. Outage vs Shutdown -->
+    <section id="outage-vs-shutdown" class="space-y-4">
+      <h2>二、如何客观区分「临时技术故障」与「停止运营跑路」</h2>
+      <p>
+        机场节点全红、官网突然打不开时，极易引发焦虑误判。请按照以下 7 项工程指标对照核查（深度流程见 <a href="/risks/outage-vs-shutdown/">故障与停止运营的区别</a> 与 <a href="/risks/service-outage/">机场服务中断排查</a>）：
+      </p>
+      <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white not-prose">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-200 font-semibold text-slate-700">
+              <th class="py-3 px-4 whitespace-nowrap">鉴别观察项</th>
+              <th class="py-3 px-4 whitespace-nowrap">大概率属「临时故障 / 维护 / 换域」</th>
+              <th class="py-3 px-4 whitespace-nowrap">高度预警「停止运营 / 跑路风险」</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <tr>
+              <td class="py-2 px-4 font-semibold text-slate-900 whitespace-nowrap">1. 官网与发布页状态</td>
+              <td class="py-2 px-4 text-slate-700">仅主域名国内直连打不开，但挂辅助网络或访问备用发布页立刻能正常打开后台面板。</td>
+              <td class="py-2 px-4 text-slate-700">国内外所有线路下官网主备域名全部 404/服务器停机解析撤销。</td>
+            </tr>
+            <tr>
+              <td class="py-2 px-4 font-semibold text-slate-900 whitespace-nowrap">2. 官方公告通知渠道</td>
+              <td class="py-2 px-4 text-slate-700">频道在 24 小时内发布了「入口维护、被阻断切新节点、正在更新证书」公告。</td>
+              <td class="py-2 px-4 text-slate-700">群聊全面禁言踢人、公告频道清空全部历史消息或突然注销账号。</td>
+            </tr>
+            <tr>
+              <td class="py-2 px-4 font-semibold text-slate-900 whitespace-nowrap">3. 节点表现形态</td>
+              <td class="py-2 px-4 text-slate-700">部分地区/协议仍通（如香港异常但美国/日本正常，或需重新拉取更新订阅）。</td>
+              <td class="py-2 px-4 text-slate-700">全球全部节点无论哪个区、哪个端口连续多日完全无任何握手回包。</td>
+            </tr>
+            <tr>
+              <td class="py-2 px-4 font-semibold text-slate-900 whitespace-nowrap">4. 订阅请求响应特征</td>
+              <td class="py-2 px-4 text-slate-700">提示 403/502（短暂过载/WAF）或拉回后立刻多出一批新备用节点。</td>
+              <td class="py-2 px-4 text-slate-700">面板彻底无响应且后台工单无人问津持续 72 小时以上。</td>
+            </tr>
+            <tr>
+              <td class="py-2 px-4 font-semibold text-slate-900 whitespace-nowrap">5. 故障前促销异动</td>
+              <td class="py-2 px-4 text-slate-700">保持一贯正常的定价结构，未突发违背常理的超低价清仓活动。</td>
+              <td class="py-2 px-4 text-slate-700">停服前数周突然密集发「全场 2 折三年付、充 100 送 300 限时清仓」大额圈钱广告。</td>
+            </tr>
+            <tr>
+              <td class="py-2 px-4 font-semibold text-slate-900 whitespace-nowrap">6. 本地环境交叉验证</td>
+              <td class="py-2 px-4 text-slate-700">改用手机 5G 热点或核对本地时钟/DNS 后瞬间全部恢复连接。</td>
+              <td class="py-2 px-4 text-slate-700">已完全排除本地网、时间与客户端问题，不同宽带及多地区用户统一失联。</td>
+            </tr>
+            <tr>
+              <td class="py-2 px-4 font-semibold text-slate-900 whitespace-nowrap">7. 客服工单与邮件反馈</td>
+              <td class="py-2 px-4 text-slate-700">虽然高峰回复慢但仍有真人/公告响应，甚至提供补偿延期天数。</td>
+              <td class="py-2 px-4 text-slate-700">全部客服支持邮箱退信或账号被删除，同时支付接口却意外依然保持收款。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 3. Verify Operational Status -->
+    <section id="verify-status" class="space-y-4">
+      <h2>三、如何交叉核实品牌当前真实运营状态</h2>
+      <p>
+        无论是打算入手新品牌，还是手中老机场突然卡顿，养成四步验证运营状态的好习惯能省去大量猜测：
+      </p>
+      <ol>
+        <li><strong>收藏独立防迷路「发布页」与官方支持邮箱</strong>：机场由于政策及域名污染原因经常启用新域名（<code>.com</code> 换 <code>.net</code>/<code>.cc</code>）。买单前首先在后台查找「官方导航发布页」存进书签，不要用一次失效的主域名草率下定论。</li>
+        <li><strong>看最新评测核实日期与更新痕迹</strong>：对照本站 <a href="/brands/">机场品牌库</a> 中的 <code>verifiedAt</code> 日期与实测截图时间戳；对于标注仅留存历史批次数据的条目，必须亲手访问官网面板观察最新公告和工单活跃时间。</li>
+        <li><strong>充值前用小额注册测试面板健壮性</strong>：注册账号后，先观察后台「工单系统、知识库帮助文档与订阅下发速度」是否维护精细，切忌一上来就在页面简陋残缺的站点冲动氪金。</li>
+        <li><strong>切忌停服故障期急于找「最便宜代替品」重复踩坑</strong>：优先对照五维度风险标准，先跑一次本地排除，再按 72 小时观察线决定后续消费预算。</li>
+      </ol>
+
+      <h3>2.1 突发断联 72 小时理性处置与核查时间轴</h3>
+      <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white not-prose">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-200 font-semibold text-slate-700">
+              <th class="py-2.5 px-4 whitespace-nowrap">断联持续阶段</th>
+              <th class="py-2.5 px-4 whitespace-nowrap">关键核对动作</th>
+              <th class="py-2.5 px-4 whitespace-nowrap">理性决策结论边界</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <tr>
+              <td class="py-2 px-4 font-mono font-bold text-slate-900 whitespace-nowrap">0 – 2 小时</td>
+              <td class="py-2 px-4 text-slate-700">跑本地 <a href="/diagnose/" class="text-blue-700 underline">8 步诊断</a>、对系统时钟、切换 5G 热点与非主流协议节点测试、重新更新一次订阅。</td>
+              <td class="py-2 px-4 text-slate-600">超过半数断连属于本机冲突、端口占用或临时节点轮换，不构成任何跑路依据。</td>
+            </tr>
+            <tr>
+              <td class="py-2 px-4 font-mono font-bold text-slate-900 whitespace-nowrap">2 – 24 小时</td>
+              <td class="py-2 px-4 text-slate-700">通过备用网络打开官网/防迷路发布页，查阅站内公告栏、官方通知频道及工单面板系统状态。</td>
+              <td class="py-2 px-4 text-slate-600">如公告说明「机房光缆维护 / 入口被屏蔽切换新域」，耐心切换新下发节点并临时启用异构备胎。</td>
+            </tr>
+            <tr>
+              <td class="py-2 px-4 font-mono font-bold text-amber-800 whitespace-nowrap">24 – 72 小时</td>
+              <td class="py-2 px-4 text-slate-700">跨多个运营商/多设备验证均彻底失效，且旧域名、备用域名与官方频道均无任何运维公告或直接清空。</td>
+              <td class="py-2 px-4 text-slate-600">升级为高危观察状态：立即停止续费并保全订单及支付流水截图，全面切至备用通道保障自身工作不断档。</td>
+            </tr>
+            <tr>
+              <td class="py-2 px-4 font-mono font-bold text-red-700 whitespace-nowrap">72 小时以上完全失联</td>
+              <td class="py-2 px-4 text-slate-700">后台域名解析撤销、工单全部无人接管且所有官方渠道同步下线无痕。</td>
+              <td class="py-2 px-4 text-slate-600">按实质停止服务启动平滑迁移替代方案，切记在下一品牌选型时严格限定月付小额试错止损上限。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 4. High Risk Models & Pitfalls -->
+    <section id="high-risk-models" class="space-y-4">
+      <h2>四、四大高风险收费模式、长期锁定与异常话术拆解</h2>
+      <p>
+        总结全行业停服事故与用户亏损案例，80% 以上资金踩坑集中在这四种特征中（详见 <a href="/risks/avoid-pitfalls/">机场避坑指南</a>、<a href="/risks/long-term-plan-risk/">长期套餐风险</a> 与 <a href="/risks/low-price-risk/">低价机场风险</a>）：
+      </p>
+      <ul>
+        <li><strong>1. 低价「永久会员 / 几年不限流量」诱饵</strong>：凡宣称几十元买断「永久不限速、永久不限时无限流量」的套餐几乎违背基本经济规律。跨境网络接入持续产生固定带宽和服务器月租开销，一次性极低价卖断无限用量，本质是以预收新客款维持老客运行的脆弱模式。</li>
+        <li><strong>2. 首次购置诱导锁定「两年付 / 三年付大包」</strong>：哪怕是一线运营几年的老牌服务商，在两三年的维度上也无法保证你的本地宽带习惯不变、目标 AI 政策不变或团队自身不受外部波动影响。为省那一点名义年费折扣把两三年资金一次性押在不支持退款的单一通道，资金效率与安全性极低。</li>
+        <li><strong>3. 强制仅用全闭源未知加密客户端 + 完全拒绝展示协议与实体位置</strong>：不仅剥夺了用户切换到开源可审客户端与透明软路由的权利，一旦遭遇服务异常也很难区分究竟是电脑坏了还是节点没通。</li>
+        <li><strong>4. 「全线企业级物理专线永远不断线、保证 100% 解锁全区平台」夸大话术</strong>：没有任何严谨的工程网络基础设施敢立下「永远不断线、永久解锁所有第三方风控系统」的承诺。相反，像光速云等在资料中坦诚提示「特殊商品不支持退款、不同地区对 AI 支持度有分化、测速数据存在批次回顾备注」的真实披露态度反而更可信。</li>
+      </ul>
+    </section>
+
+    <!-- 5. Refund, Payment, Evidence -->
+    <section id="refund-payment" class="space-y-4">
+      <h2>五、退款条款边界、支付安全与消费证据保存规范</h2>
+      <p>
+        消费维权认知先于操作（参见 <a href="/risks/refund-policy/">机场退款政策说明</a>）：
+      </p>
+      <ul>
+        <li><strong>提前接纳「无理由退费难」现实</strong>：如本站数据库中多款产品均已注明，节点账号一经系统生成发出即不适用普通实物电商七天无理由退款条款。因此<strong>月付小额试错本身就是最现实的消费者自保条款</strong>。</li>
+        <li><strong>支付通道最小信息暴露原则</strong>：下单邮箱尽量不要使用与个人工作/身份证件强绑定的真实企业主邮箱；支付过程如使用常规二维码结算，不要在未知收银台勾选自动续费签约或保存银行卡资料；采用 USDT 结算前须仔细校对网络（TRC20 vs ERC20）避免转错丢币。</li>
+        <li><strong>留存四件关键记录</strong>：消费后第一时间截图备份「官网登录网址与防丢发布页」「面板订单编号」「付款收银台支付流水凭证」与「官网客服工单对话记录」，以便核查周期或突发争议时出示。</li>
+      </ul>
+    </section>
+
+    <!-- 6. Security, Subscription Leak, Client Supply Chain -->
+    <section id="security-privacy" class="space-y-4">
+      <h2>六、机场流量加密边界、订阅泄露止损与客户端供应链安全</h2>
+      <p>
+        使用代理服务最致命的安全事故，很多时候并不来自服务商本身，而来自用户操作不慎引入的外部恶意源（详见 <a href="/risks/security/">机场安全性评估</a>、<a href="/risks/subscription-leak/">订阅泄露防范</a> 与 <a href="/risks/third-party-client-security/">第三方客户端安全</a>）：
+      </p>
+      <ol>
+        <li><strong>端到端加密的客观安全边界</strong>：只要你访问的站点地址栏带有 HTTPS 安全锁，网页内部密码、表单与账号凭证是由浏览器和网站之间端到端 TLS 保护的，中间任何网络运营商或代理节点正常情况下都只能看见你的访问域名与流量体积。真正危及隐私的是往系统里盲目安装未经校验来源的根证书（MITM）。</li>
+        <li><strong>订阅链接即密码，泄露了怎么 30 秒止损</strong>：绝不能将自己的订阅链接发布到论坛求助贴、群聊文件甚至未经验证的网页在线转换站！如果怀疑泄露或发现面板流量莫名一夜暴涨，立即登录服务商后台点击「重置订阅链接（Reset Token / Security）」，让旧链接当场作废后再重新将新链接导入本地设备。</li>
+        <li><strong>客户端供应链防投毒准则</strong>：只从官方 GitHub 原始仓库（如 <code>clash-verge-rev</code>、<code>2dust/v2rayN</code>、<code>MetaCubeX</code> 等）或正版海外 App Store 下载。坚决绕开国内搜索引擎广告位挂的伪装下载站、旧版停更「Clash for Windows 整合汉化包」、Google Play 仿冒同名 NekoBox 及来历不明的共享 Apple ID。</li>
+      </ol>
+    </section>
+
+    <!-- 7. Archive Risk Notes -->
+    <section id="archive-risk-notes" class="space-y-4">
+      <h2>七、本站品牌档案里的历史记录、异常链接与冲突透明清单</h2>
+      <p>
+        根据本知识库风险审查原则，我们已经对 32 家品牌档案执行了入口与资料完整度校验，以下异常及历史条目均已明确单列警示，查阅与抉择时请务必重点回避或前置核实：
+      </p>
+      <ul>
+        <li><strong>三家推广入口格式异常（<code>format-anomaly</code>）品牌</strong>：{anomalyBrands.map((b) => b.name).join('、')} —— 涉及原文链接缺少标准前端 <code>#</code> 或根斜杠 <code>/</code> 以及云界线双邀请码差异（冲突 ID <code>C-014</code>、<code>C-015</code>），建议访问前再三核实页面是否完整可用。</li>
+        <li><strong>三家历史档案（<code>historical</code>）品牌</strong>：{historicalBrands.map((b) => b.name).join('、')} —— 数据停留在 2026-08-09 旧批次文档，包含部分字段截图遮挡与优惠码未重验状态，禁止在未自测确认最新官网有效性前直接购买。</li>
+        <li><strong>数值重合及口径冲突待复核条目</strong>：共记录 {conflictsData.conflicts.length} 项真实跨源差异（<code>C-001</code> 至 <code>C-016</code>），包括光速云与小明Cloud 10-19 非晚高峰摘要表完全重合已标 <code>pending-verification</code>，以及部分品牌的双优惠码、起步价描述误差等，均可在 <a href="/brands/fault-records/">品牌故障与冲突记录汇总</a> 中公开查阅。</li>
+      </ul>
+
+      <h3>7.1 全库高关注数据冲突与异常风险透视摘要表（16 项真实审计摘录）</h3>
+      <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white not-prose">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-200 font-semibold text-slate-700">
+              <th class="py-2.5 px-3 whitespace-nowrap">冲突编号 / 品牌</th>
+              <th class="py-2.5 px-3 whitespace-nowrap">核实级别</th>
+              <th class="py-2.5 px-3 whitespace-nowrap">涉及异常字段</th>
+              <th class="py-2.5 px-3 whitespace-nowrap">风控应对与透明处理原则</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            {conflictsData.conflicts.map((c) => (
+              <tr class="hover:bg-slate-50/70">
+                <td class="py-2 px-3 font-mono font-semibold text-slate-900 whitespace-nowrap">{c.id} · {c.brandName}</td>
+                <td class="py-2 px-3 whitespace-nowrap">
+                  <span class={`px-2 py-0.5 rounded font-mono text-[10px] ${c.severity === 'high' ? 'bg-red-50 text-red-800 border border-red-200' : c.severity === 'medium' ? 'bg-amber-50 text-amber-800 border border-amber-200' : 'bg-slate-100 text-slate-700'}`}>
+                    {c.severity}
+                  </span>
+                </td>
+                <td class="py-2 px-3 text-slate-800 min-w-[140px]">{c.field}</td>
+                <td class="py-2 px-3 text-slate-600 min-w-[240px]" set:html={renderInlineMarkdown(c.resolution)} />
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 8. Emergency Fallback & Heterogenous Backup -->
+    <section id="backup-migration" class="space-y-4">
+      <h2>八、服务疑似中断后的应急处置与异构替代迁移指南</h2>
+      <p>
+        如果确认正在用的服务已经无法继续支撑日常需求，切勿病急乱投医。按以下策略构建并迁移至可靠的 <a href="/risks/alternatives/">替代方案</a> 与 <a href="/risks/backup-selection/">备用服务选择</a>：
+      </p>
+      <ol>
+        <li><strong>建立「异构双活」而非同构复刻备用</strong>：备用机场切忌买跟主力出自同一底层通道、同类客户端绑定、甚至同一个面板样式关联的品牌。优选组合例如「主力：老牌支持第三方订阅+专线综合型月付（如光速云极速版等）」搭配「备用：另一家采用不同传输协议或带不过期一次性流量包的独立服务商（例如 ¥99–¥147/100GB–247GB 永久包）」。</li>
+        <li><strong>五步无感切换</strong>：保留开源客户端原有设置 → 新建第二个 Profile 导入新机场订阅 → 开启 3–7 天晚高峰与 AI/流媒体并行对比 → 复制原有精调的分流规则列表并删旧订阅 Token → 确认顺畅后再停掉原账户续费。</li>
+      </ol>
+
+      <h3>8.1 常见高危营销话术 vs 底层成本与工程真相速查表</h3>
+      <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white not-prose">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-200 font-semibold text-slate-700">
+              <th class="py-2.5 px-4 whitespace-nowrap">诱导性宣传话术</th>
+              <th class="py-2.5 px-4 whitespace-nowrap">常见忽略的成本与工程真相</th>
+              <th class="py-2.5 px-4 whitespace-nowrap">理性决策防坑标准动作</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <tr>
+              <td class="py-2 px-4 font-semibold text-slate-900 whitespace-nowrap">「全网最低 ¥30 永久无限流量」</td>
+              <td class="py-2 px-4 text-slate-700">跨境传输按 GB/Gbps 刚性计费，低价一次性永不过期+无限流量必存在严重带宽限速、限并发或高概率资金链断裂风险。</td>
+              <td class="py-2 px-4 text-slate-600">只看每 GB 单价合理且清楚标明流量额度与重置周期的正规计费模型。</td>
+            </tr>
+            <tr>
+              <td class="py-2 px-4 font-semibold text-slate-900 whitespace-nowrap">「折合低至 ¥6/月（实为三年付总包）」</td>
+              <td class="py-2 px-4 text-slate-700">把长达 36 个月的资金风险全部压在不可退费的预付款上，折算价不代表你可以只试买 1 个月。</td>
+              <td class="py-2 px-4 text-slate-600">新上手无条件先购真实单月月付；验证 30 天后再评估是否转季度或年度小包。</td>
+            </tr>
+            <tr>
+              <td class="py-2 px-4 font-semibold text-slate-900 whitespace-nowrap">「保证全节点 100% 永不封锁解锁全平台」</td>
+              <td class="py-2 px-4 text-slate-700">ChatGPT/Claude/Gemini/Netflix 地区与 IP 黑名单每天动态调整，没有任何服务商能掌控上游平台条款。</td>
+              <td class="py-2 px-4 text-slate-600">要求看到分地区（新/日/美 vs 港）具体截图，并自主配置固定地区分流组。</td>
+            </tr>
+            <tr>
+              <td class="py-2 px-4 font-semibold text-slate-900 whitespace-nowrap">「闭源绿色破解客户端免购买」</td>
+              <td class="py-2 px-4 text-slate-700">来源不明的第三方修改壳极易夹带广告劫持、甚至安装恶意根证书窃听敏感数据或窃取凭证。</td>
+              <td class="py-2 px-4 text-slate-600">仅从客户端库确认过的官方 GitHub 或个人海外区 App Store 渠道安装正版。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>8.2 订阅安全防泄露、账号降敏与防欺诈八条长期习惯准则</h3>
+      <p>
+        在控制住服务商停止运营的资金敞口后，还有大量损失源于用户个人的安全操作疏忽。建议将以下八条行为规范养成日常肌肉记忆：① 购买订阅使用专属低关联度邮箱，不复用自己主银行或主力企业账号相同口令；② 拿到订阅 URL 后仅导入个人常用终端的开源软件，绝不贴进百度搜出来的第三方网页在线转换器；③ 截图发帖求助前先使用站内脱敏工具擦净 <code>?token=</code> 参数、面板 UID 与个人本机文件路径；④ 一旦感觉账号异常（例如夜晚未使用却突发几十 GB 异常扣费），30 秒内进官网点击重置订阅密钥（Reset Token）；⑤ 拒绝在手机系统 iCloud 顶栏登录任何群共享 Apple ID 以杜绝勒索锁机；⑥ Windows 与 macOS 不安装来源未知的「机场专用系统根证书」或所谓全网加速器绿化版；⑦ 对任何仅列示历史切片数据（<code>historical</code>）或入口链接本身格式错误（<code>format-anomaly</code>）的档案保持高度谨慎，不经最新官方渠道验明真伪绝不转账；⑧ 保留所有订单与支付流水凭证，并在预算允许时用异构方案把断网风险分摊到两家独立团队。
+      </p>
+
+      <h3>8.3 三组实用「主力 + 异构备用」抗风险预算配置组合对比</h3>
+      <p>
+        许多读者问「如果我想兼顾低预算又不想被单一服务商卡脖子，两家机场分别选什么才真正互补？」下面给出一张可直接落地执行的异构配置模板：
+      </p>
+      <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white not-prose">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-200 font-semibold text-slate-700">
+              <th class="py-2.5 px-4 whitespace-nowrap">目标人群</th>
+              <th class="py-2.5 px-4 whitespace-nowrap">主力服务定位（日常主力）</th>
+              <th class="py-2.5 px-4 whitespace-nowrap">异构备用定位（防断网备胎）</th>
+              <th class="py-2.5 px-4 whitespace-nowrap">年度成本与容灾效果</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <tr>
+              <td class="py-2 px-4 font-semibold text-slate-900 whitespace-nowrap">科研办公与 AI 写手</td>
+              <td class="py-2 px-4 text-slate-700">支持第三方订阅的综合专线月付（¥20–¥25/月 150GB+）</td>
+              <td class="py-2 px-4 text-slate-700">另一团队运营的 100GB–247GB 一次性不限时包（¥99–¥147，用 1 年+）</td>
+              <td class="py-2 px-4 text-slate-600">年约 ¥350–¥400；主力临时波动时 5 秒切换不限时备用，AI/会议不断档。</td>
+            </tr>
+            <tr>
+              <td class="py-2 px-4 font-semibold text-slate-900 whitespace-nowrap">学生轻量防失联型</td>
+              <td class="py-2 px-4 text-slate-700">经过首月测验的 ¥84–¥99/年轻量重置包（50–69GB/月）</td>
+              <td class="py-2 px-4 text-slate-700">采用不同协议的低成本通用月付备用（如需要月份单开 ¥5–¥15 档）</td>
+              <td class="py-2 px-4 text-slate-600">年最低可压至 ¥100–¥160；日常开支极省，答辩/考试周按月补开备胎零压力。</td>
+            </tr>
+            <tr>
+              <td class="py-2 px-4 font-semibold text-slate-900 whitespace-nowrap">跨端家庭与开发者</td>
+              <td class="py-2 px-4 text-slate-700">不限设备数 + 自研与第三方双支持的专线中大流量月付</td>
+              <td class="py-2 px-4 text-slate-700">支持 Hysteria 2 / Reality 多协议的第三方独立新锐按需档</td>
+              <td class="py-2 px-4 text-slate-600">不仅团队完全隔离无关联风险，当单一传输协议被局部宽带限速时能立刻换用 QUIC/Reality 绕过。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>8.4 服务迁移完成后：旧账号隐私剥离与设备环境四步清理清单</h3>
+      <p>
+        当你正式确定淘汰某一家老旧、不稳或高风险停服服务，准备彻底切换到全新替代通道时，别只顾着在软件列表点「删除订阅」，花两分钟做好以下四步彻底的隐私和网络配置收尾，可避免旧配置在未来某天反咬一口：① <strong>重置或撤销旧订阅令牌</strong>：若旧后台仍能登录，先把所有在用客户端配置删除，并在旧官网面板点击一次重置订阅链接（Reset Token）确保旧链永久废止；② <strong>核查系统网卡与环境变量残留</strong>：打开桌面电脑代理设置与系统环境 <code>HTTP_PROXY</code> 确认没有残留旧端口指向，如果旧品牌曾要求你使用专属客户端或安装过独立虚拟网卡驱动（TAP/Wintun 专属版），请通过系统控制面板干净卸载并核对设备管理器；③ <strong>核实不存在不明根证书留存</strong>：如果不慎曾在旧客户端开过本地解密抓包调试功能，立刻进入系统「受信任的根证书颁发机构」清理对应非系统自带自签证书；④ <strong>本地规则与日志大清理</strong>：使用 <a href="/tools/log-sanitizer/">脱敏工具</a> 或清空客户端历史 <code>logs</code> 文件夹，删掉带旧账号信息的本地快照备份。
+      </p>
+
+      <h3>8.5 如何理性看待「评测档案里的待核实数据」而不被情绪误导</h3>
+      <p>
+        不少新用户看到某些评测页标注了 <code>pending-verification</code>、<code>partial</code> 或 <code>format-anomaly</code> 会感到紧张，甚至误以为只要有冲突标记的站点就等同于欺诈陷阱。站在严谨的数据治理角度，我们必须把「数据采录透明度高、主动标明口径误差」与「刻意造假失联」彻底划开：比如光速云和小明Cloud 的 2026-10-19 表重合（<code>C-003</code>）以及光速云 59GB/69GB 描述不一致（<code>C-001</code>），反映的是多源表格汇总中的真实笔误或数据滞后；云界线、环球梯和榴莲云的 <code>format-anomaly</code> 提示的是复制推广网址时的技术格式缺损（<code>C-014/C-015</code>）；灵动云、浪网和 EdgeNova 的 <code>historical</code> 标示的则是采集于 2026-08-09 旧批次文档的时间限定。把每条冲突摊在阳光下让你买之前就核实清楚，远比全网千篇一律吹嘘「完美 100 分无瑕疵」更有助于真正避坑。
+      </p>
+
+      <h3>8.6 服务疑似停摆后的替代选型实战核对五步法</h3>
+      <p>
+        当老机场确实确认无法恢复服务，急需寻找一家替代方案时，慌乱中往往最容易再次掉入夸大宣传或同构团队的陷阱。为了保证一次性选对稳妥替身，建议严格按以下五步核对下单：① <strong>确认客户端开放度</strong>：除非纯手机端怕折腾，否则优先在 <a href="/brands/">品牌数据库</a> 筛选标明支持标准 Clash/sing-box 第三方订阅（<code>both</code> 或 <code>third-party-only</code>）的品牌，彻底摆脱单一闭源 App 的迁移锁死；② <strong>避开异常记录与过期历史档</strong>：绕开被标记为 <code>format-anomaly</code>（链接格式异常）及仅留存 <code>historical</code>（2026-08-09 旧批次且未重验）的品牌，把候选池收缩在有近期实测截图或完整活跃明细的品牌之间；③ <strong>核对成立时间与架构差异</strong>：如果上一家服务是因为单一公网隧道或某一传输协议被当地宽带大面积屏蔽，替代品就应优先选用支持 IEPL/IPLC 专线且兼备 Shadowsocks、VLESS-Reality 或 Hysteria 2 多协议切换的独立运营品牌；④ <strong>月付最小周期先行验证</strong>：不论新平台如何标榜年付省一半，首单只买单月套餐实测工作日与周末晚高峰 20:00–23:00 的实际表现；⑤ <strong>同步配置轻量备用冗余</strong>：在新主力跑稳两周后，有条件的办公研发用户可加配一份 ¥99–¥147 级一次性不限时异构流量包存于备用 Profile，从此告别单点服务失效时的业务断档焦虑。
+      </p>
+
+      <h3>8.7 高级账号与跨境支付工具的风险隔离补充原则</h3>
+      <p>
+        对于需要使用海外科研账号或团队订阅的消费者，建议建立专用的账务隔离策略：不要用同一个主力工作邮箱同时去注册大量小规模未知机场，也不要在代理账号面板设定和自己银行卡、主力邮件完全一致的高价值复用密码；如果遇到界面简陋、仅用私人社交号接单且无任何可验证公开记录的小作坊渠道，即使标价低至数元也应保持零转账的清醒克制，切实守住自身数字资产与支付边界安全。
+      </p>
+    </section>
+
+    <!-- 9. Subtopics -->
+    <section id="subtopics" class="space-y-4">
+      <h2>九、延伸阅读：风险与替代 13 大决策专题</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 not-prose">
+        {topics.map((topic) => (
+          <a
+            href={`/risks/${topic.slug}/`}
+            class="group rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-white p-4 hover:border-blue-400 hover:shadow-sm transition-all flex flex-col justify-between gap-2"
+          >
+            <div>
+              <span class="inline-block text-[11px] font-mono px-2 py-0.5 rounded bg-white border border-slate-200 text-slate-700 mb-1.5">
+                {topic.primaryKeyword}
+              </span>
+              <h3 class="text-sm sm:text-base font-bold text-slate-900 group-hover:text-blue-700 leading-snug mb-1" set:html={renderInlineMarkdown(topic.h1)} />
+              <p class="text-xs text-slate-600 line-clamp-2" set:html={renderInlineMarkdown(topic.description)} />
+            </div>
+            <span class="text-xs font-semibold text-blue-700">阅读风险辨析与替代准则 →</span>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <!-- Optional Fallback Showcase -->
+    <section class="space-y-4 pt-6 border-t border-slate-200 not-prose">
+      <div>
+        <h2 class="text-xl font-bold text-slate-900">参考备用与第一梯队档案对照（支持多协议与第三方订阅筛选）</h2>
+        <p class="text-xs text-slate-500 mt-1">
+          以下卡片供有需要寻找替代服务的用户在审慎比较价格、周期及实测资料后参阅；具体推广关系遵循本站统一披露准则。
+        </p>
+      </div>
+      <AffiliateDisclosure brandId="guangsuyun" brandName={PRIMARY_BRAND.name} ctaPos="pillar-risks-bottom" />
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        {TIER1_PROMO_BRANDS.slice(0, 3).map((b) => (
+          <BrandCard brand={b} />
+        ))}
+      </div>
+    </section>
+
+    <!-- 10. FAQ -->
+    <PillarFaq
+      title="十、机场风险与替代决策高频 FAQ（15 问）"
+      intro="厘清停服与暂时波动辨析、订阅泄露紧急处置、消费证据留存及异构灾备迁移的常见疑问。"
+      items={faqItems}
+    />
+
+    <SourceNote
+      dataStatus="historical"
+      sources={[
+        'data/seo/data-conflicts.json（16 项已发现口径与格式异常透明档案）',
+        '32 家去重品牌库风险记录与 2026-08-09 历史批次切片（tier1.ts / tier2.ts）',
+      ]}
+      note="风险提示严格基于已留存档案、常见技术工程规律与公开记录撰写，不直接认定任何暂未核实的故障品牌为欺诈或永久停止运营。"
+    />
+  </article>
+</PillarShell>

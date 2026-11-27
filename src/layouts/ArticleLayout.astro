@@ -1,0 +1,211 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import Breadcrumb, { type BreadcrumbItem } from '@/components/seo/Breadcrumb.astro';
+import AnswerSummary from '@/components/AnswerSummary.astro';
+import SourceNote from '@/components/SourceNote.astro';
+import RelatedArticles from '@/components/RelatedArticles.astro';
+import TableOfContents, { type TocHeading } from '@/components/TableOfContents.astro';
+import type { DataStatus } from '@/data/brands/types';
+import { SITE } from '@/data/site';
+import { renderInlineMarkdown, stripInlineMarkdown } from '@/utils/inlineMarkdown';
+
+interface Props {
+  title: string;
+  description: string;
+  breadcrumbs: BreadcrumbItem[];
+  h1: string;
+  answer: string;
+  conditions?: string[];
+  tag?: string;
+  dataStatus?: DataStatus;
+  sources?: string[];
+  pubDate?: string;
+  updatedDate?: string;
+  verifiedAt?: string;
+  headings?: TocHeading[];
+  faq?: { q: string; a: string }[];
+  howToSteps?: string[];
+  relatedLinks?: { title: string; href: string; description?: string; tag?: string }[];
+  canonicalPath?: string;
+  category?: string;
+  tags?: string[];
+}
+
+const {
+  title,
+  description,
+  breadcrumbs,
+  h1,
+  answer,
+  conditions = [],
+  tag,
+  dataStatus = 'vendor',
+  sources = ['节点故障技术编辑组实测与整理'],
+  pubDate = SITE.verifiedAt,
+  updatedDate = SITE.updatedAt,
+  verifiedAt = SITE.verifiedAt,
+  headings = [],
+  faq = [],
+  howToSteps = [],
+  relatedLinks = [],
+  canonicalPath,
+  category,
+  tags = [],
+} = Astro.props;
+
+const canonicalUrl = canonicalPath ? new URL(canonicalPath, SITE.url).toString() : undefined;
+
+const schemas: object[] = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: stripInlineMarkdown(h1),
+    description,
+    datePublished: `${pubDate}T00:00:00+08:00`,
+    dateModified: `${updatedDate}T00:00:00+08:00`,
+    author: { '@type': 'Organization', name: SITE.author },
+    publisher: {
+      '@type': 'Organization',
+      name: SITE.name,
+      logo: { '@type': 'ImageObject', url: `${SITE.url}/images/og-cover.png` },
+    },
+  },
+];
+
+if (faq.length > 0) {
+  schemas.push({
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faq.map((item) => ({
+      '@type': 'Question',
+      name: stripInlineMarkdown(item.q),
+      acceptedAnswer: { '@type': 'Answer', text: stripInlineMarkdown(item.a) },
+    })),
+  });
+}
+
+if (howToSteps.length > 0) {
+  schemas.push({
+    '@context': 'https://schema.org',
+    '@type': 'HowTo',
+    name: stripInlineMarkdown(h1),
+    step: howToSteps.map((text, idx) => ({
+      '@type': 'HowToStep',
+      position: idx + 1,
+      text: stripInlineMarkdown(text),
+    })),
+  });
+}
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  ogType="article"
+  category={category}
+  tags={tags}
+  publishDate={pubDate}
+  modifiedDate={updatedDate}
+  canonicalUrl={canonicalUrl}
+  structuredData={schemas}
+>
+  <div class="max-w-[1400px] mx-auto px-4 sm:px-6 py-8 sm:py-10">
+    <Breadcrumb items={breadcrumbs} />
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <article class="lg:col-span-9 min-w-0 bg-white rounded-2xl border border-slate-200 p-5 sm:p-8 lg:p-10">
+        <header class="pb-6 border-b border-slate-100">
+          {tag && (
+            <span class="inline-block px-2.5 py-0.5 rounded bg-blue-50 text-blue-800 border border-blue-200 font-mono text-xs font-semibold mb-3">
+              {tag}
+            </span>
+          )}
+          <h1 class="text-2xl sm:text-4xl font-bold text-slate-900 tracking-tight leading-tight" set:html={renderInlineMarkdown(h1)} />
+          <div class="flex flex-wrap items-center gap-4 mt-3 text-xs font-mono text-slate-500">
+            <span class="inline-flex items-center gap-1.5 text-slate-700 font-medium">
+              <img src="/images/avatar.jpg" alt={`${SITE.author}头像`} width="20" height="20" class="w-5 h-5 rounded-full object-cover border border-slate-200" />
+              {SITE.author}
+            </span>
+            <span>发布：{pubDate}</span>
+            <span>核实：{verifiedAt}</span>
+            <span>更新：{updatedDate}</span>
+          </div>
+        </header>
+
+        {headings.filter((h) => h.depth >= 2 && h.depth <= 3).length > 0 && (
+          <details class="lg:hidden my-5 rounded-xl border border-slate-200 bg-slate-50/80 p-3.5">
+            <summary class="cursor-pointer font-semibold text-sm text-slate-900 select-none flex items-center justify-between gap-2">
+              <span>本页内容目录（共 {headings.filter((h) => h.depth >= 2 && h.depth <= 3).length} 节）</span>
+              <span class="text-xs font-mono text-blue-700">展开/跳转</span>
+            </summary>
+            <nav aria-label="移动端文章目录" class="mt-3 pt-3 border-t border-slate-200">
+              <ul class="space-y-1.5 text-xs sm:text-sm">
+                {headings
+                  .filter((h) => h.depth >= 2 && h.depth <= 3)
+                  .map((h) => (
+                    <li class={h.depth === 3 ? 'pl-3 border-l border-slate-200' : 'font-medium'}>
+                      <a href={`#${h.slug}`} class="block py-0.5 text-slate-700 hover:text-blue-700 leading-snug">
+                        {h.text}
+                      </a>
+                    </li>
+                  ))}
+              </ul>
+            </nav>
+          </details>
+        )}
+
+        <AnswerSummary answer={answer} conditions={conditions} tag={tag} />
+
+        <div class="prose-article">
+          <slot />
+        </div>
+
+        {faq.length > 0 && (
+          <section class="mt-8 pt-6 border-t border-slate-200">
+            <h2 class="text-xl font-bold text-slate-900 mb-4">常见问题（FAQ）</h2>
+            <div class="space-y-4">
+              {faq.map((f) => (
+                <details open class="group rounded-xl bg-slate-50 border border-slate-200 p-4">
+                  <summary class="cursor-pointer list-none flex items-start justify-between gap-2 select-none">
+                    <h3 class="text-base font-bold text-slate-900 !m-0 leading-snug" set:html={renderInlineMarkdown(f.q)}></h3>
+                    <span class="text-xs font-mono text-slate-400 shrink-0 mt-0.5 group-open:rotate-180 transition-transform">▼</span>
+                  </summary>
+                  <p class="text-sm text-slate-700 leading-relaxed mt-2 !mb-0" set:html={renderInlineMarkdown(f.a)}></p>
+                </details>
+              ))}
+            </div>
+          </section>
+        )}
+
+        <SourceNote dataStatus={dataStatus} sources={sources} verifiedAt={verifiedAt} updatedAt={updatedDate} />
+
+        {relatedLinks.length > 0 && <RelatedArticles items={relatedLinks} />}
+      </article>
+
+      <aside class="lg:col-span-3 space-y-3.5 lg:sticky lg:top-26 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto pr-0.5">
+        <div class="hidden lg:block">
+          <TableOfContents headings={headings} />
+        </div>
+
+        <div class="rounded-xl border border-slate-200 bg-white p-3.5 space-y-2">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-500">快速诊断入口</div>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            不确定故障出在本地代理端口、DNS 还是上游服务商？使用 8 步诊断向导立即缩小范围。
+          </p>
+          <a href="/diagnose/" class="block text-center py-2 px-3 rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-xs font-semibold">
+            开始故障诊断 →
+          </a>
+        </div>
+
+        <div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5 space-y-2">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-500">品牌评测与数据库参考</div>
+          <p class="text-xs text-slate-600 leading-snug">排查完本地网络仍频繁异常时，可对照独立品牌万字评测与横向对比选型。</p>
+          <a href="/reviews/guangsuyun/" class="block text-xs font-semibold text-blue-700 hover:underline">光速云独立深度评测 →</a>
+          <a href="/reviews/" class="block text-xs font-semibold text-slate-700 hover:underline">32 家品牌独立评测大全 →</a>
+          <a href="/compare/" class="block text-xs font-semibold text-slate-700 hover:underline">热门机场品牌横向对比 →</a>
+          <a href="/brands/" class="block text-xs font-semibold text-slate-700 hover:underline">品牌套餐与官方注册库 →</a>
+        </div>
+      </aside>
+    </div>
+  </div>
+</BaseLayout>

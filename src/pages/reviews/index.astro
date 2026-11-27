@@ -1,0 +1,163 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumb from '@/components/seo/Breadcrumb.astro';
+import BrandLogo from '@/components/BrandLogo.astro';
+import { ALL_BRANDS } from '@/data/brands';
+import { ALL_BRAND_REVIEWS } from '@/data/reviews';
+import { renderInlineMarkdown } from '@/utils/inlineMarkdown';
+import { SITE } from '@/data/site';
+
+const reviewsBySlug = new Map(ALL_BRAND_REVIEWS.map((r) => [r.slug, r]));
+
+const flagshipBrands = ALL_BRANDS.filter((b) => b.slug === 'guangsuyun');
+const measuredMultiBrands = ALL_BRANDS.filter(
+  (b) => b.slug !== 'guangsuyun' && b.plans.length >= 5 && (b.dataStatus === 'measured' || b.dataStatus === 'vendor')
+);
+const conflictPendingOrHistoryBrands = ALL_BRANDS.filter(
+  (b) => b.plans.length >= 5 && (b.dataStatus === 'historical' || b.dataStatus === 'pending-verification')
+);
+const sparseOrHomomorphBrands = ALL_BRANDS.filter((b) => b.plans.length <= 1);
+
+const groups = [
+  {
+    id: 'flagship',
+    badge: '双证据旗舰深度研究',
+    heading: '一、旗舰级三网实证样本（多批次 2Gbps/9Gbps 图片存证）',
+    desc: '具备电信/移动/联通三网 MiaoKo 实测长图、AI/流媒体节点级解剖与 7 档完整价格冲突审计。',
+    brands: flagshipBrands,
+  },
+  {
+    id: 'multi-plan',
+    badge: '完整多档主力评测',
+    heading: '二、主流多套餐梯队独立评测（5–10 档完整定价 · 协议与专属端对照）',
+    desc: '按品牌自身真实基因定制评估维度（专属端闭源局限、三协议混合抗丢包、单价倒挂陷阱及同系关联预警）。',
+    brands: measuredMultiBrands,
+  },
+  {
+    id: 'historical-pending',
+    badge: '历史与待复核样本',
+    heading: '三、历史归档（2026-08-09）与待重测核实样本（含测速重合/遮挡预警）',
+    desc: '严格保留历史实测故障解剖与待复核标识，未补齐近况核验前绝不作为常规首选推荐。',
+    brands: conflictPendingOrHistoryBrands,
+  },
+  {
+    id: 'sparse-honest',
+    badge: '极简资料零虚构档案',
+    heading: '四、单档 / 极简资料与 ¥5.6 同规格阵营（实事求是列出数据缺口）',
+    desc: '坚决不编造假测速表与假高阶套餐；逐一揭露链接缺 # 号、协议缺失、日期推断与同构边界。',
+    brands: sparseOrHomomorphBrands,
+  },
+];
+
+const schemas = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: '32 家机场品牌独立深度评测总库（2026）',
+    description:
+      '区分于商业套餐档案的独立深度研究体系：覆盖 32 个建档品牌的稳定性边界、实测证据链、口径冲突核查、客户端自由度与真实适合人群。',
+    url: `${SITE.url}/reviews/`,
+  },
+];
+---
+
+<BaseLayout
+  title="32 家机场品牌独立深度评测总库（2026）— 稳不稳、靠不靠谱与透明冲突审计"
+  description="独立回答「哪个机场靠谱、稳不稳定、适不适合自己」：32 家品牌逐一建立独立深度评测报告，严格隔离实测图档(Measured)、厂商自述(Vendor)、历史记录(Historical)与待核实字段，附 8 组正面对决对比页。"
+  structuredData={schemas}
+>
+  <div class="max-w-[1400px] mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-10">
+    <Breadcrumb items={[{ name: '独立品牌评测', href: '/reviews/' }]} />
+
+    <header class="rounded-2xl bg-slate-900 text-white p-6 sm:p-10 space-y-4">
+      <div class="flex flex-wrap items-center gap-2 text-xs font-mono">
+        <span class="px-2.5 py-0.5 rounded bg-blue-600 text-white font-semibold">32 Brands Deep Reviews</span>
+        <span class="px-2.5 py-0.5 rounded bg-slate-800 text-sky-300 border border-slate-700">Answer-First · 零虚构原则</span>
+      </div>
+      <h1 class="text-2xl sm:text-4xl font-bold tracking-tight leading-tight">
+        全站 32 家机场品牌独立深度评测总库（2026）
+      </h1>
+      <p class="text-slate-300 text-sm sm:text-base max-w-4xl leading-relaxed">
+        本频道专注解决<strong class="text-white">「某某机场怎么样、稳不稳定、有没有隐藏冲突、适不适合自己」</strong>的深度评估决策，与侧重套餐价格表、优惠码与官方入口直达的
+        <a href="/brands/" class="text-sky-400 underline hover:text-sky-300">/brands/ 品牌商业数据库</a> 分工互补。全库严格区分 <strong>实测存证 (Measured)</strong>、<strong>厂商口径 (Vendor)</strong>、<strong>历史归档 (Historical)</strong> 与 <strong>待核实 (Pending)</strong>，绝不把缺乏测试的品牌强行伪装成全能神站。
+      </p>
+      <div class="flex flex-wrap gap-3 pt-2">
+        <a href="/reviews/guangsuyun/" class="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs sm:text-sm font-semibold">
+          优先查看：光速云旗舰三网实测评测 →
+        </a>
+        <a href="/compare/" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs sm:text-sm font-medium">
+          进入 8 组品牌正面对决中心 (/compare/)
+        </a>
+        <a href="/tools/brand-compare/" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs sm:text-sm font-medium">
+          多品牌同屏交互对比工具
+        </a>
+      </div>
+    </header>
+
+    <div class="space-y-10">
+      {groups.map((g) => (
+        <section id={g.id} class="space-y-4">
+          <div class="border-b border-slate-200 pb-3 flex flex-wrap items-baseline justify-between gap-2">
+            <div>
+              <span class="text-xs font-mono text-blue-700 font-semibold uppercase tracking-wider">{g.badge}</span>
+              <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-0.5">{g.heading}</h2>
+              <p class="text-sm text-slate-600 mt-1">{g.desc}</p>
+            </div>
+            <span class="text-xs font-mono text-slate-500">收录 {g.brands.length} 家</span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {g.brands.map((brand) => {
+              const rev = reviewsBySlug.get(brand.slug);
+              return (
+                <article class="rounded-2xl bg-white border border-slate-200 hover:border-blue-300 hover:shadow-md transition-all p-5 flex flex-col justify-between gap-4">
+                  <div class="space-y-3">
+                    <div class="flex items-start justify-between gap-3">
+                      <div class="flex items-center gap-3 min-w-0">
+                        <BrandLogo name={brand.name} logo={brand.logo} accentColor={brand.accentColor} size="md" />
+                        <div class="min-w-0">
+                          <h3 class="font-bold text-slate-900 text-base truncate">{brand.name} 深度评测</h3>
+                          <div class="text-xs text-slate-500 font-mono truncate">{brand.launchYear} · {brand.plans.length} 档记录</div>
+                        </div>
+                      </div>
+                      <span class="shrink-0 px-2 py-0.5 rounded text-[11px] font-mono bg-slate-100 text-slate-700 border border-slate-200">
+                        {brand.dataStatus}
+                      </span>
+                    </div>
+
+                    <div class="flex flex-wrap gap-1.5 text-[11px] font-mono">
+                      <span
+                        class="px-2 py-0.5 rounded bg-blue-50 text-blue-800 border border-blue-100"
+                        set:html={renderInlineMarkdown(rev?.verdictBadge || brand.dataStatus)}
+                      />
+                    </div>
+
+                    <p
+                      class="text-xs sm:text-sm text-slate-600 leading-relaxed line-clamp-3"
+                      set:html={renderInlineMarkdown(rev?.description || brand.summary)}
+                    />
+                  </div>
+
+                  <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2 text-xs">
+                    <a
+                      href={`/reviews/${brand.slug}/`}
+                      class="font-bold text-blue-700 hover:text-blue-900 hover:underline"
+                    >
+                      阅读独立评测报告 →
+                    </a>
+                    <a
+                      href={`/brands/${brand.slug}/`}
+                      class="text-slate-500 hover:text-slate-800 font-mono"
+                    >
+                      套餐/优惠码
+                    </a>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </section>
+      ))}
+    </div>
+  </div>
+</BaseLayout>

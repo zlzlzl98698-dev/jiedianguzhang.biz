@@ -1,0 +1,11 @@
+{
+  "generatedAt": "2026-11-26",
+  "rules": [
+    { "from": "/troubleshooting/*", "to": ["/diagnose/", "/clients/", "/guides/network-diagnostics/", "/recommend/backup/"] },
+    { "from": "/diagnose/", "to": ["/troubleshooting/*", "/clients/*", "/brands/", "/recommend/stable/"] },
+    { "from": "/clients/*", "to": ["/troubleshooting/*", "/guides/client-install/", "/brands/compatibility/"] },
+    { "from": "/network/*", "to": ["/troubleshooting/slow-speed/", "/recommend/stable/", "/brands/guangsuyun/"] },
+    { "from": "/brands/*", "to": ["/brands/", "/tools/brand-compare/", "/troubleshooting/subscription-failed/", "/risks/refund-policy/"] },
+    { "from": "/risks/*", "to": ["/recommend/backup/", "/pricing/non-expiring/", "/brands/guangsuyun/"] }
+  ]
+}

@@ -1,0 +1,38 @@
+---
+import { renderInlineMarkdown } from '@/utils/inlineMarkdown';
+
+interface Props {
+  title?: string;
+  answer: string;
+  conditions?: string[];
+  tag?: string;
+}
+
+const { title = '核心结论（Answer-First）', answer, conditions = [], tag } = Astro.props;
+---
+
+<section class="my-6 rounded-xl border border-blue-200 bg-blue-50/60 p-5 sm:p-6">
+  <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+    <h2 class="text-sm font-bold uppercase tracking-wider text-blue-900 flex items-center gap-2 !m-0 !p-0 !border-0">
+      <span class="inline-block w-2 h-2 rounded-full bg-blue-700"></span>
+      {title}
+    </h2>
+    {tag && (
+      <span
+        class="px-2.5 py-0.5 rounded-full text-xs font-mono font-medium bg-white border border-blue-200 text-blue-800"
+        set:html={renderInlineMarkdown(tag)}
+      />
+    )}
+  </div>
+  <p class="text-slate-900 text-[15px] sm:text-base leading-relaxed font-medium" set:html={renderInlineMarkdown(answer)}></p>
+  {conditions.length > 0 && (
+    <ul class="mt-3 pt-3 border-t border-blue-200/70 space-y-1 text-xs sm:text-sm text-slate-700">
+      {conditions.map((c) => (
+        <li class="flex items-start gap-2">
+          <span class="text-blue-700 font-bold shrink-0">·</span>
+          <span set:html={renderInlineMarkdown(c)}></span>
+        </li>
+      ))}
+    </ul>
+  )}
+</section>

@@ -1,0 +1,45 @@
+---
+import { SITE } from '@/data/site';
+
+export interface BreadcrumbItem {
+  name: string;
+  href: string;
+}
+
+interface Props {
+  items: BreadcrumbItem[];
+}
+
+const { items } = Astro.props;
+const fullItems = [{ name: '首页', href: '/' }, ...items];
+
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: fullItems.map((item, idx) => ({
+    '@type': 'ListItem',
+    position: idx + 1,
+    name: item.name,
+    item: new URL(item.href, SITE.url).toString(),
+  })),
+};
+---
+
+<nav aria-label="面包屑导航" class="mb-5 text-xs sm:text-sm text-slate-500">
+  <ol class="flex flex-wrap items-center gap-1.5">
+    {fullItems.map((item, index) => {
+      const isLast = index === fullItems.length - 1;
+      return (
+        <li class="inline-flex items-center gap-1.5">
+          {index > 0 && <span aria-hidden="true" class="text-slate-300">/</span>}
+          {isLast ? (
+            <span class="font-medium text-slate-800" aria-current="page">{item.name}</span>
+          ) : (
+            <a href={item.href} class="hover:text-blue-700 transition-colors">{item.name}</a>
+          )}
+        </li>
+      );
+    })}
+  </ol>
+</nav>
+<script type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />

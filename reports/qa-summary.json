@@ -1,0 +1,22 @@
+{
+  "checkedAt": "2026-11-27T04:41:34.786Z",
+  "totalHtmlPages": 283,
+  "duplicateTitles": 0,
+  "duplicateDescriptions": 0,
+  "duplicateH1s": 0,
+  "brokenInternalLinks": 0,
+  "badAffiliateLinks": 0,
+  "missingImages": 0,
+  "missingAltImages": 0,
+  "orphanPages": 0,
+  "details": {
+    "dupTitles": [],
+    "dupDescs": [],
+    "dupH1s": [],
+    "brokenLinks": [],
+    "badAffiliateLinks": [],
+    "missingImages": [],
+    "missingAltImages": [],
+    "orphans": []
+  }
+}

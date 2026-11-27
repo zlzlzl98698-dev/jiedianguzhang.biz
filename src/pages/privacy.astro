@@ -1,0 +1,16 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumb from '@/components/seo/Breadcrumb.astro';
+---
+
+<BaseLayout title="隐私政策 — 本地运算与零敏感信息上传声明" description="节点故障（jiedianguzhang.biz）隐私政策：诊断向导与日志脱敏工具均在浏览器本地运行，不收集个人敏感凭据。">
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-10 prose-article">
+    <Breadcrumb items={[{ name: '隐私政策', href: '/privacy/' }]} />
+    <h1 class="text-3xl font-bold text-slate-900 mb-4">隐私政策</h1>
+    <p>节点故障为纯静态知识库网站，高度重视访问者的网络隐私与账号凭据安全：</p>
+    <ul>
+      <li><strong>故障诊断中心与实用工具：</strong>包括 8 步故障诊断向导、日志敏感信息脱敏工具及成本计算器在内的所有工具均在您的浏览器本地执行，不向服务器上传订阅地址、密码、节点节点配置或完整日志。</li>
+      <li><strong>推广点击统计：</strong>本站仅在浏览器本地记录无个人身份信息的 CTA 位置与来源路径用于站内逻辑校验，不采集个人身份信息（PII）。</li>
+    </ul>
+  </div>
+</BaseLayout>

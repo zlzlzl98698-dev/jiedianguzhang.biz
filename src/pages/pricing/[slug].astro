@@ -1,0 +1,29 @@
+---
+import { getCollection, type CollectionEntry } from 'astro:content';
+import PillarTopicView from '@/components/PillarTopicView.astro';
+import L3ArticleView from '@/components/L3ArticleView.astro';
+import { getTopicsByPillar, type PillarTopicDoc } from '@/data/pillars';
+
+export async function getStaticPaths() {
+  const topicPaths = getTopicsByPillar('pricing').map((doc) => ({
+    params: { slug: doc.slug },
+    props: { kind: 'topic' as const, doc, article: null },
+  }));
+  const l3Entries = await getCollection('articles', (a) => a.data.pillar === 'pricing' && !a.data.draft);
+  const articlePaths = l3Entries.map((article) => ({
+    params: { slug: article.id.split('/').pop()! },
+    props: { kind: 'article' as const, doc: null, article },
+  }));
+  return [...topicPaths, ...articlePaths];
+}
+
+interface Props {
+  kind: 'topic' | 'article';
+  doc: PillarTopicDoc | null;
+  article: CollectionEntry<'articles'> | null;
+}
+
+const { kind, doc, article } = Astro.props;
+---
+
+{kind === 'topic' && doc ? <PillarTopicView doc={doc} /> : article ? <L3ArticleView entry={article} /> : null}

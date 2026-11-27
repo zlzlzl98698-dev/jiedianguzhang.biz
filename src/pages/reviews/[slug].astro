@@ -1,0 +1,454 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumb from '@/components/seo/Breadcrumb.astro';
+import AnswerSummary from '@/components/AnswerSummary.astro';
+import BrandLogo from '@/components/BrandLogo.astro';
+import PlanTable from '@/components/PlanTable.astro';
+import AffiliateDisclosure from '@/components/AffiliateDisclosure.astro';
+import SourceNote from '@/components/SourceNote.astro';
+import RelatedArticles from '@/components/RelatedArticles.astro';
+import SpeedChart from '@/components/charts/SpeedChart.astro';
+import ServiceMatrix from '@/components/charts/ServiceMatrix.astro';
+import NetworkTopology from '@/components/charts/NetworkTopology.astro';
+import PlanPriceChart from '@/components/charts/PlanPriceChart.astro';
+import { ALL_BRANDS, getBrandBySlug, type BrandEntity } from '@/data/brands';
+import { ALL_BRAND_REVIEWS, type BrandReviewDoc } from '@/data/reviews';
+import { renderInlineMarkdown, stripInlineMarkdown } from '@/utils/inlineMarkdown';
+import { SITE } from '@/data/site';
+
+export function getStaticPaths() {
+  return ALL_BRAND_REVIEWS.map((review) => {
+    const brand = getBrandBySlug(review.slug);
+    if (!brand) {
+      throw new Error(`Missing BrandEntity for review slug: ${review.slug}`);
+    }
+    return {
+      params: { slug: review.slug },
+      props: { review, brand },
+    };
+  });
+}
+
+interface Props {
+  review: BrandReviewDoc;
+  brand: BrandEntity;
+}
+
+const { review, brand } = Astro.props;
+const peers = review.peerSlugs
+  .map((s) => ALL_BRANDS.find((b) => b.slug === s))
+  .filter((b): b is BrandEntity => Boolean(b));
+
+const mergedFaq = [...review.faq];
+for (const bf of brand.faq) {
+  if (!mergedFaq.some((x) => x.q === bf.q) && mergedFaq.length < 12) {
+    mergedFaq.push(bf);
+  }
+}
+
+const schemas = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: review.h1,
+    description: review.description,
+    datePublished: `${review.verifiedAt}T00:00:00+08:00`,
+    dateModified: `${review.updatedAt}T00:00:00+08:00`,
+    author: { '@type': 'Organization', name: SITE.author },
+    publisher: { '@type': 'Organization', name: SITE.name },
+    mainEntityOfPage: `${SITE.url}/reviews/${review.slug}/`,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: mergedFaq.map((f) => ({
+      '@type': 'Question',
+      name: stripInlineMarkdown(f.q),
+      acceptedAnswer: { '@type': 'Answer', text: stripInlineMarkdown(f.a) },
+    })),
+  },
+];
+
+const calloutToneClasses: Record<'info' | 'warn' | 'amber' | 'emerald', string> = {
+  info: 'bg-blue-50 border-blue-200 text-blue-950',
+  warn: 'bg-rose-50 border-rose-200 text-rose-950',
+  amber: 'bg-amber-50 border-amber-200 text-amber-950',
+  emerald: 'bg-emerald-50 border-emerald-200 text-emerald-950',
+};
+---
+
+<BaseLayout
+  title={review.title}
+  description={review.description}
+  ogType="article"
+  publishDate={review.verifiedAt}
+  modifiedDate={review.updatedAt}
+  structuredData={schemas}
+>
+  <div class="max-w-[1400px] mx-auto px-4 sm:px-6 py-8 sm:py-10">
+    <Breadcrumb
+      items={[
+        { name: '独立品牌评测', href: '/reviews/' },
+        { name: `${brand.name} 深度评测`, href: `/reviews/${brand.slug}/` },
+      ]}
+    />
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <article class="lg:col-span-9 bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 lg:p-10 space-y-7">
+        <!-- Review Header -->
+        <header class="pb-6 border-b border-slate-100 space-y-4">
+          <div class="flex flex-wrap items-center gap-3.5">
+            <BrandLogo name={brand.name} logo={brand.logo} accentColor={brand.accentColor} size="lg" />
+            <div class="min-w-0 flex-1">
+              <div class="flex flex-wrap items-center gap-2 mb-1.5">
+                <span class="px-2.5 py-0.5 rounded bg-slate-900 text-white text-xs font-bold" set:html={renderInlineMarkdown(review.verdictBadge)} />
+                <span class="px-2.5 py-0.5 rounded bg-blue-50 text-blue-800 border border-blue-200 font-mono text-xs">
+                  {review.blueprintLabel}
+                </span>
+                <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-600 font-mono text-xs">
+                  Data: {brand.dataStatus}
+                </span>
+              </div>
+              <h1 class="text-2xl sm:text-3xl lg:text-4xl font-bold text-slate-900 tracking-tight leading-tight">
+                {review.h1}
+              </h1>
+            </div>
+          </div>
+
+          <div class="text-xs font-mono text-slate-500 flex flex-wrap items-center justify-between gap-2 bg-slate-50 rounded-xl px-4 py-2.5 border border-slate-200">
+            <span set:html={renderInlineMarkdown(review.verdictScoreNote)} />
+            <a href={`/brands/${brand.slug}/`} class="text-blue-700 font-semibold hover:underline">
+              查看 {brand.name} 商业套餐与优惠入口 (/brands/{brand.slug}/) →
+            </a>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs font-mono">
+            {review.keySpecs.map((spec) => (
+              <div class={`rounded-lg border p-3 ${spec.highlight ? 'bg-blue-50/50 border-blue-200' : 'bg-slate-50 border-slate-200'}`}>
+                <div class="text-slate-500">{spec.label}</div>
+                <div class="font-bold text-slate-900 mt-0.5 leading-snug" set:html={renderInlineMarkdown(spec.value)} />
+              </div>
+            ))}
+          </div>
+        </header>
+
+        <AnswerSummary
+          title="独立评测核心结论（Answer-First）"
+          tag={brand.launchYear}
+          answer={review.answerSummary}
+          conditions={review.conditions}
+        />
+
+        <!-- Dynamic Blueprint-Ordered Sections & Embedded Evidence Widgets -->
+        <div class="space-y-8">
+          {review.sections.map((sec) => (
+            <section id={sec.id} class="space-y-4 scroll-mt-24">
+              <div class="prose-article">
+                <h2 set:html={renderInlineMarkdown(sec.heading)} />
+                {sec.paragraphs.map((p) => (
+                  <p set:html={renderInlineMarkdown(p)} />
+                ))}
+                {sec.bullets && sec.bullets.length > 0 && (
+                  <ul>
+                    {sec.bullets.map((b) => (
+                      <li set:html={renderInlineMarkdown(b)} />
+                    ))}
+                  </ul>
+                )}
+              </div>
+
+              {sec.callout && (
+                <div class={`rounded-xl border p-4 sm:p-5 text-sm space-y-1.5 ${calloutToneClasses[sec.callout.tone]}`}>
+                  <div class="font-bold" set:html={renderInlineMarkdown(sec.callout.title)} />
+                  <p class="leading-relaxed opacity-90" set:html={renderInlineMarkdown(sec.callout.body)} />
+                </div>
+              )}
+
+              {sec.table && (
+                <div class="space-y-2">
+                  {sec.table.caption && <div class="text-xs font-mono text-slate-500" set:html={renderInlineMarkdown(sec.table.caption)} />}
+                  <div class="overflow-x-auto rounded-xl border border-slate-200">
+                    <table class="w-full text-left text-xs sm:text-sm border-collapse">
+                      <thead>
+                        <tr class="bg-slate-900 text-white whitespace-nowrap">
+                          {sec.table.headers.map((h) => (
+                            <th class="py-2.5 px-3 font-semibold" set:html={renderInlineMarkdown(h)} />
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody class="divide-y divide-slate-200 bg-white">
+                        {sec.table.rows.map((row) => (
+                          <tr>
+                            {row.map((cell, idx) => (
+                              <td class={`py-2.5 px-3 ${idx === 0 ? 'font-semibold text-slate-900' : 'text-slate-700'}`} set:html={renderInlineMarkdown(cell)} />
+                            ))}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              )}
+
+              {sec.embedWidget === 'plans' && (
+                <div class="space-y-4 pt-1">
+                  {brand.plans.length > 0 ? (
+                    <PlanTable
+                      brandName={brand.name}
+                      plans={brand.plans}
+                      note={`数据核查状态：${brand.dataStatus} · 优惠码参考：${brand.couponCode || '暂无确认有效优惠码'} · 退款规则：${brand.refundPolicy}`}
+                    />
+                  ) : (
+                    <div class="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+                      <strong>套餐明细表按「零虚构原则」保留为空：</strong>{brand.entrySummary}。在取得完整官网价格表验证前不填补假数据。
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {sec.embedWidget === 'priceChart' && brand.plans.length > 0 && (
+                <div class="pt-1">
+                  <PlanPriceChart brand={brand} />
+                </div>
+              )}
+
+              {sec.embedWidget === 'topology' && (
+                <div class="pt-1">
+                  <NetworkTopology brand={brand} />
+                </div>
+              )}
+
+              {sec.embedWidget === 'speedChart' && (
+                <div class="pt-1">
+                  <SpeedChart brand={brand} />
+                </div>
+              )}
+
+              {sec.embedWidget === 'serviceMatrix' && (
+                <div class="pt-1">
+                  <ServiceMatrix brand={brand} />
+                </div>
+              )}
+
+              {sec.embedWidget === 'conflicts' && (
+                <div class="rounded-xl border border-slate-200 bg-slate-50 p-4 sm:p-5 space-y-3 text-sm">
+                  <div class="font-bold text-slate-900">系统核查记录：口径冲突、故障与风险台账</div>
+                  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="space-y-1.5">
+                      <div class="text-xs font-mono font-bold text-amber-700 uppercase">口径差异与缺口 ({brand.conflictNotes.length})</div>
+                      {brand.conflictNotes.length > 0 ? (
+                        <ul class="list-disc pl-4 space-y-1 text-slate-700 text-xs sm:text-sm">
+                          {brand.conflictNotes.map((c) => <li set:html={renderInlineMarkdown(c)} />)}
+                        </ul>
+                      ) : (
+                        <p class="text-xs text-slate-500">当前建档文件内部未见直接文本自相冲突项。</p>
+                      )}
+                    </div>
+                    <div class="space-y-1.5">
+                      <div class="text-xs font-mono font-bold text-rose-700 uppercase">已知故障与合规警示 ({brand.faultRecords.length + brand.riskRecords.length})</div>
+                      <ul class="list-disc pl-4 space-y-1 text-slate-700 text-xs sm:text-sm">
+                        {brand.faultRecords.map((f) => <li set:html={renderInlineMarkdown(f)} />)}
+                        {brand.riskRecords.map((r) => <li set:html={renderInlineMarkdown(r)} />)}
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {sec.embedWidget === 'evidenceGallery' && brand.evidenceImages && brand.evidenceImages.length > 0 && (
+                <div class="space-y-5 pt-1">
+                  {brand.evidenceImages.map((img, index) => (
+                    <figure class="observatory-card rounded-2xl p-4 sm:p-5 space-y-3">
+                      <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-mono border-b border-slate-800 pb-2.5">
+                        <span class="text-sky-400 font-semibold">原始实证存证 #{index + 1} · {img.title}</span>
+                        <span class="text-slate-400">{img.environment}</span>
+                      </div>
+                      <div class="overflow-hidden rounded-xl border border-slate-800 bg-slate-950">
+                        <img
+                          src={img.file}
+                          alt={`${brand.name} ${img.title}（${img.protocol}）原始测试存证`}
+                          width="1200"
+                          height="900"
+                          loading="lazy"
+                          class="w-full h-auto block"
+                        />
+                      </div>
+                      <figcaption class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                        <strong class="text-white">测试环境与协议：</strong>{img.testedAt} · {img.protocol}。<br />
+                        <strong class="text-white">节点级分析摘要：</strong><span set:html={renderInlineMarkdown(img.summary)} />
+                      </figcaption>
+                    </figure>
+                  ))}
+                </div>
+              )}
+
+              {sec.embedWidget === 'peerMatrix' && peers.length > 0 && (
+                <div class="overflow-x-auto rounded-xl border border-slate-200 pt-1">
+                  <table class="w-full text-left text-xs sm:text-sm border-collapse">
+                    <thead>
+                      <tr class="bg-slate-900 text-white whitespace-nowrap">
+                        <th class="py-2.5 px-3">品牌（独立评测直达）</th>
+                        <th class="py-2.5 px-3">开业</th>
+                        <th class="py-2.5 px-3">入门参考</th>
+                        <th class="py-2.5 px-3">订阅开放自由度</th>
+                        <th class="py-2.5 px-3">证据状态</th>
+                        <th class="py-2.5 px-3">差异定位</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-200 bg-white">
+                      <tr class="bg-blue-50/50">
+                        <td class="py-2.5 px-3 font-bold text-blue-900 whitespace-nowrap">{brand.name}（本评测）</td>
+                        <td class="py-2.5 px-3 whitespace-nowrap">{brand.launchYear}</td>
+                        <td class="py-2.5 px-3 font-mono text-xs">{brand.entrySummary.split('，')[0]}</td>
+                        <td class="py-2.5 px-3 whitespace-nowrap">
+                          {brand.subscriptionSupport === 'both'
+                            ? '自研+第三方'
+                            : brand.subscriptionSupport === 'proprietary-only'
+                              ? '仅专属端'
+                              : brand.subscriptionSupport === 'third-party-only'
+                                ? '仅第三方订阅'
+                                : '待核实'}
+                        </td>
+                        <td class="py-2.5 px-3 font-mono text-xs whitespace-nowrap">{brand.dataStatus}</td>
+                        <td class="py-2.5 px-3 text-slate-700" set:html={renderInlineMarkdown(brand.uniqueAngle)} />
+                      </tr>
+                      {peers.map((pb) => (
+                        <tr>
+                          <td class="py-2.5 px-3 font-semibold whitespace-nowrap">
+                            <a href={`/reviews/${pb.slug}/`} class="text-blue-700 hover:underline">{pb.name}</a>
+                          </td>
+                          <td class="py-2.5 px-3 whitespace-nowrap">{pb.launchYear}</td>
+                          <td class="py-2.5 px-3 font-mono text-xs">{pb.entrySummary.split('，')[0]}</td>
+                          <td class="py-2.5 px-3 whitespace-nowrap">
+                            {pb.subscriptionSupport === 'both'
+                              ? '自研+第三方'
+                              : pb.subscriptionSupport === 'proprietary-only'
+                                ? '仅专属端'
+                                : pb.subscriptionSupport === 'third-party-only'
+                                  ? '仅第三方订阅'
+                                  : '待核实'}
+                          </td>
+                          <td class="py-2.5 px-3 font-mono text-xs whitespace-nowrap">{pb.dataStatus}</td>
+                          <td class="py-2.5 px-3 text-slate-600" set:html={renderInlineMarkdown(pb.uniqueAngle)} />
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </section>
+          ))}
+        </div>
+
+        <!-- Structured Pros / Limitations / Suitability Summary -->
+        <section class="rounded-2xl border border-slate-200 bg-slate-50/70 p-5 sm:p-6 space-y-4">
+          <h2 class="text-xl font-bold text-slate-900">综合档案评估：优缺点与适用人群边界</h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+            <div class="rounded-xl bg-white border border-emerald-200 p-4 space-y-2">
+              <div class="font-bold text-emerald-800">核心优势证据</div>
+              <ul class="list-disc pl-4 space-y-1 text-slate-700">
+                {brand.advantages.map((a) => <li set:html={renderInlineMarkdown(a)} />)}
+              </ul>
+            </div>
+            <div class="rounded-xl bg-white border border-rose-200 p-4 space-y-2">
+              <div class="font-bold text-rose-800">客观局限与风险</div>
+              <ul class="list-disc pl-4 space-y-1 text-slate-700">
+                {brand.limitations.map((l) => <li set:html={renderInlineMarkdown(l)} />)}
+              </ul>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
+            <div class="rounded-xl bg-white border border-slate-200 p-4">
+              <div class="font-bold text-slate-900 mb-1">适用人群画像</div>
+              <p class="text-slate-700 leading-relaxed">{brand.suitableFor.join('；')}。</p>
+            </div>
+            <div class="rounded-xl bg-white border border-slate-200 p-4">
+              <div class="font-bold text-slate-900 mb-1">建议绕行人群</div>
+              <p class="text-slate-700 leading-relaxed">{brand.notSuitableFor.join('；')}。</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Comparison Bridge -->
+        {review.compareLinks.length > 0 && (
+          <section class="rounded-2xl bg-slate-900 text-white p-5 sm:p-6 space-y-3">
+            <div class="text-xs font-mono text-sky-400">DIRECT BRAND COMPARISONS</div>
+            <h2 class="text-lg font-bold">进一步横评：拿 {brand.name} 与热门对手正面比较</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {review.compareLinks.map((cl) => (
+                <a href={cl.href} class="rounded-xl bg-slate-800/90 hover:bg-slate-800 border border-slate-700 p-3.5 block transition-colors">
+                  <span class="text-[11px] font-mono text-sky-300">{cl.tag}</span>
+                  <div class="text-sm font-semibold text-white mt-0.5">{cl.title} →</div>
+                </a>
+              ))}
+            </div>
+          </section>
+        )}
+
+        <!-- Bespoke FAQs -->
+        <section id="faq" class="pt-4 border-t border-slate-200 space-y-4 scroll-mt-24">
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900">{brand.name} 深度评测常见问题解答（FAQ）</h2>
+          {mergedFaq.map((f) => (
+            <details open class="group rounded-xl bg-slate-50 border border-slate-200 p-4">
+              <summary class="cursor-pointer list-none flex items-start justify-between gap-2 select-none">
+                <h3 class="text-base font-bold text-slate-900 !m-0 leading-snug" set:html={renderInlineMarkdown(f.q)} />
+                <span class="text-xs font-mono text-slate-400 shrink-0 mt-0.5 group-open:rotate-180 transition-transform">▼</span>
+              </summary>
+              <p class="text-sm text-slate-700 leading-relaxed mt-2 !mb-0" set:html={renderInlineMarkdown(f.a)} />
+            </details>
+          ))}
+        </section>
+
+        <AffiliateDisclosure
+          brandId={brand.slug}
+          brandName={brand.name}
+          ctaLabel={`查看 ${brand.name} 商业套餐与官网直达通道`}
+          ctaPos={`review-${brand.slug}-bottom`}
+        />
+
+        <SourceNote
+          dataStatus={brand.dataStatus}
+          sources={brand.dataSources}
+          verifiedAt={brand.verifiedAt}
+          updatedAt={brand.updatedAt}
+        />
+
+        <RelatedArticles
+          heading="延伸专题与下一步动作"
+          items={review.relatedLinks}
+        />
+      </article>
+
+      <aside class="lg:col-span-3 space-y-4 lg:sticky lg:top-24">
+        <div class="rounded-xl border border-slate-200 bg-white p-4 space-y-2 text-xs">
+          <div class="font-bold text-slate-900 uppercase tracking-wider">本评测章节目录</div>
+          <ul class="space-y-1.5 text-slate-600">
+            {review.sections.map((s) => (
+              <li><a href={`#${s.id}`} class="hover:text-blue-700 leading-snug block">{stripInlineMarkdown(s.heading)}</a></li>
+            ))}
+            <li><a href="#faq" class="hover:text-blue-700 leading-snug block">常见问题解答 ({mergedFaq.length})</a></li>
+          </ul>
+        </div>
+
+        <div class="rounded-xl border border-slate-200 bg-white p-4 space-y-2.5 text-xs">
+          <div class="font-bold text-slate-900">快速双视图切换</div>
+          <p class="text-slate-600 leading-relaxed">
+            本页为 <strong>独立技术与质量评测</strong>；如需查看优惠码、支付渠道及官网跳转入口请前往商业页。
+          </p>
+          <a
+            href={`/brands/${brand.slug}/`}
+            class="block text-center py-2 px-3 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-semibold"
+          >
+            切至 {brand.name} 商业价格页 →
+          </a>
+          <a
+            href="/diagnose/"
+            class="block text-center py-2 px-3 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-medium"
+          >
+            节点连不上？去故障诊断中心
+          </a>
+        </div>
+      </aside>
+    </div>
+  </div>
+</BaseLayout>

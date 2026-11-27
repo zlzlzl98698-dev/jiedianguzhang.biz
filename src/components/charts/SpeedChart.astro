@@ -1,0 +1,116 @@
+---
+import type { BrandEntity } from '@/data/brands/types';
+
+interface Props {
+  brand: BrandEntity;
+}
+
+const { brand } = Astro.props;
+const st = brand.speedTests;
+const shot = brand.speedtestImage;
+const maxMbps = st?.entries.length ? Math.max(...st.entries.map((e) => e.downloadMbps || 0), 100) : 550;
+---
+
+<section class="my-6 observatory-card observatory-grid rounded-2xl p-5 sm:p-6">
+  <div class="flex flex-wrap items-start justify-between gap-3 pb-4 mb-5 border-b border-slate-800">
+    <div>
+      <div class="flex items-center gap-2 mb-1">
+        <span class="w-2 h-2 rounded-full" style={`background-color: ${brand.accentColor}`}></span>
+        <span class="text-[11px] font-mono uppercase tracking-wider text-slate-400">Performance Monitoring Report</span>
+      </div>
+      <h2 class="text-lg sm:text-xl font-bold text-white">{brand.name} 节点延迟与测速观测面板</h2>
+    </div>
+    <div class="flex flex-wrap items-center gap-2 text-xs font-mono">
+      {shot ? (
+        <span class="px-2.5 py-1 rounded bg-emerald-950/80 text-emerald-300 border border-emerald-800/80">
+          Measured Data · 原始截图归档
+        </span>
+      ) : st && st.entries.length > 0 ? (
+        <span class="px-2.5 py-1 rounded bg-sky-950/80 text-sky-300 border border-sky-800/80">
+          {st.dataStatus === 'pending-verification' ? 'Pending Verification · 待复核摘要' : 'Recorded Data · 非晚高峰记录'}
+        </span>
+      ) : (
+        <span class="px-2.5 py-1 rounded bg-slate-800 text-slate-300 border border-slate-700">
+          Not Tested · 暂无测速数据
+        </span>
+      )}
+    </div>
+  </div>
+
+  {st && st.entries.length > 0 && (
+    <div class="mb-6">
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-slate-400 mb-3">
+        <span>批次时间：{st.batchDate}</span>
+        <span>时段说明：{st.isPeakHour ? '晚高峰测试' : '非晚高峰测试（不可直接代表晚高峰）'}</span>
+      </div>
+      <div class="space-y-3">
+        {st.entries.map((entry) => {
+          const pct = entry.downloadMbps ? Math.min(100, Math.round((entry.downloadMbps / maxMbps) * 100)) : 0;
+          const latColor =
+            entry.latencyMs === null
+              ? 'text-slate-400'
+              : entry.latencyMs <= 50
+                ? 'text-emerald-400'
+                : entry.latencyMs <= 100
+                  ? 'text-sky-400'
+                  : 'text-amber-400';
+          return (
+            <div class="rounded-xl bg-slate-900/80 border border-slate-800 p-3.5">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-2 text-sm">
+                <div class="font-semibold text-white flex items-center gap-2">
+                  <span>{entry.region}</span>
+                  {entry.note && <span class="text-[11px] font-mono text-amber-400">({entry.note})</span>}
+                </div>
+                <div class="flex items-center gap-4 font-mono text-xs sm:text-sm">
+                  <span class={latColor}>延迟: {entry.latencyMs !== null ? `${entry.latencyMs} ms` : '—'}</span>
+                  <span class="text-white font-semibold">下载: {entry.downloadMbps !== null ? `${entry.downloadMbps} Mbps` : '—'}</span>
+                </div>
+              </div>
+              <div class="h-2 w-full rounded-full bg-slate-800 overflow-hidden">
+                <div
+                  class="h-full rounded-full transition-all"
+                  style={`width: ${pct}%; background-color: ${brand.accentColor}`}
+                ></div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+      <p class="mt-3 text-xs text-slate-400 leading-relaxed">{st.note}</p>
+    </div>
+  )}
+
+  {shot && (
+    <figure class="rounded-xl border border-slate-800 bg-slate-950/70 p-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-slate-400 mb-3 pb-2.5 border-b border-slate-800">
+        <span>原始实测截图：{shot.testedAt}</span>
+        <span>图中协议：{shot.protocolDisplayed} · {shot.toolFamily}</span>
+      </div>
+      <div class="overflow-hidden rounded-lg border border-slate-800 bg-slate-900">
+        <img
+          src={shot.file}
+          alt={`${brand.name} ${shot.testedAt.slice(0, 10)} 节点测速截图，包含节点地区、协议、延迟和速度结果。`}
+          width="1122"
+          height="1402"
+          loading="lazy"
+          class="w-full max-w-2xl mx-auto h-auto block"
+        />
+      </div>
+      <figcaption class="mt-3 text-xs text-slate-300 leading-relaxed">
+        {shot.caption}
+        {shot.reviewNote && (
+          <span class="block mt-1 text-amber-300 font-mono">复核提示：{shot.reviewNote}</span>
+        )}
+      </figcaption>
+    </figure>
+  )}
+
+  {!shot && (!st || st.entries.length === 0) && (
+    <div class="rounded-xl border border-slate-800 bg-slate-900/60 p-5 text-sm text-slate-300 leading-relaxed">
+      <p class="font-semibold text-white mb-1">暂无可核实地区测速记录（Not Tested）</p>
+      <p class="text-xs text-slate-400">
+        {st?.note || '当前资料未提供该品牌的逐地区实测延迟与下载速率数据。本站严格禁止使用模拟或随机数值充当测速结果，建议先以短周期低价套餐在本地宽带环境下实测后再决策。'}
+      </p>
+    </div>
+  )}
+</section>

@@ -1,0 +1,495 @@
+---
+import PillarShell, { type PillarHeading } from '@/components/pillar/PillarShell.astro';
+import PillarFaq, { type FaqItem } from '@/components/pillar/PillarFaq.astro';
+import AnswerSummary from '@/components/AnswerSummary.astro';
+import SourceNote from '@/components/SourceNote.astro';
+import { getCollection } from 'astro:content';
+import { EXTRA_TROUBLESHOOTING } from '@/data/pillars/troubleshooting';
+import { ERROR_CODES } from '@/data/diagnostics/error-codes';
+import { SITE } from '@/data/site';
+import { renderInlineMarkdown, stripInlineMarkdown } from '@/utils/inlineMarkdown';
+
+const mdEntries = await getCollection('troubleshooting');
+
+const allGuides = [
+  ...mdEntries.map((e) => ({
+    slug: e.id,
+    title: e.data.h1 || e.data.title,
+    description: e.data.description,
+    category: e.data.category,
+    isP0: true,
+  })),
+  ...EXTRA_TROUBLESHOOTING.map((g) => ({
+    slug: g.slug,
+    title: g.h1,
+    description: g.description,
+    category: g.category,
+    isP0: false,
+  })),
+];
+
+const categories = Array.from(new Set(allGuides.map((g) => g.category)));
+
+const headings: PillarHeading[] = [
+  { slug: 'instant-triage', text: '一、快速故障症状目录与立即诊断入口' },
+  { slug: 'five-layer-funnel', text: '二、五层逐级排障漏斗：先查本地、后疑服务端' },
+  { slug: 'timeout-flow', text: '三、全节点超时与连接不上：6 步实战排查流' },
+  { slug: 'fake-latency-flow', text: '四、节点延迟正常却打不开网页：排查与恢复步骤' },
+  { slug: 'subscription-errors', text: '五、订阅更新失败与 HTTP 200 空 / 403 / 404 / 502 处置' },
+  { slug: 'dns-tls-flow', text: '六、DNS 异常、TLS 握手失败与网络证书错误修复' },
+  { slug: 'tun-proxy-port', text: '七、客户端打不开、TUN 启动失败、端口占用与代理冲突' },
+  { slug: 'speed-disconnect-os', text: '八、频繁断线、晚高峰降速及桌面 vs 手机系统排障差异' },
+  { slug: 'logs-ticket', text: '九、如何读懂 Debug 日志及何时提交服务商工单' },
+  { slug: 'all-33-guides', text: '十、全站 33 类网络故障专题完整分类索引' },
+  { slug: 'faq', text: '十一、网络与节点故障排查高频 FAQ（15 问）' },
+];
+
+const faqItems: FaqItem[] = [
+  {
+    q: '所有节点同时显示超时（Timeout），是不是机场跑路了？',
+    a: '绝大多数情况下不是跑路，而是本地问题或未同步订阅！请按顺序检查三项：① 你的本地宽带是否原本断网或正在用未认证校园网；② 电脑/手机系统时间偏差是否超过 90 秒（极高频引发全局握手超时）；③ 节点 IP 或端口是否服务商更新过，需要重新拉取更新订阅。只有本地时间网络正常、换用手机热点交叉测试也全红、且官网通知频道明确停摆数日时，才需要进入风险评估阶段。',
+    note: '详见「节点全部超时」专题与五层排障漏斗。',
+  },
+  {
+    q: '客户端测速显示香港 25ms，但浏览器打开任意海外网站一直转圈或提示无法连接怎么办？',
+    a: '这属于经典的「有延迟但无流量（假延迟）」。通常三个原因：① 客户端只是测通了节点，但左上角「系统代理」或「TUN 模式」开关根本没打开；② 系统代理端口（如 7890）和实际内核混合端口（如 7897）对不上号，或者被其他软件残留覆盖；③ 本机浏览器开启了安全 DNS（DoH）或 Fake-IP 与系统 DNS 打架，导致域名解析失败。',
+  },
+  {
+    q: '订阅更新提示 HTTP 200，为什么节点数量依然是 0 个或提示解析失败？',
+    a: 'HTTP 200 代表网站正常回传了文件，但客户端看不懂或里面没节点。常见三大原因：① 账号套餐已过期或当月流量归零，机场面板在 200 页面返回了一句中文到期提醒而非节点清单；② 把 Clash YAML 链接误填进了仅支持 Base64 的软件（如旧 v2rayNG）；③ 节点采用了新版协议（AnyTLS、Hysteria 2、Reality），而你使用的旧版客户端或废弃的 CFW 无法识别从而整段跳过。',
+  },
+  {
+    q: '订阅报错 403 / 404 / 502 各自代表什么意思？我能自己修吗？',
+    a: 'HTTP 403 代表被防火墙拦截（常见是短时间内反复点更新触发限流，或客户端 User-Agent 遭面板规则拦截，改换 UA 或等 5 分钟再拉）；HTTP 404 代表你的订阅 Token 已在官网被重置作废或官方迁移了新订阅域，需要登录后台重复制最新链接；HTTP 502/504 则是服务端网关或第三方转换后端挂了，建议先暂停用转换工具并等待服务商恢复官网原始下发通道。',
+  },
+  {
+    q: '打开客户端点启动 TUN 模式直接灰掉、报错失败或者弹权限拒绝怎么解决？',
+    a: 'TUN 模式需要在系统底层创建虚拟网卡，普通非特权进程无权操作。在 Windows 上使用 Clash Verge Rev 必须先进入「设置 → 服务模式」完成服务安装并重启软件，若用 v2rayN 则需右键「以管理员身份运行」；此外务必卸载或退出正在抢占网卡驱动的其他 VPN、游戏加速器以及某些流氓安全管家的网络隔离功能。',
+  },
+  {
+    q: '为什么明明日志提示 TLS handshake timeout，但手机换 5G 热点就立刻丝滑连上？',
+    a: '这是最清晰的「本地宽带网络层干扰/阻断」证据！通常意味着你当前连接的公司内网、校园网、酒店 Wi-Fi 或某家宽带运营商对该节点所在端口、SNI 特征或协议进行了中间人拦截或数据包丢弃。解决办法包括核查系统时钟后切换不同传输协议（如从传统 TLS 换用 Reality/SS/Hy2）或更换不同端口节点组。',
+  },
+  {
+    q: '浏览器突然弹窗「此网站无法提供安全连接 / 网络证书错误（ERR_CERT_AUTHORITY_INVALID）」是怎么回事？',
+    a: '千万不要轻易点「继续访问」或无脑导入不明来源证书！主要诱因有三：① 本地系统日期年份错误（常见如主板重置到 2010 年）导致校验真实证书过期；② 此前打开过代理客户端内的 MITM（HTTPS 解密脚本）或抓包调试工具（Charles/Fiddler）但未在系统中移除/配置根证书；③ 处在未登录认证的公共 Wi-Fi 登录门户劫持页面。',
+  },
+  {
+    q: '电脑连代理时，一到晚上 20:00–23:00 就疯狂掉线或卡得动不了，白天却跑 400Mbps？',
+    a: '白天满速说明你本地配置 100% 正常，不存在软件端口错误。这是典型的晚高峰国际出口拥塞（公网隧道/直连尤为明显）或单台入口服务器超负载丢包所致。处置动作依次为：① 手动切至同机场的其他负载较低地区节点或备用协议组（如由香港切往冷门新加坡/日本线路）；② 关闭无意义的大文件自动云同步；③ 若主力长期每晚丢包超限，再通过异构备用服务分摊高峰工作负载。',
+  },
+  {
+    q: '日志里出现 `Address already in use` 或 `bind: Only one usage of each socket address` 是什么错？',
+    a: '直译就是「本地监听端口已被抢占」。电脑里同时跑了两款都想监听 `7890` 或 `10808` 端口的代理软件，或者上一次软件崩溃界面消失但底下的 `mihomo.exe` / `xray.exe` 进程还卡在任务管理器后台死占端口。打开任务管理器清理同名残留内核进程，或者直接把客户端设置中的「混合端口」改到 `17890` 等冷门端口即可解决。',
+  },
+  {
+    q: '电脑退出客户端后为什么瞬间完全断网（连百度和微信都打不开）？',
+    a: '这是 Windows 与 macOS 上最常见的「系统代理配置残留」。程序非正常关闭前未注销注册表/网络设置里的 `127.0.0.1` 代理指针，导致浏览器把所有国内流量全部继续发往早已关闭的死端口，自然全部报 Connection refused。打开系统网络代理面板手动关闭「使用代理服务器」即可秒级恢复。',
+  },
+  {
+    q: '在联系机场客服提交排障工单前，哪些信息千万不能直接原封不动粘贴过去？',
+    a: '不要把含个人密码的原始配置全文、电脑用户名真实路径或本地内网凭据直接外发（如果是向开源群组或第三方论坛求助，更绝不能贴出含 Token 的订阅 URL 链接！）。先用本站的「日志敏感信息脱敏工具（/tools/log-sanitizer/）」一键洗掉订阅密钥与私有地址，再附上报错时间、当地宽带运营商、客户端版本和准确错误代码，能极大提升排障沟通效率。',
+  },
+  {
+    q: '手头的排查我都试了一遍还是找不到卡在哪一层，有更省心的快速诊断工具吗？',
+    a: '有的！请立即点击页面顶部的「8 步交互故障诊断中心（/diagnose/）」，依次点选你的操作系统、使用的软件、具体症状以及普通国内网站是否正常，工具将在浏览器本地（绝不上传任何敏感配置）直接为你输出对应可能原因、优先执行步骤和关联修复长文。',
+  },
+  {
+    q: 'Windows 更新系统大版本后原本正常的 TUN 网卡突然失效打不开怎么办？',
+    a: 'Windows 功能大版本更新有时会重置系统虚拟网络适配器或服务模式权限签名。打开 Clash Verge Rev 的「设置 → 服务模式」，点击「卸载/重装服务模式（Reinstall Service）」后完全重启一次客户端与底层核心即可刷新恢复 Wintun 驱动接管。',
+  },
+  {
+    q: '为什么客户端连接日志里完全没有任何报错，甚至显示连上了节点，特定网站依然显示空白？',
+    a: '此类无明显错误日志的空白异常高度集中在两个原因：第一，该网站的域名或静态资源 CDN 域名走了规则分流里的 `REJECT` 广告拦截规则被意外误杀，请打开连接日志筛选状态为 Rejected 的记录放行即可；第二，在启用 Fake-IP 模式下部分老旧桌面程序缓存了异常 DNS 映射，清理本地 DNS 缓存或临时切换为 Redir-Host 验证即可排除。',
+  },
+  {
+    q: '把故障报错截屏发给技术群求救时，屏幕里哪些位置最容易一不小心泄漏个人隐私？',
+    a: '高危泄密点集中在三个角落：① 订阅配置编辑框里的完整订阅 HTTP URL（尾部 `?token=` 即免密凭据）；② 代理节点连接列表里暴露的账号登录邮箱或绑定套餐 UID；③ Windows 终端命令行截图上带出的个人真实系统用户名与公司内网私有 IP 段。求助外发前请先在本站日志脱敏工具做全量擦除替换。',
+  },
+];
+
+const schemas = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: '节点与代理网络故障排查总中心（33 个排障专题 + 标准排障流）',
+    url: `${SITE.url}/troubleshooting/`,
+    description:
+      '全站最高优先级故障排查中心：按本地网络、客户端端口、DNS/TLS、订阅拉取与上游节点五层漏斗结构提供可执行排查方案，完整收录 33 个故障细则指南。',
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqItems.map((f) => ({
+      '@type': 'Question',
+      name: stripInlineMarkdown(f.q),
+      acceptedAnswer: { '@type': 'Answer', text: stripInlineMarkdown(f.a) },
+    })),
+  },
+];
+---
+
+<PillarShell
+  title="故障排查中心 — 节点超时、订阅失败 403/404/200 空、DNS 错误与 TUN 启动修复 | 节点故障"
+  description="全站最高优先级网络故障诊断总中心：提供节点全部超时、有延迟打不开、订阅更新失败、DNS/TLS 异常、端口占用与四大操作系统排障实战动作及 33 篇细则。"
+  breadcrumbName="故障排查"
+  breadcrumbHref="/troubleshooting/"
+  headings={headings}
+  structuredData={schemas}
+  quickActionLabel="运行 8 步交互式故障诊断向导（纯本地）→"
+  quickActionHref="/diagnose/"
+>
+  <article class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 lg:p-10 space-y-8 prose-article">
+    <header class="pb-6 border-b border-slate-200 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span class="px-2.5 py-1 rounded bg-blue-700 text-white font-mono text-xs font-semibold">
+          PILLAR 09 · CORE TROUBLESHOOTING HUB · {allGuides.length} GUIDES
+        </span>
+        <span class="text-xs font-mono text-slate-500">排障规则更新时间：{SITE.verifiedAt}</span>
+      </div>
+      <h1 class="text-2xl sm:text-4xl font-bold text-slate-900 tracking-tight leading-tight">
+        节点与代理网络故障排查总中心：现象定位、五层漏斗诊断与可验证修复动作
+      </h1>
+      <p class="text-base text-slate-600 leading-relaxed !mb-0">
+        断线、全部超时、订阅空内容或有延迟却打不开网页时，盲目卸载重装或立刻花钱换新机场往往治标不治本。本中心坚持<strong>先排除本机环境与配置错误，最后才定位上游服务端波动</strong>的工程顺序，以下每类高频异常均直接按「现象 → 可能原因 → 检查步骤 → 处理方法 → 验证结果 → 下一步」给出可执行动作。
+      </p>
+    </header>
+
+    <!-- 1. Instant Triage Directory & AnswerSummary -->
+    <section id="instant-triage" class="!mt-6 space-y-5">
+      <AnswerSummary
+        title="排障先决结论（Answer-First）"
+        tag="先查本机 · 拒绝盲目换机场"
+        answer="任何代理故障排查都应最先问三个开关式问题：① 断开代理后普通国内网站能否打开？② 本机系统时钟是否误差在 30 秒内且无第二款 VPN/加速器抢占端口？③ 切换手机 5G 热点交叉对比后报错是否随之改变？这 30 秒测试能立刻把问题精准切进「本地宽带/校园网拦截」「客户端端口权限失效」「订阅拉取错误」还是「机场远端线路故障」四个隔离盒中。"
+        conditions={[
+          '不愿逐篇阅读长文档？直接使用 8 步本地交互诊断向导（/diagnose/），勾选症状立即匹配定向排查单。',
+          '如需精准对照日志里的英文字段，请同步搭配使用站内「网络错误代码查询」与「HTTP 状态码查询」工具。',
+        ]}
+      />
+
+      <div class="rounded-2xl border border-slate-200 bg-slate-50 p-5 space-y-3 not-prose">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-base sm:text-lg font-bold text-slate-900">一、点击直达对应异常章节与高频故障快查目录</h2>
+          <a href="/diagnose/" class="px-3 py-1.5 rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-xs font-semibold transition-colors">
+            开启 8 步交互诊断 →
+          </a>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 text-xs">
+          <a href="#timeout-flow" class="rounded-lg bg-white border border-slate-200 hover:border-blue-400 p-3 flex items-center justify-between">
+            <span class="font-semibold text-slate-900">1. 节点全部超时 / 连不上</span>
+            <span class="text-blue-700 font-mono">跳转 ↓</span>
+          </a>
+          <a href="#fake-latency-flow" class="rounded-lg bg-white border border-slate-200 hover:border-blue-400 p-3 flex items-center justify-between">
+            <span class="font-semibold text-slate-900">2. 有延迟却打不开网页</span>
+            <span class="text-blue-700 font-mono">跳转 ↓</span>
+          </a>
+          <a href="#subscription-errors" class="rounded-lg bg-white border border-slate-200 hover:border-blue-400 p-3 flex items-center justify-between">
+            <span class="font-semibold text-slate-900">3. 订阅失败 403 / 404 / 200空</span>
+            <span class="text-blue-700 font-mono">跳转 ↓</span>
+          </a>
+          <a href="#dns-tls-flow" class="rounded-lg bg-white border border-slate-200 hover:border-blue-400 p-3 flex items-center justify-between">
+            <span class="font-semibold text-slate-900">4. DNS 错误 / TLS / 证书告警</span>
+            <span class="text-blue-700 font-mono">跳转 ↓</span>
+          </a>
+          <a href="#tun-proxy-port" class="rounded-lg bg-white border border-slate-200 hover:border-blue-400 p-3 flex items-center justify-between">
+            <span class="font-semibold text-slate-900">5. TUN 失败 / 端口占用 / 冲突</span>
+            <span class="text-blue-700 font-mono">跳转 ↓</span>
+          </a>
+          <a href="#speed-disconnect-os" class="rounded-lg bg-white border border-slate-200 hover:border-blue-400 p-3 flex items-center justify-between">
+            <span class="font-semibold text-slate-900">6. 频断线 / 晚高峰慢 / 手机差异</span>
+            <span class="text-blue-700 font-mono">跳转 ↓</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Five Layer Funnel -->
+    <section id="five-layer-funnel" class="space-y-4">
+      <h2>二、五层逐级排障漏斗：先查本地、后疑服务端</h2>
+      <p>
+        遵循从设备内部到外部互联网的自底向上排查模型，可以防止在第一步都没核对时浪费时间做无用功：
+      </p>
+      <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white not-prose">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-200 font-semibold text-slate-700">
+              <th class="py-2.5 px-4 whitespace-nowrap">排查层级</th>
+              <th class="py-2.5 px-4 whitespace-nowrap">负责检查对象</th>
+              <th class="py-2.5 px-4 whitespace-nowrap">10 秒验证动作</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <tr>
+              <td class="py-2 px-4 font-mono font-bold text-blue-800 whitespace-nowrap">第 1 层：物理与系统时钟</td>
+              <td class="py-2 px-4 text-slate-700">本地宽带连通、系统日期时钟、飞行模式/校园网认证</td>
+              <td class="py-2 px-4 text-slate-600">关闭代理看国内官网能否秒开；核对系统时间精确到秒；试切手机 5G 热点对比。</td>
+            </tr>
+            <tr>
+              <td class="py-2 px-4 font-mono font-bold text-blue-800 whitespace-nowrap">第 2 层：软件与权限端口</td>
+              <td class="py-2 px-4 text-slate-700">内核进程存活、杀毒隔离、端口抢占、TUN Service 权限</td>
+              <td class="py-2 px-4 text-slate-600">看任务管理器内核是否在跑，查端口是否冲突，Win 下看服务模式状态栏是否绿灯。</td>
+            </tr>
+            <tr>
+              <td class="py-2 px-4 font-mono font-bold text-blue-800 whitespace-nowrap">第 3 层：系统代理与 DNS</td>
+              <td class="py-2 px-4 text-slate-700">127.0.0.1 代理指向、浏览器 DoH 冲突、IPv6 双栈逃逸</td>
+              <td class="py-2 px-4 text-slate-600">关浏览器自带安全 DNS，核对系统代理开关与客户端监听端口号完全一致。</td>
+            </tr>
+            <tr>
+              <td class="py-2 px-4 font-mono font-bold text-blue-800 whitespace-nowrap">第 4 层：订阅与协议版本</td>
+              <td class="py-2 px-4 text-slate-700">订阅是否过期/限流、YAML/Base64 格式匹配、内核新协议支持</td>
+              <td class="py-2 px-4 text-slate-600">登录官网看剩余流量与到期日，升级至最新 Clash Verge Rev / v2rayN / 小火箭。</td>
+            </tr>
+            <tr>
+              <td class="py-2 px-4 font-mono font-bold text-blue-800 whitespace-nowrap">第 5 层：节点与上游链路</td>
+              <td class="py-2 px-4 text-slate-700">节点维护波动、单地区出口故障、并发设备超限被踢</td>
+              <td class="py-2 px-4 text-slate-600">多地区横向比对（HK/JP/SG/US）并核对设备上限；必要时参照风险与替代专题。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 3. All Nodes Timeout -->
+    <section id="timeout-flow" class="space-y-3">
+      <h2>三、节点全部超时与连接不上：6 步实战排查流</h2>
+      <ul>
+        <li><strong>现象</strong>：客户端内香港、日本、美国等所有几十个节点测速全红（Timeout / <code>-1</code>），网页和 App 彻底无法通过代理打开。详情见 <a href="/troubleshooting/all-nodes-timeout/">节点全部超时</a> 与 <a href="/troubleshooting/connection-failed/">节点连接不上</a>。</li>
+        <li><strong>可能原因</strong>：① 本地电脑时间偏离超过 90 秒；② 服务端批量更换了入口域名/端口或重置了订阅，本地仍是旧节点配置；③ 本地有防火墙/校园网阻断或同时挂着企业 VPN；④ 杀毒软件把代理内核（<code>xray.exe</code> / <code>mihomo.exe</code>）静默隔离；⑤ 订阅账户套餐已到期或流量归零。</li>
+        <li><strong>检查步骤</strong>：首先比对标准北京时间确定系统时间误差小于 30 秒；其次断开电脑 Wi-Fi 改连手机 5G 热点测速；第三打开任务管理器确认对应底层内核进程正在运行；第四登录机场面板核查剩余流量。</li>
+        <li><strong>处理方法</strong>：立即执行系统「时间同步」；确认正版源码来源后将内核目录加入 Defender 信任区；点击客户端重新拉取更新订阅（若旧链路拉取不动，利用手机热点更新订阅）；同时关闭一切冗余 VPN。</li>
+        <li><strong>验证结果</strong>：点击节点分组重新测速，至少数个主要地区显示 20–250ms 绿色延迟，浏览器可正常请求海外网页。</li>
+        <li><strong>下一步</strong>：如果全换热点头还是只有部分地区通、部分超时，转入 <a href="/troubleshooting/single-node-timeout/">单个节点超时排查</a>；若多网络、多设备同步失效且官网域名异常，转入 <a href="/risks/outage-vs-shutdown/">故障与停止运营辨析</a>。</li>
+      </ul>
+    </section>
+
+    <!-- 4. Latency OK No Traffic -->
+    <section id="fake-latency-flow" class="space-y-3">
+      <h2>四、节点延迟正常却无法打开网页（假延迟与端口失效）</h2>
+      <ul>
+        <li><strong>现象</strong>：测速面板节点一片绿（显示 28ms、52ms），但浏览器一开目标站点就转圈超时，或报 <code>ERR_CONNECTION_REFUSED</code>。深度解析见 <a href="/troubleshooting/latency-ok-no-traffic/">节点延迟正常但无法使用</a>。</li>
+        <li><strong>可能原因</strong>：① 你仅点了节点测速，忘记打开界面主开关「系统代理」或「TUN 模式」；② 代理规则设置错成 <code>DIRECT</code> 直连模式；③ 客户端监听端口（如 7897）与系统或浏览器拓展（SwitchyOmega 等）配置端口（7890）不一致；④ 系统 DNS 缓存损坏或浏览器启用了冲突的 DoH 安全 DNS 抢占 Fake-IP；⑤ 本机测到的只是国内入口握手 TCP 延迟（假延迟），出口后段已断。</li>
+        <li><strong>检查步骤</strong>：检查软件托盘「系统代理」勾选状态；核对系统设置中的代理端口号是否与客户端面板显示的 Mixed Port 完全一致；关闭 Chrome/Edge 浏览器内所有旧代理扩展，直接查看客户端 Connections 监控看网页域名有没有任何请求进账。</li>
+        <li><strong>处理方法</strong>：打开客户端系统代理开关并设为 <code>Rule</code> 模式；统一卸载或停用互相抢占的浏览器代理插件；关闭浏览器设置内的「使用安全 DNS」开关；在客户端里切换「URL-Test 真实网页延迟测试」重新挑选真正回包正常的节点。</li>
+        <li><strong>验证结果</strong>：访问目标页面时客户端 Connections 列表中实时出现该域名连接记录且流量计数值持续跳动上升。</li>
+        <li><strong>下一步</strong>：若仅命令行工具/终端提示超时而浏览器正常，请按 <a href="/guides/tun-mode/">TUN 模式说明</a> 开启虚拟网卡模式。</li>
+      </ul>
+    </section>
+
+    <!-- 5. Subscription Errors -->
+    <section id="subscription-errors" class="space-y-3">
+      <h2>五、订阅更新失败与 HTTP 200 空 / 403 / 404 / 502 处置</h2>
+      <ul>
+        <li><strong>现象</strong>：导入或点击刷新订阅时弹出异常代码，或提示成功更新却发现列表零节点。对应详文见 <a href="/troubleshooting/subscription-failed/">订阅更新失败</a>、<a href="/troubleshooting/subscription-http-200-empty/">HTTP 200 空内容</a>、<a href="/troubleshooting/subscription-403/">403</a>、<a href="/troubleshooting/subscription-404/">404</a>、<a href="/troubleshooting/subscription-502/">502</a>。</li>
+        <li><strong>可能原因</strong>：① <strong>HTTP 200 但 0 节点</strong>：套餐到期/用光流量、把 Clash 链接填进 Base64 客户端、或客户端内核太老不认识 AnyTLS/Hy2 新协议；② <strong>HTTP 403</strong>：高频刷新触发 WAF 防护或当前 User-Agent 被拉黑；③ <strong>HTTP 404</strong>：Token 已重置或域名迁移；④ <strong>HTTP 502/504</strong>：面板后端网关或第三方订阅转换服务宕机；⑤ 本地网络 TLS 拦截导致拉取超时。</li>
+        <li><strong>检查步骤</strong>：将订阅链接复制到纯本地浏览器隐身模式访问（仅看状态与前两行结构，勿传第三方网站！），观察返回状态码或纯文本内容究竟是节点配置还是套餐提示文案。</li>
+        <li><strong>处理方法</strong>：按状态码精准修复——200 空节点请核查流量余量、确认格式与升级最新版客户端内核；403 请间隔 5 分钟切换手机网络并更换请求 User-Agent（如设为 <code>Clash.Meta</code>）；404 回官网后台重置并重新复制完整最新 URL；502 若使用了第三方转换请立刻改回官网原生订阅地址。</li>
+        <li><strong>验证结果</strong>：订阅栏准确拉出节点组与剩余流量百分比进度条。</li>
+        <li><strong>下一步</strong>：依然空白则查 <a href="/tools/http-status/">HTTP 状态码对照</a> 或 <a href="/tools/client-compatibility/">客户端格式兼容性表</a>。</li>
+      </ul>
+    </section>
+
+    <!-- 6. DNS & TLS & Cert -->
+    <section id="dns-tls-flow" class="space-y-3">
+      <h2>六、DNS 解析失败、TLS 握手失败与网络证书错误修复</h2>
+      <ul>
+        <li><strong>现象</strong>：日志高频报 <code>NXDOMAIN / DNS Failed</code>、<a href="/troubleshooting/tls-handshake-failed/">TLS handshake timeout</a>、<a href="/troubleshooting/connection-reset/">Connection reset</a> 或浏览器报错 <a href="/troubleshooting/certificate-error/">网络证书错误</a>。</li>
+        <li><strong>可能原因</strong>：① 客户端 DNS 配置了已挂掉的上游 DoH 节点，或本地路由器 IPv6 DNS 优先逃逸；② 本地系统时钟误差、传输 SNI 遭中间设备干扰、或服务端 TLS 证书过期；③ 曾经安装调试过抓包软件（MITM/Fiddler）残余代理设置或信任证书异常。</li>
+        <li><strong>检查步骤</strong>：运行系统时钟同步；打开客户端 Logs 切换到 <code>debug</code> 观察精确是 DNS resolve 阶段卡住还是 dial TLS 阶段卡住；打开浏览器右上角小锁图标确认报错签发者（Issuer）是不是未知的代理/安全管家名称。</li>
+        <li><strong>处理方法</strong>：若为 <a href="/troubleshooting/dns-error/">DNS 解析失败</a>，恢复客户端默认可靠的 DoH/Fake-IP 设定并在系统终端刷新 DNS 缓存（Win 运行 <code>ipconfig /flushdns</code>，Mac 运行 <code>sudo killall -HUP mDNSResponder</code>）；禁用不必要的电脑 IPv6 出口避免双栈逃逸（见 <a href="/troubleshooting/ipv6-issues/">IPv6 异常</a>）；关闭一切未经确认的 HTTPS 解密开关（MITM）。</li>
+        <li><strong>验证结果</strong>：刷新受影响页面，TLS 证书链显示原站点正常权威 CA，无超时或 DNS 解析中断日志。</li>
+        <li><strong>下一步</strong>：怀疑本地运营商明文探测导致 DNS 泄漏时，可参阅 <a href="/troubleshooting/dns-leak/">DNS 泄漏防护专题</a>。</li>
+      </ul>
+    </section>
+
+    <!-- 7. Client Won't Start, TUN, Port, Conflict -->
+    <section id="tun-proxy-port" class="space-y-3">
+      <h2>七、客户端打不开、TUN 启动失败、端口占用与代理冲突</h2>
+      <ul>
+        <li><strong>现象</strong>：双击主程序无响应（<a href="/troubleshooting/client-wont-start/">客户端无法启动</a>）、TUN 按钮点不动或失败（<a href="/troubleshooting/tun-mode-failed/">TUN 失败</a>）、报错 <code>Address already in use</code>（<a href="/troubleshooting/port-conflict/">端口占用</a>）或退出软件就断网（<a href="/troubleshooting/system-proxy-conflict/">系统代理冲突</a>）。</li>
+        <li><strong>可能原因</strong>：① Windows 缺 .NET 运行时或 YAML 配置文件缩进格式损坏导致核心崩溃；② 未安装 Service Mode 服务或防火墙/安全软件拦截了 Wintun 驱动；③ 两个代理软件同时抢占 7890/7897/10808 端口；④ 旧进程崩溃后系统代理注册表未还原。</li>
+        <li><strong>检查步骤</strong>：Windows 用户按 <code>Ctrl+Shift+Esc</code> 打开任务管理器看是否残留多个 <code>mihomo</code>/<code>xray</code> 后台进程；或在终端运行 <code>netstat -ano | findstr 7897</code>（Mac/Linux 用 <code>lsof -i :7897</code>）查出占用 PID。</li>
+        <li><strong>处理方法</strong>：先结束重复内核进程；在系统代理设置里手动关掉残余代理确认国内网络恢复；Clash Verge Rev 开启 TUN 前先按弹窗指示安装并启动 Service Mode；确认安装包源自 GitHub 官方后在 Windows Defender 添加文件夹白名单（见 <a href="/troubleshooting/firewall-conflict/">防火墙冲突</a> 与 <a href="/troubleshooting/permission-error/">权限异常</a>）；必要时把混合端口改成冷门高位（如 <code>17897</code>）。</li>
+        <li><strong>验证结果</strong>：客户端主界面完整弹出无报错弹窗，TUN 模式图标高亮生效，系统网络与代理切换自如。</li>
+        <li><strong>下一步</strong>：排查具体 Clash Verge Rev 覆写脚本异常可直达 <a href="/troubleshooting/clash-verge/">Clash Verge 排障专篇</a>。</li>
+      </ul>
+    </section>
+
+    <!-- 8. Speed, Disconnect, Desktop vs Mobile -->
+    <section id="speed-disconnect-os" class="space-y-4">
+      <h2>八、频繁断线、晚高峰降速及桌面 vs 手机系统排障差异</h2>
+      <ul>
+        <li><strong>现象</strong>：电脑和手机连上一会儿就自己掉线（<a href="/troubleshooting/frequent-disconnect/">频繁断线</a>）、单线程下载速度长期卡死几百 KB/s（<a href="/troubleshooting/slow-speed/">速度慢</a>）、或每晚 20:00 后卡顿加剧（<a href="/troubleshooting/peak-hour-congestion/">晚高峰拥塞</a>）。</li>
+        <li><strong>可能原因</strong>：① 账号并发设备数超过套餐上限被服务端踢出重置（<code>Connection reset</code>）；② 手机端受省电策略冻结或 iOS 规则过多超过 50MB 内存上限被杀；③ 本地运营商宽带 QoS 对单个长连接或 UDP/Hysteria2 实施限流；④ 晚高峰跨境出口或单节点高负载。</li>
+        <li><strong>检查步骤与平台差异处理</strong>：</li>
+      </ul>
+
+      <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white not-prose">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-200 font-semibold text-slate-700">
+              <th class="py-2.5 px-4 whitespace-nowrap">设备系统平台</th>
+              <th class="py-2.5 px-4 whitespace-nowrap">最常见独特系统级故障原因</th>
+              <th class="py-2.5 px-4 whitespace-nowrap">专属排查与修复入口</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <tr>
+              <td class="py-2 px-4 font-semibold text-slate-900 whitespace-nowrap"><a href="/troubleshooting/windows-network/" class="text-blue-700 underline">Windows 系统</a></td>
+              <td class="py-2 px-4 text-slate-700">系统睡眠唤醒后网卡断流、Winsock 异常、UWP 回环限制、杀毒删核心</td>
+              <td class="py-2 px-4 text-slate-600">关闭网卡「允许计算机关闭此设备以节约电源」；必要时以管理员运行 <code>netsh winsock reset</code>。</td>
+            </tr>
+            <tr>
+              <td class="py-2 px-4 font-semibold text-slate-900 whitespace-nowrap"><a href="/troubleshooting/macos-network/" class="text-blue-700 underline">macOS 系统</a></td>
+              <td class="py-2 px-4 text-slate-700">网络切换残留代理设置、DNS 缓存卡死、Network Extension 冲突</td>
+              <td class="py-2 px-4 text-slate-600">检查「系统设置 → 网络 → 代理」移除多余回环配置，运行 <code>dscacheutil -flushcache</code>。</td>
+            </tr>
+            <tr>
+              <td class="py-2 px-4 font-semibold text-slate-900 whitespace-nowrap"><a href="/troubleshooting/android-network/" class="text-blue-700 underline">Android 系统</a></td>
+              <td class="py-2 px-4 text-slate-700">厂商后台强杀进程、私人 DNS (Private DNS) 抢占、同时开启两个 VPN</td>
+              <td class="py-2 px-4 text-slate-600">电池设为无限制并加锁卡片；关闭系统私人 DNS；关掉其他加速工具防止互踢。</td>
+            </tr>
+            <tr>
+              <td class="py-2 px-4 font-semibold text-slate-900 whitespace-nowrap"><a href="/troubleshooting/ios-network/" class="text-blue-700 underline">iOS / iPadOS</a></td>
+              <td class="py-2 px-4 text-slate-700">规则过多触发 50MB Jetsam 内存杀进程、低电量断连、Wi-Fi/5G 切换假死</td>
+              <td class="py-2 px-4 text-slate-600">精简分流规则数；关闭低电量模式；调整按需连接或切换轻量脚本配置。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 9. Debug Logs & When to Contact Provider -->
+    <section id="logs-ticket" class="space-y-4">
+      <h2>九、如何读懂 Debug 日志及何时提交服务商工单</h2>
+      <p>
+        当你严格完成了本地排障漏斗前 4 层检查（国内直连正常、时钟同步、无端口或 TUN 冲突、订阅有效且更新到最新），若依然存在全节点大面积故障、单个高频主力地区长期不可用或持续丢包掉线，此时才应联系服务商后台提交工单。
+      </p>
+      <p>
+        提交任何报错截图或文字日志之前，<strong>请先用 <a href="/tools/log-sanitizer/">日志敏感信息脱敏工具</a> 清除订阅链接里的认证 Token 与账号邮箱隐私</strong>。一份能让技术支持快速定位而不用来回扯皮的高效工单模板应包含四要素：
+      </p>
+      <ul>
+        <li><strong>本地环境特征</strong>：「城市 + 宽带运营商（例如江苏电信 / 广东移动 5G）+ 客户端及内核版本号」。</li>
+        <li><strong>精确问题范围</strong>：「仅 SG-01/HK-03 单个节点超时，还是全部地区节点均超时；切换手机热点后是否复现」。</li>
+        <li><strong>脱敏核心错误原文</strong>：直接附上类似 <code>TLS handshake timeout</code>、<code>HTTP 403</code>、<code>EOF</code>（对照 <a href="/tools/error-codes/">错误代码速查表</a>）。</li>
+        <li><strong>已排除项说明</strong>：「已同步本地系统时间、已重拉最新订阅、仅当前单台设备在线未超并发」。</li>
+      </ul>
+
+      <h3>9.1 十大高频网络错误代码即时识别与处置总表</h3>
+      <p>
+        如果你已经在日志窗口或浏览器报错里看到了明确的英文错误代码或 HTTP 状态数字，无需从头翻找文章，可直接对照下表锁定原因并跳转专项排障方案：
+      </p>
+      <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white not-prose">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-200 font-semibold text-slate-700">
+              <th class="py-2.5 px-3 whitespace-nowrap">错误代码 / 标识</th>
+              <th class="py-2.5 px-3 whitespace-nowrap">核心含义</th>
+              <th class="py-2.5 px-3 whitespace-nowrap">高频触发诱因</th>
+              <th class="py-2.5 px-3 whitespace-nowrap">立刻执行的修复动作</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            {ERROR_CODES.map((ec) => (
+              <tr class="hover:bg-slate-50/70">
+                <td class="py-2 px-3 font-mono font-bold text-blue-700 whitespace-nowrap">
+                  <a href={ec.articleHref} class="hover:underline">{ec.code}</a>
+                </td>
+                <td class="py-2 px-3 font-semibold text-slate-900 min-w-[140px]">{ec.title}</td>
+                <td class="py-2 px-3 text-slate-600 min-w-[200px]">{ec.commonCauses.join('；')}</td>
+                <td class="py-2 px-3 text-slate-700 min-w-[200px]">{ec.quickFix}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <h3>9.2 三大容易误判为「机场坏了」的复合本地故障实例</h3>
+      <ul>
+        <li><strong>实例 A：Windows + Linux 双系统切换引发全节点同时超时</strong> —— Ubuntu 默认把主板硬件时钟当作 UTC，Windows 把它当作本地东八区时间，切回 Windows 后系统时间慢整整 8 小时，触发所有 TLS 证书和节点验证瞬间报错，手动点「同步时钟」即可全节点秒绿。</li>
+        <li><strong>实例 B：宿舍校园网 / 公共 Wi-Fi Portal 未认证劫持</strong> —— 网页浏览器里弹出认证登录页前，所有请求被本地网关重定向返还伪造 HTTP/HTTPS 包，导致代理软件报错证书错误与握手超时。应先完全关闭系统代理与 TUN，认证登录国内内网完毕再拉起代理。</li>
+        <li><strong>实例 C：仅 Git / IDE / 终端报错但网页一切正常</strong> —— 因为浏览器读取系统代理端口，而命令行默认直连国内出口，打开客户侧 TUN 模式或配置好终端代理环境变量即可立愈。</li>
+      </ul>
+
+      <h3>9.3 OpenWrt 软路由透明代理（OpenClash / PassWall2）高频断网排查补充</h3>
+      <p>
+        对于把代理跑在家庭路由器而非个人电脑上的用户，排障路径应与桌面端区分开：第一，确认路由器防火墙体系——OpenWrt 22.03/23.05/24.10 已全面转向 <code>fw4 (nftables)</code>，如果错误安装了依赖旧版 <code>iptables</code> 的陈旧组件包，开启插件瞬间就会导致全屋所有设备连国内网页一起断网；第二，检查路由器 <code>dnsmasq</code> 与代理内核 DNS（通常是 7874 端口）是否发生端口转发死循环；第三，小容量硬件路由器（RAM ≤ 256MB）若订阅里包含大量 GeoSite 与 RuleSet 大词表，极其容易在加载策略时触发内核内存溢出（OOM）导致进程反复重启，此时务必切换到精简版规则或把复杂分流交回给电脑终端自己跑。
+      </p>
+
+      <h3>9.4 客户端安全重启、还原网络代理的「三分钟急救复位流程」</h3>
+      <p>
+        当你尝试了许多配置仍觉得越调越乱、连国内微信和网页都一起断掉时，按以下四步复位可把本地设备 100% 恢复到干净的初始可上网状态：① 完全退出所有代理软件及网游加速器（去任务管理器确认无残留 <code>mihomo</code>/<code>xray</code>/<code>sing-box</code> 进程）；② 进入系统网络设置手动关闭「使用代理服务器（127.0.0.1）」，Windows 如仍不通网则在管理员终端执行 <code>netsh winsock reset</code>；③ 关闭浏览器中开启的所有代理扩展与「安全 DNS」功能，重启浏览器确认百度/国内新闻恢复秒开；④ 最后重新从头以 <code>Rule</code> + 默认系统代理模式单独启动那唯一一款正版客户端进行单点复测。
+      </p>
+
+      <h3>9.5 可直接套用的「脱敏工单模板」与提交前五步核对单</h3>
+      <p>
+        当本地排障五步已全部排除，确认为机场节点或订阅后端故障需要提交工单时，用下方清晰结构发送给客服，通常一轮就能获得精准修复回复而无需反复追问细节（发出前务必用 <a href="/tools/log-sanitizer/">日志敏感信息脱敏工具</a> 擦除私密字段）：
+      </p>
+      <ol>
+        <li><strong>设备与版本信息</strong>：例如「Windows 11 23H2 + Clash Verge Rev v2.x（Mihomo 内核），本地宽带为上海电信千兆，已同步系统时钟」。</li>
+        <li><strong>已进行的交叉对照</strong>：例如「已关闭所有 VPN/加速器并确认本地百度直连秒开；切换中国移动 5G 手机热点后症状完全复现」。</li>
+        <li><strong>具体异常范围</strong>：例如「香港区 1–5 号节点 20:30 后全面出现 15% 丢包与 Connection reset，日本及新加坡节点同时段一切正常」。</li>
+        <li><strong>脱敏核心报错原文</strong>：粘贴经过擦除订阅 Token 与邮箱后的精确一行错误原文（如 <code>HTTP 403 Forbidden</code> 或 <code>TLS handshake timeout</code>）。</li>
+        <li><strong>期待处理协助方向</strong>：例如「请帮忙确认香港入口是否在维护或需重新拉取最新备用订阅域名」。</li>
+      </ol>
+
+      <h3>9.6 本地安全软件、校园网防护与系统休眠导致的隐性断连补遗</h3>
+      <p>
+        最后补充两类极常被人遗漏的本机故障源：第一，<strong>Windows 休眠/现代待机唤醒后虚拟网卡假死</strong>——很多笔记本盖上屏幕休眠再打开后，系统底层 Wintun 适配器句柄尚未跟随无线网卡 DHCP 重建，表现为客户端界面一切绿灯但全部页面超时。只需在客户端点一次「关闭并重新开启 TUN」或禁用网卡电源管理节能即可恢复（见 <a href="/troubleshooting/windows-network/">Windows 网络故障</a>）。第二，<strong>国产安全卫士与防火墙静默拦截</strong>——某些安全软件的「网盾防护」会直接劫持本地回环流量或拦截新写入驱动的服务模式程序，确认软件源自官方正版仓库后按 <a href="/troubleshooting/firewall-conflict/">防火墙冲突指南</a> 添加目录放行即可。此外，如果长期只在一个特定浏览器页面反复打不开某站点，别忘了用浏览器的无痕模式做一次对照实验，迅速把「浏览器缓存与插件劫持」从「代理节点异常」里剥离出来。
+      </p>
+    </section>
+
+    <!-- 10. All 33 Troubleshooting Categories Index -->
+    <section id="all-33-guides" class="space-y-6 pt-4 border-t border-slate-200">
+      <div>
+        <h2 class="text-2xl font-bold text-slate-900">十、全站 {allGuides.length} 类网络故障专题完整分类索引</h2>
+        <p class="text-sm text-slate-600 mt-1">
+          以下按故障层级归类收录全站所有排查指南卡片，点击任意条目标题即可查看对应的精准处理命令与排障步骤：
+        </p>
+      </div>
+
+      {categories.map((cat) => (
+        <div class="space-y-3 not-prose">
+          <h3 class="text-lg font-bold text-slate-900 border-b border-slate-200 pb-2">{cat}</h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
+            {allGuides
+              .filter((g) => g.category === cat)
+              .map((guide) => (
+                <a
+                  href={`/troubleshooting/${guide.slug}/`}
+                  class="group rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-white p-4 hover:border-blue-400 hover:shadow-sm transition-all flex flex-col justify-between gap-2.5"
+                >
+                  <div>
+                    <div class="flex items-center justify-between gap-2 mb-1.5">
+                      <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-white border border-slate-200 text-slate-700">{guide.category}</span>
+                      {guide.isP0 && (
+                        <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200 font-semibold">核心长文</span>
+                      )}
+                    </div>
+                    <h4 class="text-sm sm:text-base font-bold text-slate-900 group-hover:text-blue-700 mb-1 leading-snug" set:html={renderInlineMarkdown(guide.title)} />
+                    <p class="text-xs text-slate-600 line-clamp-2" set:html={renderInlineMarkdown(guide.description)} />
+                  </div>
+                  <span class="text-xs font-semibold text-blue-700">进入排查步骤 →</span>
+                </a>
+              ))}
+          </div>
+        </div>
+      ))}
+    </section>
+
+    <!-- 11. FAQ -->
+    <PillarFaq
+      title="十一、网络与节点故障排查高频 FAQ（15 问）"
+      intro="涵盖全部节点超时、有延迟无流量、订阅 200 空/403/404/502、TUN 启动失败与日志提交脱敏规范。"
+      items={faqItems}
+    />
+
+    <SourceNote
+      dataStatus="vendor"
+      sources={[
+        '全站 33 篇网络故障与系统排查知识库（src/content/troubleshooting/*.md + src/data/pillars/troubleshooting.ts）',
+        '网络错误代码库与 8 步诊断引擎规则集（rules.json / error-codes.ts）',
+      ]}
+      note="本地故障排查步骤严守不上传个人敏感配置原则；在尚未排除系统时间、端口冲突、DNS 泄漏或运营商局部阻断前，请勿简单把全部异常归咎于服务商跑路。"
+    />
+  </article>
+</PillarShell>

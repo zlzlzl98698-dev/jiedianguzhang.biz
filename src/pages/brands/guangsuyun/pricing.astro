@@ -1,0 +1,227 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumb from '@/components/seo/Breadcrumb.astro';
+import AnswerSummary from '@/components/AnswerSummary.astro';
+import PlanTable from '@/components/PlanTable.astro';
+import PlanPriceChart from '@/components/charts/PlanPriceChart.astro';
+import AffiliateDisclosure from '@/components/AffiliateDisclosure.astro';
+import SourceNote from '@/components/SourceNote.astro';
+import { PRIMARY_BRAND } from '@/data/brands';
+import { SITE } from '@/data/site';
+
+const brand = PRIMARY_BRAND;
+
+const faqItems = [
+  {
+    q: '光速云 7 档套餐里，普通用户第一次购买选哪个性价比最稳？',
+    a: '首次试水建议从「极速版（¥25/月，168GB/月）」单月付起步，实付成本与单月试错上限均低，可先在晚高峰 20:00–23:00 实测本地宽带兼容度；确认日常月消耗稳定低于 69GB 且全年长期轻用时，再考虑「轻量版（¥99/年）」。',
+  },
+  {
+    q: '「致敬斯诺克 147（¥147/247GB）」适合当作主力套餐长期刷剧吗？',
+    a: '不适合当高消耗视频主力，其每 GB 单价为 ¥0.60/GB（显著高于极速版的 ¥0.15/GB）。该档位核心价值在于「不限时永不过期」，专门用于主力机场维护或断流时作为异构灾备保底流量池，按需消耗可横跨半年至一年以上。',
+  },
+  {
+    q: '为什么部分文档写轻量版是 59GB/月，另一处却写 69GB/月？',
+    a: '这是本站从历史导入两处原文交叉校验时发现的原始文档口径差异（摘要第 8 行写 59GB，清单第 23 行与主文档第 26 行写 69GB）。我们遵循不强行删改一方的原则同时公开记录，结账前请以光速云控制台官网实时下单页展示的额度为准。',
+  },
+  {
+    q: '新人优惠码 AMM 能否直接用在 ¥99 轻量版或 ¥147 永久流量包上？',
+    a: '根据《光速云品牌信息》及《33 家机场品牌清单》记录，轻量版与致敬斯诺克 147 均明确标注「不参与优惠折扣」，而极速版、流光版、量子版、无界版与定制版则记载支持半年 9 折、年付 8 折、两年 75 折与三年 7 折；具体优惠码 AMM 在结账页面可抵扣哪几档与是否叠加周期折扣，以官网收银台实时核验结果为准。',
+  },
+];
+
+const schemas = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: '光速云套餐价格、优惠码 AMM 与多年付折扣核算',
+    url: `${SITE.url}/brands/guangsuyun/pricing/`,
+    description: '详拆光速云 7 档套餐定价、59GB/69GB 资料差异核对、长周期折扣计算与每 GB 真实单价。',
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqItems.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title="光速云套餐价格表 — 7 档套餐、优惠码 AMM 与 59GB/69GB 差异核实"
+  description="完整解析光速云致敬斯诺克147永久套餐、轻量版99元/年、极速版25元/月及定制版680元/月的流量周期与折扣规则。"
+  structuredData={schemas}
+>
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-8">
+    <Breadcrumb
+      items={[
+        { name: '机场品牌库', href: '/brands/' },
+        { name: '光速云评测', href: '/brands/guangsuyun/' },
+        { name: '光速云套餐价格', href: '/brands/guangsuyun/pricing/' },
+      ]}
+    />
+
+    <header class="space-y-3">
+      <span class="inline-block px-2.5 py-0.5 rounded bg-blue-50 text-blue-800 border border-blue-200 font-mono text-xs font-semibold">
+        PRICING AUDIT · 光速云专项核价
+      </span>
+      <h1 class="text-2xl sm:text-4xl font-bold text-slate-900">光速云套餐价格、每 GB 成本与长周期折扣解析</h1>
+      <p class="text-slate-600">基于《光速云品牌信息》与《33家机场品牌清单》原文记录整理，非实时自动抓取价格。</p>
+    </header>
+
+    <AnswerSummary
+      answer="光速云共有 7 档公开记录套餐：入门年付轻量版为 ¥99/年（折合 ¥8.25/月，不打折）；普通单月月付从极速版 ¥25/月（168GB）起，覆盖至无界版 ¥138/月（900GB）及定制套餐 ¥680/月（500GB 独享原生 IP）；另有 ¥147 一次性 247GB 永久流量包可供低频备用。"
+      conditions={[
+        '极速版、流光版、量子版、无界版、定制版记录有「半年 9 折 / 年付 8 折 / 两年 75 折 / 三年 7 折」阶梯折扣；致敬斯诺克147与轻量版不打折。',
+        '新人优惠码 AMM 具体可抵扣套餐范围需以结账页实时输入结果为准。',
+      ]}
+    />
+
+    <PlanTable brandName="光速云" plans={brand.plans} />
+
+    <PlanPriceChart brand={brand} />
+
+    <section class="rounded-2xl border border-amber-200 bg-amber-50/70 p-6 space-y-3">
+      <h2 class="text-lg font-bold text-amber-950">已知资料冲突说明：轻量版 59GB vs 69GB</h2>
+      <p class="text-sm text-amber-900 leading-relaxed">
+        在项目导入的两处原文中，《光速云品牌信息》第 8 行摘要写为「入门套餐：年付折合约 8 元/月，59GB」，而同一文件第 26 行及《33家机场品牌清单》第 23 行均写为「轻量版 价格：99元/年 流量：69GB/月」。二者差额为每月 10GB。本站保留两边来源记录并提示您在官网结账页核对最终流量配额。
+      </p>
+    </section>
+
+    <section class="rounded-2xl border border-slate-200 bg-white p-6 space-y-4">
+      <h2 class="text-xl font-bold text-slate-900">极速版多年付折算参考（含阶梯折扣）</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-sm border-collapse">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-700">
+              <th class="py-2.5 px-4">极速版购买周期</th>
+              <th class="py-2.5 px-4">资料标注折扣</th>
+              <th class="py-2.5 px-4 font-mono">折后一次性实付估算</th>
+              <th class="py-2.5 px-4 font-mono">折合月均花费</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100 font-mono text-xs sm:text-sm">
+            <tr><td class="py-2.5 px-4 font-sans">月付（1个月）</td><td class="py-2.5 px-4 font-sans">无周期折扣</td><td class="py-2.5 px-4">¥25.00</td><td class="py-2.5 px-4">¥25.00 / 月</td></tr>
+            <tr><td class="py-2.5 px-4 font-sans">半年付（6个月）</td><td class="py-2.5 px-4 font-sans">9 折</td><td class="py-2.5 px-4">¥135.00</td><td class="py-2.5 px-4">¥22.50 / 月</td></tr>
+            <tr><td class="py-2.5 px-4 font-sans">年付（12个月）</td><td class="py-2.5 px-4 font-sans">8 折</td><td class="py-2.5 px-4">¥240.00</td><td class="py-2.5 px-4">¥20.00 / 月</td></tr>
+            <tr><td class="py-2.5 px-4 font-sans">两年付（24个月）</td><td class="py-2.5 px-4 font-sans">75 折</td><td class="py-2.5 px-4">¥450.00</td><td class="py-2.5 px-4">¥18.75 / 月</td></tr>
+            <tr><td class="py-2.5 px-4 font-sans">三年付（36个月）</td><td class="py-2.5 px-4 font-sans">7 折</td><td class="py-2.5 px-4">¥630.00</td><td class="py-2.5 px-4">¥17.50 / 月</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="text-xs text-slate-500">
+        风险提示：特殊虚拟商品不支持退款，长周期付款前请先通过 1 个月极速版验证本地运营商与晚高峰可用性。
+      </p>
+    </section>
+
+    <section class="rounded-2xl border border-slate-200 bg-white p-6 space-y-4">
+      <h2 class="text-xl font-bold text-slate-900">全 7 档套餐使用场景、单 GB 成本与优惠码 AMM 适用规则总表</h2>
+      <p class="text-sm text-slate-700 leading-relaxed">
+        为避免仅凭月付总价盲选，我们将光速云公开收录的全部 7 个在售档位按计费模型、单位流量价格（元/GB）、不限时规则及周期折扣适用资格拆开对比。其中全节点保持 1× 扣费倍率、同时支持自研客户端与第三方 Clash/Shadowrocket 通用订阅导入，是判断其实际可用单价不打隐形折扣的关键前提。
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs sm:text-sm border-collapse">
+          <thead>
+            <tr class="bg-slate-900 text-white whitespace-nowrap">
+              <th class="py-2.5 px-3">套餐名称</th>
+              <th class="py-2.5 px-3">流量与重置周期</th>
+              <th class="py-2.5 px-3">名义单 GB 成本</th>
+              <th class="py-2.5 px-3">长周期与优惠码 AMM 边界</th>
+              <th class="py-2.5 px-3">推荐人群定位</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200">
+            <tr>
+              <td class="py-2.5 px-3 font-semibold text-slate-900 whitespace-nowrap">致敬斯诺克 147</td>
+              <td class="py-2.5 px-3 font-mono">¥147 一次性 · 247GB 永久</td>
+              <td class="py-2.5 px-3 font-mono">¥0.60 / GB</td>
+              <td class="py-2.5 px-3 text-slate-700">明确不打折，不叠加多年付折扣</td>
+              <td class="py-2.5 px-3 text-slate-700">异构备用流量池、低频出差与突发应急补量</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-3 font-semibold text-slate-900 whitespace-nowrap">轻量版（年付入门）</td>
+              <td class="py-2.5 px-3 font-mono">¥99 / 年 · 69GB（或 59GB）/月</td>
+              <td class="py-2.5 px-3 font-mono">¥0.12–0.14 / GB</td>
+              <td class="py-2.5 px-3 text-slate-700">明确不打折，需于收银台核对 59G/69G 口径</td>
+              <td class="py-2.5 px-3 text-slate-700">纯文档检索、ChatGPT/Claude 对话及轻量邮件</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-3 font-semibold text-slate-900 whitespace-nowrap">极速版（主力推荐）</td>
+              <td class="py-2.5 px-3 font-mono">¥25 / 月 · 168GB / 月</td>
+              <td class="py-2.5 px-3 font-mono">¥0.15 / GB</td>
+              <td class="py-2.5 px-3 text-slate-700">半年9折 / 年8折 / 两年75折 / 三年7折；支持测试 AMM</td>
+              <td class="py-2.5 px-3 text-slate-700">首单试水、日常开发编程及晚高峰流媒体日常主力</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-3 font-semibold text-slate-900 whitespace-nowrap">流光版</td>
+              <td class="py-2.5 px-3 font-mono">¥34 / 月 · 268GB / 月</td>
+              <td class="py-2.5 px-3 font-mono">¥0.13 / GB</td>
+              <td class="py-2.5 px-3 text-slate-700">支持全档阶梯周期折扣与 AMM 结账核验</td>
+              <td class="py-2.5 px-3 text-slate-700">AI 编程与多终端高清视频兼顾型中度消费用户</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-3 font-semibold text-slate-900 whitespace-nowrap">量子版</td>
+              <td class="py-2.5 px-3 font-mono">¥68 / 月 · 568GB / 月</td>
+              <td class="py-2.5 px-3 font-mono">¥0.12 / GB</td>
+              <td class="py-2.5 px-3 text-slate-700">支持阶梯周期折扣，年付折合 ¥54.4/月</td>
+              <td class="py-2.5 px-3 text-slate-700">重度开发者模型拉取、4K 影音与多设备共享</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-3 font-semibold text-slate-900 whitespace-nowrap">无界版</td>
+              <td class="py-2.5 px-3 font-mono">¥138 / 月 · 900GB / 月</td>
+              <td class="py-2.5 px-3 font-mono">¥0.15 / GB</td>
+              <td class="py-2.5 px-3 text-slate-700">支持阶梯周期折扣（900GB 相比量子版单价微升）</td>
+              <td class="py-2.5 px-3 text-slate-700">工作室与极高月度配额单账户集中消费场景</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-3 font-semibold text-slate-900 whitespace-nowrap">定制版（独享原生 IP）</td>
+              <td class="py-2.5 px-3 font-mono">¥680 / 月 · 500GB / 月</td>
+              <td class="py-2.5 px-3 font-mono">¥1.36 / GB</td>
+              <td class="py-2.5 px-3 text-slate-700">标明含阶梯折扣，主要费用用于独享原生住宅属性 IP</td>
+              <td class="py-2.5 px-3 text-slate-700">跨境店铺风控隔离、专享固定纯净海外环境业务</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="rounded-2xl border border-slate-200 bg-slate-50/70 p-6 space-y-4">
+      <h2 class="text-xl font-bold text-slate-900">购前精算与风控决策三原则</h2>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm text-slate-700 leading-relaxed">
+        <div class="rounded-xl bg-white border border-slate-200 p-4 space-y-1.5">
+          <h3 class="font-bold text-slate-900 text-base">1. 不以长期高折扣换流动性损失</h3>
+          <p class="text-xs leading-relaxed">即便极速版三年付 7 折可把月均费用压到 ¥17.50/月（一次性支出 ¥630），由于特殊虚拟订阅商品均写明不支持无理由退款，首次选购依然必须优先买 1 个月（¥25）实跑一周晚高峰与多端兼容后再评估是否升档半年或一年。</p>
+        </div>
+        <div class="rounded-xl bg-white border border-slate-200 p-4 space-y-1.5">
+          <h3 class="font-bold text-slate-900 text-base">2. 147 永久包与 99 轻量版分界</h3>
+          <p class="text-xs leading-relaxed">若每年都会连续稳定打开网页与 AI，¥99/年的轻量版可提供最高 828GB 全年可用总配额（69GB×12 月），明显划算过 ¥147 一次性 247GB；只有当你几个月才偶尔用一次，或者用于搭配别家主力当第二备胎时，不限时永不过期的 147 套餐才显现优势。</p>
+        </div>
+        <div class="rounded-xl bg-white border border-slate-200 p-4 space-y-1.5">
+          <h3 class="font-bold text-slate-900 text-base">3. 结账核对清单与安全隔离</h3>
+          <p class="text-xs leading-relaxed">注册控制台请使用专用于工具订阅的独立邮箱与独立密码；付款前核对「优惠码 AMM 实际扣减额」「当期显示节点地区数与流媒体说明」，付款后第一时间进入 <a href="/brands/guangsuyun/" class="text-blue-700 font-semibold hover:underline">光速云总档案</a> 与 <a href="/clients/clash-verge-rev-setup-and-tun/" class="text-blue-700 font-semibold hover:underline">客户端上手指南</a> 完成配置校验。</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="rounded-2xl border border-slate-200 bg-white p-6 space-y-3">
+      <h2 class="text-xl font-bold text-slate-900">光速云定价与优惠码常见疑问（FAQ）</h2>
+      <div class="space-y-2.5">
+        {faqItems.map((item) => (
+          <details open class="group rounded-xl border border-slate-200 bg-slate-50/60 p-4">
+            <summary class="cursor-pointer list-none flex items-start justify-between gap-2 select-none">
+              <h3 class="text-sm sm:text-base font-bold text-slate-900 !m-0 leading-snug">{item.q}</h3>
+              <span class="text-xs font-mono text-slate-400 shrink-0 mt-0.5 group-open:rotate-180 transition-transform">▾</span>
+            </summary>
+            <p class="text-xs sm:text-sm text-slate-700 leading-relaxed mt-2 !mb-0">{item.a}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+
+    <AffiliateDisclosure brandId="guangsuyun" brandName="光速云" ctaLabel="前往光速云注册（优惠码 AMM）" ctaPos="guangsuyun-pricing" />
+    <SourceNote dataStatus="vendor" sources={['光速云品牌信息.txt', '33家机场品牌清单.txt']} verifiedAt={brand.verifiedAt} updatedAt={brand.updatedAt} />
+  </div>
+</BaseLayout>

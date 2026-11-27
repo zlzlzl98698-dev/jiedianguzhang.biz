@@ -1,0 +1,17 @@
+{
+  "generatedAt": "2026-11-26",
+  "ownershipMap": [
+    { "keyword": "节点故障诊断", "ownerUrl": "/diagnose/", "type": "tool" },
+    { "keyword": "节点超时", "ownerUrl": "/troubleshooting/node-timeout/", "type": "troubleshooting" },
+    { "keyword": "节点全部超时", "ownerUrl": "/troubleshooting/all-nodes-timeout/", "type": "troubleshooting" },
+    { "keyword": "订阅更新失败", "ownerUrl": "/troubleshooting/subscription-failed/", "type": "troubleshooting" },
+    { "keyword": "DNS 解析失败", "ownerUrl": "/troubleshooting/dns-error/", "type": "troubleshooting" },
+    { "keyword": "Clash Verge 连接故障", "ownerUrl": "/troubleshooting/clash-verge/", "type": "troubleshooting" },
+    { "keyword": "机场推荐", "ownerUrl": "/recommend/", "type": "pillar" },
+    { "keyword": "机场品牌库", "ownerUrl": "/brands/", "type": "pillar" },
+    { "keyword": "光速云评测", "ownerUrl": "/brands/guangsuyun/", "type": "brand-review" },
+    { "keyword": "光速云套餐价格", "ownerUrl": "/brands/guangsuyun/pricing/", "type": "brand-pricing" },
+    { "keyword": "代理客户端大全", "ownerUrl": "/clients/", "type": "pillar" },
+    { "keyword": "网络诊断工具", "ownerUrl": "/tools/", "type": "pillar" }
+  ]
+}

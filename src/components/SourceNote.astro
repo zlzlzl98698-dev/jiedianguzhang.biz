@@ -1,0 +1,85 @@
+---
+import type { DataStatus } from '@/data/brands/types';
+import { renderInlineMarkdown } from '@/utils/inlineMarkdown';
+import { SITE } from '@/data/site';
+
+interface Props {
+  dataStatus: DataStatus;
+  sources: string[];
+  verifiedAt?: string;
+  updatedAt?: string;
+  note?: string;
+}
+
+const {
+  dataStatus,
+  sources,
+  verifiedAt = SITE.verifiedAt,
+  updatedAt = SITE.updatedAt,
+  note,
+} = Astro.props;
+
+const statusMeta: Record<DataStatus, { label: string; badgeClass: string; desc: string }> = {
+  measured: {
+    label: 'Measured Data · 含实测证据',
+    badgeClass: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+    desc: '包含保留的原始测试截图或批次实测数据（仅代表截图测试时间与环境条件）。',
+  },
+  vendor: {
+    label: 'Vendor Data · 品牌资料声明',
+    badgeClass: 'bg-sky-50 text-sky-800 border-sky-200',
+    desc: '核心参数来源于品牌方公开套餐与宣传资料，未经过本站独立跨周期复测。',
+  },
+  historical: {
+    label: 'Historical Data · 历史档案记录',
+    badgeClass: 'bg-amber-50 text-amber-800 border-amber-200',
+    desc: '源于历史批次档案（如 2026-08-09 档案），当前有效性、套餐与优惠码待二次核实。',
+  },
+  partial: {
+    label: 'Partial · 部分公开资料',
+    badgeClass: 'bg-slate-100 text-slate-800 border-slate-300',
+    desc: '仅获取部分入门定价与基础协议字段，缺少完整多档套餐或独立测速截图。',
+  },
+  unavailable: {
+    label: 'Unavailable · 确认不可用',
+    badgeClass: 'bg-red-50 text-red-800 border-red-200',
+    desc: '已核实不可用。',
+  },
+  'not-tested': {
+    label: 'Not Tested · 尚未实测',
+    badgeClass: 'bg-slate-100 text-slate-700 border-slate-300',
+    desc: '尚未取得可核查的实测数据。',
+  },
+  'pending-verification': {
+    label: 'Pending Verification · 待核实',
+    badgeClass: 'bg-orange-50 text-orange-800 border-orange-200',
+    desc: '存在数据缺口或跨品牌数值冲突，待核实最新状态。',
+  },
+};
+
+const meta = statusMeta[dataStatus];
+---
+
+<aside class="my-6 rounded-xl border border-slate-200 bg-white p-4 sm:p-5 text-xs sm:text-sm text-slate-600">
+  <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-slate-100">
+    <span class={`inline-flex items-center px-2.5 py-1 rounded-md border font-mono text-xs font-semibold ${meta.badgeClass}`}>
+      {meta.label}
+    </span>
+    <div class="flex flex-wrap items-center gap-3 font-mono text-xs text-slate-500">
+      <span>核实日期：{verifiedAt}</span>
+      <span>最近更新：{updatedAt}</span>
+      <span class="inline-flex items-center gap-1.5">
+        <img src="/images/avatar.jpg" alt={`${SITE.author}头像`} width="18" height="18" loading="lazy" class="w-4.5 h-4.5 rounded-full object-cover border border-slate-200" />
+        编辑：{SITE.author}
+      </span>
+    </div>
+  </div>
+  <p class="text-slate-700 mb-2">{meta.desc}</p>
+  {note && <p class="text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 mb-2">{note}</p>}
+  <div class="flex flex-wrap items-center gap-1.5 text-xs text-slate-500">
+    <span class="font-semibold text-slate-700">资料来源：</span>
+    {sources.map((s, idx) => (
+      <span><span set:html={renderInlineMarkdown(s)} />{idx < sources.length - 1 ? ' · ' : ''}</span>
+    ))}
+  </div>
+</aside>

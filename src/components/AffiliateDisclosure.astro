@@ -1,0 +1,57 @@
+---
+import { getAffiliateLink } from '@/data/links';
+import { SITE } from '@/data/site';
+
+interface Props {
+  brandId?: string;
+  brandName?: string;
+  ctaLabel?: string;
+  ctaPos?: string;
+  compact?: boolean;
+}
+
+const {
+  brandId,
+  brandName,
+  ctaLabel = '前往品牌注册入口',
+  ctaPos = 'brand-section',
+  compact = false,
+} = Astro.props;
+
+const linkRecord = brandId ? getAffiliateLink(brandId) : undefined;
+---
+
+<div class={`not-prose rounded-xl border ${compact ? 'p-3.5' : 'p-5'} border-slate-200 bg-slate-50`}>
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <div class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+      <span class="inline-block font-semibold text-slate-800 mr-1">透明披露：</span>
+      {SITE.affiliateDisclosure}
+      {linkRecord?.status === 'format-anomaly' && (
+        <span class="block mt-1 text-amber-700 font-medium">
+          链接异常提示：{linkRecord.note}
+        </span>
+      )}
+      {linkRecord?.status === 'historical-unverified' && (
+        <span class="block mt-1 text-amber-700 font-medium">
+          历史档案提示：{linkRecord.note}
+        </span>
+      )}
+    </div>
+
+    {linkRecord?.affiliateUrl && (
+      <a
+        href={linkRecord.affiliateUrl}
+        target={linkRecord.target}
+        rel={linkRecord.rel}
+        data-affiliate-brand={linkRecord.brandId}
+        data-cta-pos={ctaPos}
+        class="shrink-0 inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold !text-white !no-underline bg-blue-700 hover:bg-blue-800 transition-colors shadow-xs"
+      >
+        <span>{brandName ? `${ctaLabel}（${brandName}）` : ctaLabel}</span>
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
+        </svg>
+      </a>
+    )}
+  </div>
+</div>

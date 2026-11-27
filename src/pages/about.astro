@@ -1,0 +1,28 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumb from '@/components/seo/Breadcrumb.astro';
+import { SITE } from '@/data/site';
+---
+
+<BaseLayout title="关于本站 — 节点故障 (Node Diagnostics)" description="了解 jiedianguzhang.biz（节点故障）的知识库定位、排障方法论以及与商业推广分离的内容原则。">
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-10 prose-article">
+    <Breadcrumb items={[{ name: '关于本站', href: '/about/' }]} />
+    <div class="flex items-center gap-4 mb-6 pb-5 border-b border-slate-200">
+      <img src="/images/avatar.jpg" alt="节点故障站点头像" width="64" height="64" class="w-16 h-16 rounded-2xl object-cover border border-slate-200 shadow-xs shrink-0" />
+      <div>
+        <h1 class="text-3xl font-bold text-slate-900 !m-0">关于节点故障（{SITE.englishName}）</h1>
+        <p class="text-sm text-slate-500 !m-0 mt-1">{SITE.url} · {SITE.author}</p>
+      </div>
+    </div>
+    <p><strong>节点故障（{SITE.domain}）</strong> 是一个专注于网络故障诊断、代理客户端实体档案与机场服务稳定性评测的中文技术知识库。</p>
+    <h2>为什么建立本站？</h2>
+    <p>大量用户在遇到「节点全部超时」「订阅更新 403」「延迟绿字却打不开网页」或「ChatGPT/Gemini 报错」时，往往第一时间误以为服务商跑路，或盲目重新付费购买新服务。实际上，很大一部分异常源自系统时间偏差、浏览器安全 DNS 冲突、TUN 网卡权限缺失或订阅格式不匹配。</p>
+    <p>因此本站坚持「先排查本地与配置问题，再依据真实测试证据评估服务商质量」的解决路径，提供开源客户端官方源、错误代码词典与透明建档的品牌库。</p>
+    <h2>三大独立内容体系</h2>
+    <ul>
+      <li><strong>技术教程与故障知识体系：</strong>33+ 篇分层排障指南与六大平台客户端配置知识。</li>
+      <li><strong>品牌评测与技术研究体系：</strong>对 32 家机场品牌进行实体去重、保留原始测速截图与数据冲突记录。</li>
+      <li><strong>透明商业转化体系：</strong>明确标示第一推广梯队（主推光速云）与推广佣金关系，不将商业展示位伪装成独立实测排行。</li>
+    </ul>
+  </div>
+</BaseLayout>

@@ -1,0 +1,60 @@
+# 节点故障 (jiedianguzhang.biz) Apache 静态部署配置
+DirectoryIndex index.html
+ErrorDocument 404 /404.html
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # 强制 HTTPS 与去除 www 前缀
+  RewriteCond %{HTTPS} off [OR]
+  RewriteCond %{HTTP_HOST} ^www\.jiedianguzhang\.biz$ [NC]
+  RewriteRule ^(.*)$ https://jiedianguzhang.biz/$1 [R=301,L]
+
+  # 统一尾部斜杠（仅针对非文件、非目录且不含扩展名的路径）
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteCond %{REQUEST_URI} !\.[a-zA-Z0-9]{1,6}$
+  RewriteCond %{REQUEST_URI} !(.*)/$
+  RewriteRule ^(.*)$ /$1/ [R=301,L]
+
+  # Sitemap 标准别名兼容
+  RewriteRule ^sitemap\.xml$ /sitemap-index.xml [R=301,L]
+
+  # 旧路由或别名 301 重定向预留示例
+  RewriteRule ^brand/(.*)$ /brands/$1 [R=301,L]
+  RewriteRule ^client/(.*)$ /clients/$1 [R=301,L]
+  RewriteRule ^diagnostic/?$ /diagnose/ [R=301,L]
+  RewriteRule ^search/?$ /#site-search [R=301,NE,L]
+</IfModule>
+
+# Gzip / Deflate 压缩（若服务器启用 mod_deflate / mod_brotli）
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/plain text/xml text/css text/javascript application/javascript application/json application/xml image/svg+xml
+</IfModule>
+
+# 静态资源缓存策略
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType text/html "access plus 10 minutes"
+  ExpiresByType application/json "access plus 1 hour"
+  ExpiresByType application/xml "access plus 1 hour"
+  ExpiresByType text/css "access plus 1 year"
+  ExpiresByType application/javascript "access plus 1 year"
+  ExpiresByType image/webp "access plus 1 year"
+  ExpiresByType image/png "access plus 1 year"
+  ExpiresByType image/jpeg "access plus 1 year"
+  ExpiresByType image/svg+xml "access plus 1 year"
+  ExpiresByType font/woff2 "access plus 1 year"
+</IfModule>
+
+<IfModule mod_headers.c>
+  Header set X-Content-Type-Options "nosniff"
+  Header set X-Frame-Options "SAMEORIGIN"
+  Header set Referrer-Policy "strict-origin-when-cross-origin"
+  <FilesMatch "\.(html|xml|json)$">
+    Header set Cache-Control "public, max-age=600, must-revalidate"
+  </FilesMatch>
+  <FilesMatch "\.(css|js|webp|png|jpg|jpeg|svg|woff2)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+</IfModule>

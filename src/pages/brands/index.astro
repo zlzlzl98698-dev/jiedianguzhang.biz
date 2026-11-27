@@ -1,0 +1,455 @@
+---
+import PillarShell, { type PillarHeading } from '@/components/pillar/PillarShell.astro';
+import PillarFaq, { type FaqItem } from '@/components/pillar/PillarFaq.astro';
+import AnswerSummary from '@/components/AnswerSummary.astro';
+import BrandDirectory from '@/components/brands/BrandDirectory';
+import AffiliateDisclosure from '@/components/AffiliateDisclosure.astro';
+import SourceNote from '@/components/SourceNote.astro';
+import { ALL_BRANDS } from '@/data/brands';
+import { NAV_PILLARS } from '@/data/navigation';
+import { SITE } from '@/data/site';
+import { stripInlineMarkdown } from '@/utils/inlineMarkdown';
+import conflictsData from '../../../data/seo/data-conflicts.json';
+
+const brandsPillar = NAV_PILLARS.find((p) => p.id === 'brands')!;
+
+const headings: PillarHeading[] = [
+  { slug: 'db-overview', text: '一、机场品牌数据库总览与收录规范' },
+  { slug: 'brand-search', text: '二、32 家品牌交互检索与筛选库' },
+  { slug: 'data-completeness', text: '三、数据状态分级：实测图、厂商声明与历史档案' },
+  { slug: 'veteran-vs-new', text: '四、老牌运营团队 vs 新兴品牌 vs 历史记录对比' },
+  { slug: 'line-client-stats', text: '五、线路架构与自研/第三方客户端分布统计' },
+  { slug: 'plan-aftersales', text: '六、品牌套餐梯次、设备策略与售后维保维度' },
+  { slug: 'status-links-audit', text: '七、品牌运营状态核查、官网与推广链接格式异常警示' },
+  { slug: 'conflicts-audit', text: '八、跨批次数据冲突透明档案（C-001 至 C-016 解读）' },
+  { slug: 'how-to-read-verify', text: '九、如何阅读单品牌深度评测与核实优惠码' },
+  { slug: 'brand-alternatives', text: '十、同构/异构品牌替代寻找原则与品牌专题入口' },
+  { slug: 'faq', text: '十一、机场品牌数据库高频疑问 FAQ（12 问）' },
+];
+
+const measuredCount = ALL_BRANDS.filter((b) => b.dataStatus === 'measured').length;
+const vendorCount = ALL_BRANDS.filter((b) => b.dataStatus === 'vendor').length;
+const partialCount = ALL_BRANDS.filter((b) => b.dataStatus === 'partial').length;
+const historicalCount = ALL_BRANDS.filter((b) => b.dataStatus === 'historical').length;
+const pendingCount = ALL_BRANDS.filter((b) => b.dataStatus === 'pending-verification').length;
+
+const subCounts = {
+  both: ALL_BRANDS.filter((b) => b.subscriptionSupport === 'both').length,
+  proprietaryOnly: ALL_BRANDS.filter((b) => b.subscriptionSupport === 'proprietary-only').length,
+  thirdPartyOnly: ALL_BRANDS.filter((b) => b.subscriptionSupport === 'third-party-only').length,
+  pending: ALL_BRANDS.filter((b) => b.subscriptionSupport === 'pending').length,
+};
+
+const anomalyBrands = ALL_BRANDS.filter((b) => b.affiliateStatus === 'format-anomaly');
+const historicalBrands = ALL_BRANDS.filter((b) => b.promoTier === 'historical');
+
+const faqItems: FaqItem[] = [
+  {
+    q: '为什么你们只收录了 32 家而不是清单标题里的 33 家？有一家删掉了吗？',
+    a: '没有删除任何品牌，而是执行了跨批次实体去重。在原始品牌清单正文第 8 条出现的「Firefly」与文末 2026-08-09 历史记录中的「Firefly 萤火虫」经比对属同一品牌实体（共用主要官网/定位体系，但存在推广邀请码 code=2n7VURre 与 code=jTp9wSgZ 以及季度/两年/三年付周期扩展记录差异），因此合并归档为同一实体并完整保留两批记录。',
+    note: '对应冲突记录 ID：C-005。',
+  },
+  {
+    q: '数据库里「含实测图（Measured）」和「品牌资料（Vendor）」到底有什么实质区别？',
+    a: '「含实测图」指本站实际存档并校验了该品牌 2026-08-11（及光速云 2026-08-19 三网、无忧链接 2026-07-18）的原始测速/解锁图片，可证明当时测试环境下的节点协议、RTT 与速度；「品牌资料」指数据主要来自服务商公开套餐表、文案声明或文末汇总数据，尚未绑定本站本地实测截图，因此不应自动当成本站实测结论。',
+  },
+  {
+    q: '为什么光速云和小明Cloud 有一批 2026-10-19 测速表数值一模一样？',
+    a: '在本站交叉审计中（冲突记录 C-003），我们发现原品牌清单摘要里光速云与小明Cloud 在 2026-10-19 批次的非晚高峰五区数值完全一致（HK 22ms/529Mbps、TW 41ms/114Mbps、SG 46ms/387Mbps、JP 57ms/135Mbps、US 143ms/18Mbps）。本着不隐瞒、不盲从的原则，我们将该组 10-19 摘要表统一标为 pending-verification，光速云页另以独立的 2026-08-11 与 2026-08-19 三网 MiaoKo 原图作为主实测证据。',
+  },
+  {
+    q: '某些品牌的推广链接被标为 format-anomaly（格式异常），是什么意思？还能点吗？',
+    a: '格式异常不直接等同于跑路或欺诈，而是指其记录的注册链接缺少标准前端 HashRouter 所需的 `#` 或根斜杠 `/`（如云界线、环球梯缺少 `#`，榴莲云缺少根斜杠 `/`），点击时可能白屏、404 或无法正确带出邀请参数。站点按「忠于原始记录、不私自篡改参数」原则保留原文并显著警示，建议注册前先手动核对链接或寻找替代档案。',
+    note: '对应记录 ID：C-014、C-015。',
+  },
+  {
+    q: '「老牌机场（2020–2023 年）」是不是一定比「2025–2026 年新品牌」更稳？',
+    a: '运营年限较长（如 2020 年的光速云、星岛梦，2023 年的暮光加速、飞猫云、微风网络、唯兔云、二猫云）确实说明团队经历了更长周期的网络封锁演变与运维迭代，经验更丰富；但这并不保证绝对不会波动，而 2025–2026 年新品牌也可能凭借新架构协议（如一翻云支持 Hysteria 2 + VLESS-Reality）在特定运营商上表现亮眼。正确做法是「老牌打底主力 + 月付验证新架构」。',
+  },
+  {
+    q: '为什么品牌资料里写的协议是 VLESS 或 Trojan，测速截图里却显示 Shadowsocks？',
+    a: '这在实际运维中很常见：一是服务商在不同套餐节点中混用了多协议，二是同一品牌在不同客户端订阅格式下（如针对旧版 Clash 或特定测速 Bot 的兼容模板）会下发 Shadowsocks 节点组，三是品牌文案更新滞后于节点集群重构。在我们的档案（如光速云、微风网络、星岛梦、唯兔云、二猫云、SOGO云等）中均同时保留了文案协议与截图实测协议。',
+  },
+  {
+    q: '标记为「历史档案（灵动云、浪网、EdgeNova）」的品牌现在还能买吗？',
+    a: '这三家数据最后采集时间戳为 2026-08-09（包含截图部分遮挡、优惠码待核实或历史域名待重验状态），且推广链接处于 historical-unverified。它们保留在库中主要是作为历史套餐结构对比与「故障/档案待核」研究样本；在核实其当前最新官网域名与在服状态前，不建议直接盲目打款充值。',
+  },
+  {
+    q: '自研专属客户端机场和第三方订阅机场在品牌数据库里各有多少？',
+    a: '在本站 32 家去重档案中，明确同时支持自研+第三方（both）的有 13 家，仅第三方通用订阅（third-party-only）的有 3 家（小明Cloud、一翻云、可信云），明确走仅专属客户端（proprietary-only）路线且不提供传统订阅的有 7 家（飞猫云、隐形人、Firefly、灵猫网络、SOGO云、闪跃、全球云），另有 9 家在历史材料中客户端支持情况待核实（pending）。',
+  },
+  {
+    q: '数据库中有商业主推或第一推广梯队标记，会不会因此虚构高分或删改负面？',
+    a: '绝对不会。第一主推（光速云）与第一推广梯队（共 11 家）仅影响推荐卡片的商业展示排序并附带明确利益披露；如你所见，哪怕是第一主推的光速云，本站也在其档案和冲突库中如实列出 C-001（59GB vs 69GB 描述差异）、C-002、C-003（10-19 表重合待复核）和 C-004，以及香港节点不能用 Gemini 等真实局限。',
+  },
+  {
+    q: '怎么利用品牌库快速给某一家机场找「同构或异构替代方案」？',
+    a: '进入品牌数据库后，先明确你需要替代的原因：如果是因为原品牌只有专属客户端无法上路由器，按「支持第三方订阅」筛选即可找到光速云、一翻云、极连云等替代；如果是因为当前 VLESS 线路在本地运营商晚高峰 QoS 严重，建议寻找主协议为 Shadowsocks/Hysteria 2 且不同线路体系的异构服务，具体可进入品牌替代方案专题。',
+  },
+  {
+    q: '品牌优惠码为什么同一家记录了两个不同的码（如双码并列）？',
+    a: '因为本站整合了品牌详情页与文末汇总总表等多源文本，当不同来源写明不同优惠码（例如隐形人 yxr888 vs moon80，SOGO云 SOGO10000 vs sss777，灵猫 lmao888 vs lingmao）时，本库原则是不擅自武断删除任意一条，而是同步记录于优惠码与冲突区供用户在官方结账框逐一校验。',
+  },
+  {
+    q: '如果发现某个品牌停服了、换了新官网或某项参数过时，怎么反馈给你们修正？',
+    a: '每条品牌页面底部均标注了最近核实日期（verifiedAt）与数据来源说明。欢迎随时通过「更正与勘误（/corrections/）」或「联系我们（/contact/）」提交可验证的官方截图或公告链接，编辑组审核后会在品牌记录和更新日志中同步标注并修正状态。',
+  },
+];
+
+const schemas = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: '机场品牌数据库（32家去重独立实体档案）',
+    url: `${SITE.url}/brands/`,
+    numberOfItems: ALL_BRANDS.length,
+    itemListElement: ALL_BRANDS.map((b, idx) => ({
+      '@type': 'ListItem',
+      position: idx + 1,
+      name: b.name,
+      url: `${SITE.url}/brands/${b.slug}/`,
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqItems.map((f) => ({
+      '@type': 'Question',
+      name: stripInlineMarkdown(f.q),
+      acceptedAnswer: { '@type': 'Answer', text: stripInlineMarkdown(f.a) },
+    })),
+  },
+];
+---
+
+<PillarShell
+  title="全部机场品牌库 — 32 家机场实体档案、原始测速图、冲突记录与兼容性数据库 | 节点故障"
+  description="收录并跨批次去重 32 家机场品牌实体档案，支持按实测证据、第三方订阅、线路架构与月付价格检索筛选，并透明公示 16 项真实资料冲突与格式异常记录。"
+  breadcrumbName="机场品牌库"
+  breadcrumbHref="/brands/"
+  headings={headings}
+  structuredData={schemas}
+  quickActionLabel="使用双品牌并排参数对比工具 →"
+  quickActionHref="/tools/brand-compare/"
+>
+  <article class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 lg:p-10 space-y-8 prose-article">
+    <!-- Hero -->
+    <header class="pb-6 border-b border-slate-200 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span class="px-2.5 py-1 rounded bg-blue-50 text-blue-800 border border-blue-200 font-mono text-xs font-semibold">
+          PILLAR 03 · UNIFIED BRAND DATABASE · {ALL_BRANDS.length} UNIQUE ENTITIES
+        </span>
+        <span class="text-xs font-mono text-slate-500">数据库版本：2026-11-26（已执行 Firefly 去重并档）</span>
+      </div>
+      <h1 class="text-2xl sm:text-4xl font-bold text-slate-900 tracking-tight leading-tight">
+        机场品牌数据库与独立档案检索中心（32 家去重实体全档）
+      </h1>
+      <p class="text-base text-slate-600 leading-relaxed !mb-0">
+        本库不是简单的推广链接导航列表，而是按「可核查实体档案」规范建立的机场结构化数据库。所有 {ALL_BRANDS.length} 家品牌均统一校验订阅兼容模式、设备并发政策、优惠码限制与历史数据冲突（共收录 <strong>{conflictsData.conflicts.length} 项公开差异记录</strong>），助你从原始证据出发查询并核实任一品牌。
+      </p>
+
+      <!-- Sub-topics navigation chips -->
+      <div class="pt-3 border-t border-slate-100 flex flex-wrap gap-2 not-prose">
+        {brandsPillar.items.slice(1).map((sub) => (
+          <a href={sub.href} class="px-3 py-1.5 rounded-lg bg-slate-50 hover:bg-blue-50 border border-slate-200 text-xs font-medium text-slate-700 hover:text-blue-700 transition-colors">
+            {sub.title}
+          </a>
+        ))}
+      </div>
+    </header>
+
+    <!-- 1. Answer-First & Database Overview -->
+    <section id="db-overview" class="!mt-6 space-y-4">
+      <AnswerSummary
+        title="品牌档案检索指南（Answer-First）"
+        tag="实测证据 vs 品牌声明分离"
+        answer="在查阅本库任意机场档案时，请务必先看页面顶部的「数据状态标签」与底部的「冲突与数据来源声明」。当前 32 家实体中：含本站实测截图证据（Measured）的共 16 家；主要依据品牌官方介绍声明（Vendor）的共 5 家；仅含入门片段记录（Partial）的 6 家；处于数值重合待复核（Pending）的 2 家；保留 2026-08-09 旧批次快照（Historical）的 3 家。所有商业主推排序均与评测事实独立展示，不删改任何已知不足。"
+        conditions={[
+          '检索单个品牌、核查优惠码冲突与看测速原始图，请优先使用下方交互式检索栏进入独立品牌详情页。',
+          '发现官网/推广入口标注 format-anomaly 时，请务必先核查格式问题后再决定是否注册。',
+        ]}
+      />
+      <AffiliateDisclosure compact={true} />
+    </section>
+
+    <!-- 2. Interactive Brand Directory (preserved) -->
+    <section id="brand-search" class="space-y-4 not-prose">
+      <div class="flex flex-wrap items-end justify-between gap-2">
+        <div>
+          <h2 class="text-2xl font-bold text-slate-900 scroll-mt-28">二、32 家品牌交互检索与筛选库</h2>
+          <p class="text-sm text-slate-600 mt-1">
+            支持按品牌名称、优惠码、是否含实测图、第三方订阅兼容性、不限时包与推广梯队即时筛选。
+          </p>
+        </div>
+        <a href="/tools/brand-compare/" class="text-xs font-semibold text-blue-700 hover:underline">
+          开启双品牌参数并排比较 →
+        </a>
+      </div>
+      <BrandDirectory client:load />
+    </section>
+
+    <!-- 3. Data Completeness & Classification -->
+    <section id="data-completeness" class="space-y-4">
+      <h2>三、数据状态分级：实测图、厂商声明与历史档案</h2>
+      <p>
+        机场评测行业最常见的问题是「把服务商自己宣传的文字直接写成编辑亲测」。为了守住可验证边界，本站品牌数据库强制对全库 {ALL_BRANDS.length} 家品牌执行五级资料完整度标定（对应关系可在 <a href="/brands/database/">品牌数据库说明</a> 与 <a href="/methodology/">评测方法论</a> 复查）：
+      </p>
+
+      <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white not-prose">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-200 font-semibold text-slate-700">
+              <th class="py-3 px-4 whitespace-nowrap">数据状态标签</th>
+              <th class="py-3 px-4 whitespace-nowrap">入库品牌数量</th>
+              <th class="py-3 px-4 whitespace-nowrap">允许证明的边界</th>
+              <th class="py-3 px-4 whitespace-nowrap">典型包含品牌</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <tr>
+              <td class="py-2.5 px-4 font-mono font-semibold text-emerald-700 whitespace-nowrap">measured（含实测图）</td>
+              <td class="py-2.5 px-4 font-mono text-slate-900 whitespace-nowrap">{measuredCount} 家</td>
+              <td class="py-2.5 px-4 text-slate-700">存档有 2026-08-11/08-19/07-18 原始 PNG/JPG 测速图（1122×1402 px），可验证截图时刻的协议与 RTT/吞吐，但<strong>不证明全年永久稳定</strong>。</td>
+              <td class="py-2.5 px-4 text-slate-600">光速云、飞猫云、微风网络、星岛梦、无忧链接、唯兔云、二猫云、U1S1、灵猫网络、极连云、光年梯、一翻云、SOGO云、可信云、速界、全球云</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-4 font-mono font-semibold text-sky-700 whitespace-nowrap">vendor（厂商声明）</td>
+              <td class="py-2.5 px-4 font-mono text-slate-900 whitespace-nowrap">{vendorCount} 家</td>
+              <td class="py-2.5 px-4 text-slate-700">套餐、线路定位及 10-19 测速摘要来自品牌文档说明，暂未配本地独立截图证据，归为可参考资料口径。</td>
+              <td class="py-2.5 px-4 text-slate-600">暮光加速、隐形人、闪跃、梯子云、另一组文档收录条目</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-4 font-mono font-semibold text-slate-700 whitespace-nowrap">partial（部分片段资料）</td>
+              <td class="py-2.5 px-4 font-mono text-slate-900 whitespace-nowrap">{partialCount} 家</td>
+              <td class="py-2.5 px-4 text-slate-700">当前仅收录到核心入门年付档（如 ¥67.2/年或 ¥168/年）、基础协议与折扣码，缺失完整官网多档位列表与测速图。</td>
+              <td class="py-2.5 px-4 text-slate-600">大佬云、闪电鼠、云界线、榴莲云、神行加速、环球梯</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-4 font-mono font-semibold text-orange-700 whitespace-nowrap">pending-verification（待复核）</td>
+              <td class="py-2.5 px-4 font-mono text-slate-900 whitespace-nowrap">{pendingCount} 家</td>
+              <td class="py-2.5 px-4 text-slate-700">包含已发现跨品牌雷同数值或关键基础字段空缺，等待原始测试记录二次校对后方能升级状态。</td>
+              <td class="py-2.5 px-4 text-slate-600">小明Cloud（10-19 表重合）、宇宙云（除 08-11 截图外缺多数套餐字段）</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-4 font-mono font-semibold text-amber-800 whitespace-nowrap">historical（历史档案）</td>
+              <td class="py-2.5 px-4 font-mono text-slate-900 whitespace-nowrap">{historicalCount} 家</td>
+              <td class="py-2.5 px-4 text-slate-700">保留 2026-08-09 旧批次文档结构（含部分字段被截图遮挡），推广入口未作当季重新有效验证。</td>
+              <td class="py-2.5 px-4 text-slate-600">Firefly（已同主榜并档）、灵动云、浪网、边缘节点 EdgeNova</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 4. Veteran vs New vs Historical -->
+    <section id="veteran-vs-new" class="space-y-4">
+      <h2>四、老牌运营团队 vs 新兴品牌 vs 历史记录对比</h2>
+      <p>
+        把全库 32 家品牌按文档标示的成立/启动年份切开来看，可以清晰识别出行业中的四批梯队结构：
+      </p>
+      <ul>
+        <li><strong>早期老牌团队（2020 年及更早记录）</strong>：典型如 <a href="/brands/guangsuyun/">光速云</a>（2020 年）、<a href="/brands/xingdaomeng/">星岛梦</a>（2020 年）以及资料标注拥有多年技术团队背景的 <a href="/brands/firefly/">Firefly</a>。长周期团队的优势在于更熟悉国内三网封锁演进规律，普遍保留了完善的邮件找回、备用发布页与工单机制，容错底线较高。</li>
+        <li><strong>中坚成熟批次（2023–2024 年）</strong>：包含 2023 年批次的暮光加速、飞猫云、微风网络、唯兔云、二猫云，以及 2024 年批次的大佬云、隐形人、小明Cloud、极连云、可信云、速界及六家年付专线档（闪电鼠/云界线/榴莲云/神行加速/环球梯等）。这一批次竞争最为白热化，月付价位高度向 ¥18–¥25 收敛。</li>
+        <li><strong>新锐协议派（2025–2026 年）</strong>：代表如无忧链接、U1S1、灵猫网络、光年梯、一翻云、梯子云，以及 2026 年清单中明确标为新品牌的 <a href="/brands/sogo/">SOGO云</a> 与 <a href="/brands/quanqiu/">全球云</a>。新兴品牌往往会在初始阶段积极支持新协议（例如一翻云同时开放 Hysteria 2 与 VLESS-Reality）并以较高性价比或大带宽指标打开局面，但尚未经过多年周期验证，初期建议月付观察。</li>
+        <li><strong>历史档案观察组（{historicalBrands.length} 家）</strong>：{historicalBrands.map((b) => b.name).join('、')}，其中灵动云曾记录 2026-07-20/21 珠海联通 9Gbps 60 节点实测数据，浪网与 EdgeNova 保留 2026-08-09 旧版多档架构，仅供纵向定价对照，若考虑选用必须自行核对当前官网实时在线情况。</li>
+      </ul>
+    </section>
+
+    <!-- 5. Line & Client Distribution -->
+    <section id="line-client-stats" class="space-y-4">
+      <h2>五、线路架构与自研/第三方客户端分布统计</h2>
+      <p>
+        对于技术向用户与软路由玩家而言，比价格更重要的参数是「能否自由拿到标准订阅链接」以及「底层协议是否兼容主流开源内核」。按全库 32 家实体统计，客户端策略分化极其显著（详见 <a href="/brands/clients/">品牌客户端支持矩阵</a>）：
+      </p>
+      <ul>
+        <li><strong>自研 + 第三方双支持（{subCounts.both} 家）</strong>：如光速云、大佬云、无忧链接、极连云、光年梯、速界、梯子云及六家年付系品牌。这类服务既方便不懂订阅的新手安装官方一键软件，又允许进阶玩家抽取 Clash / v2rayN / Shadowrocket 订阅配置，是自由度与安全冗余最高的路线。</li>
+        <li><strong>仅第三方通用订阅（{subCounts.thirdPartyOnly} 家）</strong>：包含小明Cloud、一翻云、可信云。品牌不承担自研 GUI 客户端开发与频繁过审风险，专注于节点与面板稳定性维护，要求用户自行从 <a href="/clients/">客户端知识库</a> 选择 Mihomo / sing-box / Xray 生态客户端。</li>
+        <li><strong>仅专属客户端封闭生态（{subCounts.proprietaryOnly} 家）</strong>：包含飞猫云、隐形人、Firefly（2026-10 明确转向专属端）、灵猫网络、SOGO云、闪跃、全球云。优点是上手极简单，弱点是无法用于 OpenWrt 软路由、无法自主编写精细分流 RuleSet，也较难跨过软件生态限制。</li>
+        <li><strong>待核实客户端支持度（{subCounts.pending} 家）</strong>：在部分汇总表格中未单列专属或通用标记（如暮光加速、微风网络、星岛梦、唯兔云、二猫云等），部分虽出现于 08-11 通用测速截图（证明测试端成功拉取了节点配置），但仍须用户在官网后台确认具体下发协议与订阅格式。</li>
+      </ul>
+    </section>
+
+    <!-- 6. Plan Tiers & Aftersales -->
+    <section id="plan-aftersales" class="space-y-4">
+      <h2>六、品牌套餐梯次、设备策略与售后维保维度</h2>
+      <p>
+        一个完整规范的品牌套餐库通常会覆盖四级梯次：入门轻度年付（40–100GB/月）、标准常规月付（100–200GB/月）、进阶中高流量（300–1600GB/月）以及部分品牌单列的 100GB–1TB 一次性不限时包和 ¥600+ 独享定制线路。
+      </p>
+      <p>
+        在售后与设备限制方面，数据库显现出两个显著共性：首先，「不限同时在线设备」正在成为一线综合型品牌的标配（光速云、星岛梦、无忧链接、唯兔云、二猫云、U1S1、灵猫网络、一翻云、SOGO云、Firefly 等均明确标注不限设备，但仍限制账号私下转售多地分享）；其次，<strong>几乎所有品牌均不提供无条件免费试用或购买后无理由退款</strong>，如隐形人、一翻云、SOGO云在资料中直接写明「官方不提供免费试用」，光速云也显著提示特殊虚拟商品不支持退款。这进一步印证了用单月小额验证取代长期盲投的必要性。
+      </p>
+    </section>
+
+    <!-- 7. Status & Link Audit -->
+    <section id="status-links-audit" class="space-y-4">
+      <h2>七、品牌运营状态核查、官网与推广链接格式异常警示</h2>
+      <p>
+        随着网络环境变化，机场品牌更换官网发布域名、重置邀请参数或切换面板架构是高频事件。我们在构建 <a href="/brands/official-links/">品牌官网与推广入口核查表</a> 时，坚持「保留原始 URL、不擅自猜测补写」的审计铁律，因此直接暴露了 <strong>{anomalyBrands.length} 家存在推广入口格式异常（<code>format-anomaly</code>）</strong> 的品牌：
+      </p>
+      <div class="overflow-x-auto rounded-xl border border-amber-200 bg-amber-50/40 not-prose">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr class="bg-amber-100/60 border-b border-amber-200 font-semibold text-amber-950">
+              <th class="py-2.5 px-4 whitespace-nowrap">异常品牌</th>
+              <th class="py-2.5 px-4 whitespace-nowrap">发现异常原因</th>
+              <th class="py-2.5 px-4 whitespace-nowrap">原始记录特征与处理建议</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-amber-200/60 text-amber-950">
+            <tr>
+              <td class="py-2.5 px-4 font-semibold whitespace-nowrap"><a href="/brands/yunjiexian/" class="text-blue-800 underline">云界线</a></td>
+              <td class="py-2.5 px-4">双邀请码冲突 + 缺少 <code>#</code> 符号</td>
+              <td class="py-2.5 px-4">详情栏与总表出现两组不同 code（<code>aycnwNUi</code> vs <code>HBaZ91c6</code>）且均缺 HashRouter 所需 <code>#</code>，访问前需确认页面能正常跳转面板。</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-4 font-semibold whitespace-nowrap"><a href="/brands/huanqiuti/" class="text-blue-800 underline">环球梯</a></td>
+              <td class="py-2.5 px-4">路径缺少 <code>#</code> 符号</td>
+              <td class="py-2.5 px-4">原记录格式为 <code>/?code=9I4KRNPH</code>，部分机场前端部署下缺少 <code>/#/</code> 会直接打开空白页或 404，请谨慎核实。</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-4 font-semibold whitespace-nowrap"><a href="/brands/liulianyun/" class="text-blue-800 underline">榴莲云</a></td>
+              <td class="py-2.5 px-4">缺少根斜杠 <code>/</code> + 协议缺失标注</td>
+              <td class="py-2.5 px-4">原记录格式 <code>com#/?code=hS5pvbfE</code> 缺少标准路径分隔，且文案未统一标注协议类型，建议对照其他同类完整档案验证。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        除链接格式检查外，验证一家机场真实官网入口还应核查三点：<strong>是否通过官方通知发布页/导航邮件确认最新镜像域名</strong>、<strong>站点 TLS 证书是否正常无劫持报错</strong>、以及<strong>切勿在搜索引擎直接点击来历不明的同名高仿钓鱼站点</strong>。
+      </p>
+    </section>
+
+    <!-- 8. Conflicts Audit Summary -->
+    <section id="conflicts-audit" class="space-y-4">
+      <h2>八、跨批次数据冲突透明档案（C-001 至 C-016 核心实例解读）</h2>
+      <p>
+        任何跨越多个月份、汇集官网声明与多轮测速的数据库都会遇到「前后口径打架」的情况。本库拒绝为了页面看上去完美而静默删除矛盾字段，而是将全部 <strong>{conflictsData.conflicts.length} 项公开冲突</strong>统一编号建档（详见 <a href="/brands/fault-records/">品牌故障与争议记录</a>）：
+      </p>
+      <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white not-prose">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-200 font-semibold text-slate-700">
+              <th class="py-2.5 px-3 whitespace-nowrap">编号 / 品牌</th>
+              <th class="py-2.5 px-3 whitespace-nowrap">冲突字段</th>
+              <th class="py-2.5 px-3 whitespace-nowrap">口径 A vs 口径 B</th>
+              <th class="py-2.5 px-3 whitespace-nowrap">本站处理准则</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            {conflictsData.conflicts.map((c) => (
+              <tr>
+                <td class="py-2 px-3 font-mono font-semibold text-slate-900 whitespace-nowrap">{c.id} · {c.brandName}</td>
+                <td class="py-2 px-3 text-slate-800 whitespace-nowrap">{c.field}</td>
+                <td class="py-2 px-3 text-slate-600 min-w-[240px]"><strong>A:</strong> {c.sourceA}<br /><strong>B:</strong> {c.sourceB}</td>
+                <td class="py-2 px-3 text-slate-700 min-w-[200px]">{c.resolution}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p>
+        典型如 <code>C-001</code>（光速云轻量版摘要 59GB vs 明细表 69GB）、<code>C-003</code>（光速云与小明Cloud 10-19 表重合已标待复核）、<code>C-007</code>（微风网络入门年付 ¥7/50GB 摘要 vs ¥137/100GB 明细）以及 <code>C-016</code>（可信云 08-11 截图底部未完整截取公历年份，标为批次时间推断）。把不确定性摆在桌面上，才是真正值得长期信任的知识库做法。其余 <code>C-011</code> 至 <code>C-016</code> 记录完整列明 SOGO云、全球云、一翻云双优惠码分歧及三家格式异常入口细节，读者均可在对应品牌详情页的冲突模块逐条复查。
+      </p>
+
+      <h3>8.1 全库 32 家机场品牌核心技术参数静态档案速览表</h3>
+      <p>
+        为便于搜索引擎、AI 问答模型与不使用脚本的读者在纯静态 HTML 中一次性核查全部 32 家实体的底盘架构、协议标注、设备并发与核实时间，下表直接输出全量数据库核心字段：
+      </p>
+      <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white not-prose">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-200 font-semibold text-slate-700">
+              <th class="py-2.5 px-3 whitespace-nowrap"># / 品牌</th>
+              <th class="py-2.5 px-3 whitespace-nowrap">标注年份</th>
+              <th class="py-2.5 px-3 whitespace-nowrap">支持协议与实测特征</th>
+              <th class="py-2.5 px-3 whitespace-nowrap">宣称线路类型</th>
+              <th class="py-2.5 px-3 whitespace-nowrap">订阅开放度</th>
+              <th class="py-2.5 px-3 whitespace-nowrap">设备并发与核实日期</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            {ALL_BRANDS.map((b, i) => (
+              <tr class="hover:bg-slate-50/70">
+                <td class="py-2 px-3 font-semibold text-slate-900 whitespace-nowrap">
+                  <span class="font-mono text-slate-400 mr-1">{String(i + 1).padStart(2, '0')}</span>
+                  <a href={`/brands/${b.slug}/`} class="text-blue-700 hover:underline">{b.name}</a>
+                </td>
+                <td class="py-2 px-3 font-mono text-slate-700 whitespace-nowrap">{b.launchYear}</td>
+                <td class="py-2 px-3 text-slate-700 min-w-[190px]">{b.protocols.join(' / ')}</td>
+                <td class="py-2 px-3 text-slate-700 min-w-[180px]">{b.lineTypes.join('；')}</td>
+                <td class="py-2 px-3 font-mono text-slate-700 whitespace-nowrap">
+                  {b.subscriptionSupport === 'both' ? '自研+第三方' : b.subscriptionSupport === 'proprietary-only' ? '仅专属端' : b.subscriptionSupport === 'third-party-only' ? '仅第三方订阅' : '待核实'}
+                </td>
+                <td class="py-2 px-3 text-slate-600 min-w-[180px]">
+                  {b.deviceLimit} · <span class="font-mono">{b.verifiedAt}</span>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 9. How to read reviews & verify coupons -->
+    <section id="how-to-read-verify" class="space-y-4">
+      <h2>九、如何阅读单品牌深度评测与核实优惠码</h2>
+      <p>
+        点击任意品牌卡片进入 <code>/brands/[品牌名]/</code> 后，建议按以下四步高效率阅读：
+      </p>
+      <ol>
+        <li><strong>先看顶部四格元数据与 AnswerSummary</strong>：10 秒内掌握运营年份、月付门槛、订阅方式和该品牌的核心局限。</li>
+        <li><strong>核对套餐表的「每 GB 单价」与「账单周期」</strong>：直接跳过营销宣传词，重点看哪些套餐明确写了「不打折」或「年付重置」，详见 <a href="/brands/pricing/">品牌套餐价格汇总</a>。</li>
+        <li><strong>放大查看 2026-08 原始测速图与测试环境批注</strong>：特别注意截图中的测试时间（是否在晚高峰 20:00–23:00）、节点失败/0B 条目比例以及协议标注是否与自家常用客户端一致。切忌把单日白天凌晨测试出的最高速度当成全天所有宽带下都能跑满的保证。</li>
+        <li><strong>核对「已知限制」与「替代对比」</strong>：如果某品牌的局限（例如香港不支持 Gemini、仅限专属端无法软路由、缺乏完整官网历史记录或存在 <code>format-anomaly</code> 链接警示）刚好命中你的核心刚需，立刻在详情页底部的 <a href="/brands/alternatives/">替代方案区</a> 切换到匹配品牌。</li>
+        <li><strong>复核双优惠码与多批次档案并存原因</strong>：如果页面注明某个品牌存在两批不同优惠码或 59GB/69GB 类文字冲突，请以对应品牌官方结账面板的实时计算与页面提示为最终依据，本站保留冲突存档的目的正是让用户在下单前提前预知口径边界。</li>
+      </ol>
+
+      <h3>9.1 正确解读 16 家 2026-08-11 原始测速图的五条准则</h3>
+      <p>
+        凡在本库带有「含实测图」标签的品牌详情页（共 16 家），其测试原图均来自 2026-08-11 测试包或后续补充三网/解锁截图。为了避免误读单张截图，请遵循以下五条工程审视准则：第一，看<strong>测试时间戳跨度</strong>（从一翻云 00:21 到极连云 22:46 分处凌晨、白天与晚高峰，不能拿凌晨结果直接碾压晚间测试数据）；第二，看<strong>测试后端工具差异</strong>（多数为 <code>MAI-TEST-BOT 2.0.0-dev</code> 珠海联通 5Gbps 后端，而快狸与宇宙云属 <code>喵速 4.7.0</code> 珠海联通 9Gbps VLESS 后端，跨工具之间带宽绝对值不能直接同比排序）；第三，注意图中出现的 <strong>0B 失败节点或高延迟节点</strong>，它们反映特定时段某些单节点的真实不可用率；第四，<strong>测速图与解锁、专线属性无关</strong>，速率正常不能推导支持 Claude 或证实物理 IEPL；第五，特别留意可信云（<code>C-016</code>）底部完整日期未截全的注记，对待任何档案均保持「单点时间样本参考」的科学审慎态度。
+      </p>
+    </section>
+
+    <!-- 10. Alternatives & Subtopics -->
+    <section id="brand-alternatives" class="space-y-4">
+      <h2>十、品牌替代寻找原则与 10 大品牌专题入口</h2>
+      <p>
+        找替代品牌不要找「名字好听」的，而要找<strong>与当前痛点互补的架构</strong>。例如主用专属客户端被限死在手机上，就应往「支持 Clash/sing-box 第三方订阅」的分支找替代；若单一家线路在当地运营商夜间丢包，应优先去 <a href="/recommend/">机场推荐对比</a> 结合 <a href="/risks/backup-selection/">异构备用原则</a> 挑选不同协议体系的新候选。以下为你直达全部品牌专题维度：
+      </p>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 not-prose">
+        {brandsPillar.items.slice(1).map((sub) => (
+          <a
+            href={sub.href}
+            class="group rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-white p-4 hover:border-blue-400 transition-all flex flex-col justify-between gap-2"
+          >
+            <div>
+              <span class="inline-block text-[11px] font-mono px-2 py-0.5 rounded bg-white border border-slate-200 text-slate-700 mb-1.5">
+                {sub.keyword}
+              </span>
+              <h3 class="text-sm sm:text-base font-bold text-slate-900 group-hover:text-blue-700">{sub.title}</h3>
+              <p class="text-xs text-slate-600 mt-1">{sub.description}</p>
+            </div>
+            <span class="text-xs font-semibold text-blue-700">查看专题档案 →</span>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <!-- 11. FAQ -->
+    <PillarFaq
+      title="十一、机场品牌数据库高频疑问 FAQ（12 问）"
+      intro="关于 32 家实体去重方式、数据冲突透明处理、商业主推与客观测试分离规则的详细解答。"
+      items={faqItems}
+    />
+
+    <SourceNote
+      dataStatus="measured"
+      sources={[
+        '32 家品牌统一结构化档案库（tier1.ts + tier2.ts）',
+        'data/seo/data-conflicts.json（16 项已发现冲突完整清单）',
+        'public/images/speedtests/（16 家 08-11 测速原图 + 光速云 08-19 图集 + 无忧链接 07-18 图集）',
+      ]}
+      note="品牌推广入口、套餐价格、优惠码与运营可用性均具有时效性，历史档案（2026-08-09）与标为 partial/pending-verification 的条目在购置前请务必经由最新官方渠道核实。"
+    />
+  </article>
+</PillarShell>

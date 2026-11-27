@@ -1,0 +1,18 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumb from '@/components/seo/Breadcrumb.astro';
+---
+
+<BaseLayout title="编辑规范与内容质量准则" description="节点故障（jiedianguzhang.biz）的 Answer-First 写作标准、非虚构约束与禁止行为规范。">
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-10 prose-article">
+    <Breadcrumb items={[{ name: '编辑规范', href: '/editorial-policy/' }]} />
+    <h1 class="text-3xl font-bold text-slate-900 mb-4">编辑规范与数据分级准则</h1>
+    <p>为保障技术知识库与品牌数据库对搜索引擎和生成式检索系统（GEO/AEO）的长期可信度，所有页面均须遵守以下编辑准则：</p>
+    <ul>
+      <li><strong>Answer-First 结论前置：</strong>每篇故障与品牌评测均在开篇直接给出核心判断与适用条件。</li>
+      <li><strong>零虚构原则：</strong>不编造未实际观察到的实测数值、搜索量、用户评价或虚假「实时在线节点数」。</li>
+      <li><strong>保留数据冲突：</strong>当不同批次文档存在价格、流量、优惠码或测速数值冲突时，在页面中如实披露并同步记录于数据冲突清单。</li>
+      <li><strong>故障归因客观性：</strong>不得将本地网络、系统时间、端口占用或客户端配置错误直接归咎于机场服务商。</li>
+    </ul>
+  </div>
+</BaseLayout>

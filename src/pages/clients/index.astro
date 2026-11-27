@@ -1,0 +1,611 @@
+---
+import PillarShell, { type PillarHeading } from '@/components/pillar/PillarShell.astro';
+import PillarFaq, { type FaqItem } from '@/components/pillar/PillarFaq.astro';
+import AnswerSummary from '@/components/AnswerSummary.astro';
+import SourceNote from '@/components/SourceNote.astro';
+import { ALL_CLIENTS, CLIENT_PLATFORMS } from '@/data/clients/clients';
+import { SITE } from '@/data/site';
+import { renderInlineMarkdown, stripInlineMarkdown } from '@/utils/inlineMarkdown';
+
+const headings: PillarHeading[] = [
+  { slug: 'client-architecture', text: '一、代理客户端是什么：四层技术架构与选型结论' },
+  { slug: 'platforms-nav', text: '二、六大操作系统平台快速选型入口' },
+  { slug: 'os-compatibility-matrix', text: '三、操作系统 × 18 款客户端兼容性与内核对照全表' },
+  { slug: 'core-engines', text: '四、三大开源核心引擎（Mihomo / sing-box / Xray）深度比较' },
+  { slug: 'proprietary-vs-third-party', text: '五、官方专属客户端 vs 第三方开源通用客户端对比' },
+  { slug: 'platform-deep-guides', text: '六、Windows / macOS / Android / iOS / Linux / OpenWrt 避坑指南' },
+  { slug: 'protocol-subscription', text: '七、协议兼容性、订阅格式与官方源校验规范' },
+  { slug: 'common-config-errors', text: '八、最常见的五类客户端配置错误与安全警示' },
+  { slug: 'all-client-entities', text: '九、全库 18 款代理客户端与核心实体档案汇总' },
+  { slug: 'faq', text: '十、代理客户端软件高频疑问 FAQ（15 问）' },
+];
+
+const faqItems: FaqItem[] = [
+  {
+    q: '「Clash Verge Rev」「Mihomo」「机场服务」三者到底是什么关系？',
+    a: '可以类比为浏览器内核与网站的关系：Mihomo（原 Clash.Meta）负责在后台处理协议加密、规则匹配和 TUN 路由，是「底层网络引擎」；Clash Verge Rev、FlClash 等负责提供窗口界面、图标、导入按钮和托盘切换，是「图形壳程序（GUI）」；而机场服务商则提供远程节点服务器和订阅配置文件。换机场不用换软件，换软件也可以继续导入同一份标准订阅。',
+    note: '参见「四层解耦模型」说明。',
+  },
+  {
+    q: '为什么以前很多人用的「Clash for Windows (CFW)」现在不推荐下载了？',
+    a: '原版 Clash for Windows 及早期 Clash 内核早在数年前即停止更新归档，不仅完全不支持 VLESS-Reality、Hysteria 2、AnyTLS、TUIC v5 等现代协议（导致订阅导入后节点丢失或报 200 空内容），而且如今在搜索引擎、贴吧网盘中流传的「CFW 汉化版」「CFW 最新修正版」极易被夹带木马后门。Windows 用户应无条件迁移至 GitHub 持续维护的 Clash Verge Rev、FlClash 或 v2rayN。',
+  },
+  {
+    q: '同样支持 Clash 订阅，Clash Verge Rev 和 v2rayN 选哪个更合适？',
+    a: '如果你拿到的机场链接以标准 Clash YAML 为主，且重视精细化规则覆写（Override Merge/Script）、可视化切换代理策略组及丝滑的桌面 UI，首选 Clash Verge Rev（基于 Mihomo 内核）；如果你经常需要导入单节点分享链接（vless://、vmess://）、Base64 通用订阅或习惯同时对照 Xray-core 与 sing-box 双核心日志，首选多核心的 v2rayN。',
+  },
+  {
+    q: 'iPhone 用户不想付钱买 Shadowrocket / Stash，有完全免费的替代吗？',
+    a: '有的。目前由官方开源团队维持且在海外区 App Store 提供免费/基础免费版本的替代包括 sing-box 官方版（SFI）、Hiddify、Karing 以及 Clash Mi（各地区商店上下架状态以实时显示为准）。不过在订阅生态兼容广度、本地实时抓包与长时间稳定性方面，一次性付费约 2.99 美元（以商店为准）的 Shadowrocket 仍是大多数 iOS 用户的最省心选择。',
+  },
+  {
+    q: '在 iPhone 下载小火箭时，能用别人发在群里的共享 Apple ID 吗？需要注意什么？',
+    a: '最致命的安全红线：绝对不要在 iPhone 的「系统设置最顶部 → Apple ID（iCloud 登录位置）」登录陌生人提供的共享账号！否则对方可以通过「查找我的 iPhone」直接开启丢失模式把你的手机远程锁成砖头勒索钱财。正确的局部操作仅仅是在打开 App Store 商店应用右上角退出商店账户、下载后立即切回自己的苹果账号；最稳妥的方式永远是自行注册个人海外区 Apple ID。',
+  },
+  {
+    q: 'Hiddify 和 Karing 都号称「全平台通用」且底层是 sing-box，适合新手吗？',
+    a: '非常适合跨多端图省事的新手，因为它们内部自带格式解析桥接器，能够兼容 Base64、Clash YAML 和 sing-box JSON 多种订阅而不像官方 SFI/SFA 那样严格要求原生 JSON。不过使用 Hiddify 须留意一点：它默认的「自动选择最优节点」可能频繁跳换国家地区，访问 ChatGPT 或 Claude 时记得手动锁定新加坡/日本/美国单个固定组。',
+  },
+  {
+    q: '为什么有的机场给我的截图是 AnyTLS 或 VLESS-Reality，我导入旧客户端却报错或看不见节点？',
+    a: '每当服务端升级协议（如本站光速云 2026-08-19 实测图中出现 10 个 AnyTLS 节点，以及一翻云提供 Hysteria 2 与 VLESS-Reality），老版本内核因为词法解析器里尚未收录对应 `type:` 字段，要么直接忽略跳过节点，要么直接拒绝加载整个配置文件。只要去客户端对应的官方 GitHub Releases 升级到最新版并同步内核即可解决。',
+  },
+  {
+    q: 'OpenWrt 软路由选 OpenClash 还是 PassWall2 / Nikki / HomeProxy？',
+    a: '视路由器固件年代、内存和订阅格式而定：OpenWrt 21.02–23.05 老用户且常用 Clash YAML 订阅选 OpenClash 或 PassWall2（Universal/Xray）；OpenWrt 24.10+ 用户如果想用更轻量原生的 Mihomo 透明代理，可看 Nikki；习惯原生 sing-box 架构则看官方随附的 HomeProxy。注意部署前务必先查清自己路由器的 CPU 架构、可用 Flash 空间和 nftables/fw4 依赖。',
+  },
+  {
+    q: 'NekoBox for Android 为什么在客户端档案里被标为「注意维护状态（Caution）」？',
+    a: '因为在客户端库文档记录中，NekoBox 官方团队已明确提示开源维护资源有限，且尤其警告：Google Play 商店里出现过名称完全相同的 NekoBox 应用，但该商店版本已被非官方第三方接管！安卓用户如无极特殊 sing-box 定制需要，强烈建议优先使用活跃维护的 v2rayNG、FlClash 或 Clash Meta for Android。',
+  },
+  {
+    q: 'Windows 启动代理客户端时杀毒软件直接把 xray.exe 或 mihomo.exe 删了怎么办？',
+    a: '因为跨平台编译的 Go 语言网络转发核心常被启发式杀毒引擎误标为高风险代理行为。首先请验证你的安装包确确实实来自 2dust/v2rayN、MetaCubeX 或 clash-verge-rev 官方 GitHub Releases（可核对 Release 页的 SHA256 哈希值）；确认正版出处无误后，再将解压目录加入 Windows Defender 排除项。切勿为来历不明的群文件/网盘包放行杀毒。',
+  },
+  {
+    q: 'macOS 下载 Clash Verge Rev 选错了安装包会怎样？如何分辨 Intel 与 M 芯片？',
+    a: '点击屏幕左上角苹果图标 →「关于本机」：如果处理器写着 Apple M1/M2/M3/M4 系列芯片，应下载带有 `aarch64` 或 `arm64` 字样的 `.dmg` 安装包；如果写着 Intel Core，则下载 `x64` / `x86_64` 包。M 系列芯片误装 x64 包虽可通过 Rosetta 2 勉强跑起来，但会显著增加 CPU 发热和虚拟网卡转发性能损耗。',
+  },
+  {
+    q: '已经按官方源装好了客户端，接下来怎么快速完成订阅导入与分流测试？',
+    a: '请直接衔接前往本站的使用教程知识库（/guides/）按系统步骤完成导入、Rule 分流与 TUN 开关测试；若遇到「订阅拉取 403/404」「HTTP 200 但 0 节点」或「TUN 模式灰色打不开」，可点击工具中心「客户端兼容性速查」或「故障排查总中心」。',
+  },
+  {
+    q: '如何验证我从 GitHub Releases 下载下来的安装包没有在中途被篡改或替换？',
+    a: '先核对浏览器地址栏仓库名与原作者用户名拼写一字不差（例如 clash-verge-rev、2dust、MetaCubeX、chen08209、hiddify、KaringX）；下载完后再从终端计算本地压缩包 SHA256 哈希指纹（Win 用 certutil -hashfile，Mac/Linux 用 shasum -a 256）并与 Release 发布页公开的 checksums.txt 逐字符核对一致。',
+  },
+  {
+    q: '同一个机场账户在 Windows、Mac、iPhone 与 Android 之间一定要用同名客户端吗？',
+    a: '不需要强求同名软件。只要机场支持第三方通用订阅链接，完全可以 Windows 用 Clash Verge Rev、iPhone 用 Shadowrocket、Android 用 v2rayNG 各取所长；如果想多端保持几乎一致的界面逻辑与同步体验，则可选跨全平台的 FlClash、Karing、Hiddify 或 Clash Mi。',
+  },
+  {
+    q: '部分老牌机场（如 Firefly、飞猫云、隐形人等）仅提供专属客户端，还能用通用开源端吗？',
+    a: '凡在本库标为「仅专属客户端（proprietary-only）」的品牌均未向终端开放标准 Clash/Base64 订阅导出接口，因此无法在 Clash Verge Rev、Shadowrocket 或 OpenWrt 软路由内手动配置；对此有强依赖的开发者与软路由用户，选购前务必在品牌数据库按「自研+第三方（both）」或「仅第三方」过滤筛选。',
+  },
+];
+
+const schemas = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: '代理客户端软件大全：六大平台选型矩阵与 18 款核心实体档案库',
+    url: `${SITE.url}/clients/`,
+    description:
+      '系统覆盖 Windows、macOS、Android、iOS、Linux 与 OpenWrt 六大平台的 18 款主流开源与付费代理客户端，解析 Mihomo、sing-box、Xray-core 差异与官方安全获取渠道。',
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: '代理客户端及核心实体清单（18 项）',
+    numberOfItems: ALL_CLIENTS.length,
+    itemListElement: ALL_CLIENTS.map((c, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name: c.name,
+      url: `${SITE.url}/clients/${c.slug}/`,
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqItems.map((f) => ({
+      '@type': 'Question',
+      name: stripInlineMarkdown(f.q),
+      acceptedAnswer: { '@type': 'Answer', text: stripInlineMarkdown(f.a) },
+    })),
+  },
+];
+---
+
+<PillarShell
+  title="代理客户端软件大全 — Clash Verge Rev / v2rayN / Shadowrocket / Mihomo / sing-box 实体库 | 节点故障"
+  description="完整覆盖 Windows、macOS、Android、iOS、Linux 与 OpenWrt 六大平台，收录 18 款客户端官方 GitHub/App Store 来源、内核协议对比、安全警示及配置排障链接。"
+  breadcrumbName="客户端软件"
+  breadcrumbHref="/clients/"
+  headings={headings}
+  structuredData={schemas}
+  quickActionLabel="使用客户端协议与订阅格式兼容性查询 →"
+  quickActionHref="/tools/client-compatibility/"
+>
+  <article class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 lg:p-10 space-y-8 prose-article">
+    <header class="pb-6 border-b border-slate-200 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span class="px-2.5 py-1 rounded bg-blue-50 text-blue-800 border border-blue-200 font-mono text-xs font-semibold">
+          PILLAR 05 · CLIENT ENTITY DATABASE · 6 PLATFORMS · {ALL_CLIENTS.length} CLIENTS
+        </span>
+        <span class="text-xs font-mono text-slate-500">官方源校验日期：{SITE.verifiedAt}</span>
+      </div>
+      <h1 class="text-2xl sm:text-4xl font-bold text-slate-900 tracking-tight leading-tight">
+        代理客户端软件实体知识库：六大平台选型矩阵、三大内核演进与官方源安全指南
+      </h1>
+      <p class="text-base text-slate-600 leading-relaxed !mb-0">
+        80% 以上的订阅导入失败和版本报错源于用错了客户端、混用了内核格式或下载了早已停更/遭恶意篡改的非官方包。本专题收录 {ALL_CLIENTS.length} 款经过来源核实的工具与引擎档案，严格厘清「GUI 界面」「网络内核」「传输协议」与「机场服务」四层边界。
+      </p>
+    </header>
+
+    <!-- 1. AnswerSummary & 4-Layer Architecture -->
+    <section id="client-architecture" class="!mt-6 space-y-4">
+      <AnswerSummary
+        title="核心客户端选型结论（Answer-First）"
+        tag="官方渠道 · 拒绝第三方二改包"
+        answer="挑选客户端的黄金准则就两条：一是从官方 GitHub Releases 或正版海外 App Store 下载，坚决远离搜索引擎推广的盗版打包站与 Clash for Windows 旧存档改造版；二是按设备系统与订阅格式精准匹配——Windows/macOS/Linux 优先 Clash Verge Rev、FlClash 或 v2rayN；Android 优先 v2rayNG、FlClash 或 Clash Meta；iPhone/iPad 首选 Shadowrocket（小火箭）、Stash，或开源免费的 Karing/Hiddify；OpenWrt 软路由按固件版本选 OpenClash、PassWall2 或 Nikki。"
+        conditions={[
+          '部分品牌（如飞猫云、隐形人、Firefly 2026-10+、灵猫网络、SOGO云、闪跃、全球云）仅提供官方专属客户端，无法导入本页所列通用软件。',
+          '若机场使用了 Hysteria 2、VLESS-Reality 或 AnyTLS 等现代协议，客户端必须更新至近期维护版本内核，否则将导致 0 节点或连接失败。',
+        ]}
+      />
+
+      <h2>一、代理客户端是什么：四层技术架构解耦模型</h2>
+      <p>
+        新手一遇到软件报错就以为「软件和机场绑死在一起」，其实在开放的第三方订阅体系下，你的上网通道被清晰拆分为四层互不锁定的组件：
+      </p>
+      <ol>
+        <li><strong>图形用户界面（GUI 客户端）</strong>：例如 Clash Verge Rev、v2rayN、Shadowrocket、FlClash。它提供点击按钮、流量图表、系统托盘图标与策略组切换面板，但本身不负责加密转发算法。</li>
+        <li><strong>底层代理内核（Core Engine）</strong>：真正负责读取规则、劫持 DNS、建立加密隧道的是内核二进制程序，当今世界三大主流引擎是 <strong>Mihomo（原 Clash.Meta）</strong>、<strong>sing-box</strong> 和 <strong>Xray-core</strong>（苹果端 Shadowrocket/Stash/Surge 则是闭源但高速稳定的自研引擎）。</li>
+        <li><strong>传输层通信协议（Protocols）</strong>：例如 Shadowsocks、VMess、VLESS（XTLS/Reality）、Trojan、Hysteria 2、TUIC、AnyTLS。如果服务商服务端部署了 AnyTLS（如光速云 08-19 截图所示），你的本地内核就必须跟上升级才能识别该节点。</li>
+        <li><strong>机场节点服务商（订阅提供方）</strong>：提供账号认证参数与远端中转/落地服务器资源。了解这一四层解耦模型后，你就能立刻明白：换电脑只需要重新安装开源 GUI 并重新导入那条订阅链接；某个软件抽风只需要换同内核的另一款 GUI 即可继续用同一个机场。</li>
+      </ol>
+    </section>
+
+    <!-- 2. Six Platforms Quick Entry -->
+    <section id="platforms-nav" class="space-y-4">
+      <h2>二、六大操作系统平台快速选型入口</h2>
+      <p>
+        不同操作系统的网络架构权限、芯片体系以及包分发格式完全不同。点击对应平台卡片，可直接查看该系统的安装包架构对照、核心防坑要点与推荐工具组合：
+      </p>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 not-prose">
+        {CLIENT_PLATFORMS.map((plat) => (
+          <a href={`/clients/${plat.slug}/`} class="group rounded-xl border border-slate-200 bg-slate-50/60 hover:bg-white p-5 hover:border-blue-400 hover:shadow-md transition-all flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <h3 class="text-lg font-bold text-slate-900 group-hover:text-blue-700">{plat.name}</h3>
+                <span class="px-2 py-0.5 rounded bg-white border border-slate-200 text-[11px] font-mono text-slate-600">{plat.recommendedSlugs.length} 款入选</span>
+              </div>
+              <p class="text-xs sm:text-sm text-slate-600 leading-relaxed mb-3">{plat.intro}</p>
+              <div class="text-xs bg-amber-50 border border-amber-200 text-amber-900 rounded-lg p-2.5 leading-relaxed">
+                <strong>避坑要点：</strong><Fragment set:html={renderInlineMarkdown(plat.cautionNote)} />
+              </div>
+            </div>
+            <div class="text-xs font-semibold text-blue-700 pt-1">进入 {plat.platform} 客户端对比页 →</div>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <!-- 3. OS x Client Compatibility Matrix -->
+    <section id="os-compatibility-matrix" class="space-y-4">
+      <h2>三、操作系统 × 18 款客户端兼容性与内核对照全表</h2>
+      <p>
+        下表直接抽取本站 18 个客户端实体数据库全字段，帮你一眼核清「哪个软件跑在什么系统上」「背后用的哪个内核」「支持什么订阅格式」以及「当前是开源免费还是 App Store 付费」：
+      </p>
+      <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white not-prose">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-200 font-semibold text-slate-700">
+              <th class="py-2.5 px-3 whitespace-nowrap">客户端 / 内核</th>
+              <th class="py-2.5 px-3 whitespace-nowrap">支持操作系统</th>
+              <th class="py-2.5 px-3 whitespace-nowrap">底层核心</th>
+              <th class="py-2.5 px-3 whitespace-nowrap">支持订阅配置格式</th>
+              <th class="py-2.5 px-3 whitespace-nowrap">获取与授权</th>
+              <th class="py-2.5 px-3 whitespace-nowrap">维护与风险提示</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            {ALL_CLIENTS.map((c) => (
+              <tr class="hover:bg-slate-50/70">
+                <td class="py-2 px-3 font-semibold text-slate-900 whitespace-nowrap">
+                  <a href={`/clients/${c.slug}/`} class="text-blue-700 hover:underline">{c.name}</a>
+                </td>
+                <td class="py-2 px-3 font-mono text-slate-700 whitespace-nowrap">{c.platforms.join(' / ')}</td>
+                <td class="py-2 px-3 text-slate-700 min-w-[140px]">{c.coreEngine}</td>
+                <td class="py-2 px-3 text-slate-600 min-w-[160px]">{c.configFormats.join('；')}</td>
+                <td class="py-2 px-3 whitespace-nowrap">
+                  <span class="font-mono text-slate-800">{c.officialSourceType}</span> · {c.pricingModel}
+                </td>
+                <td class="py-2 px-3 whitespace-nowrap">
+                  <span class={`px-2 py-0.5 rounded text-[11px] font-mono ${c.maintenanceStatus === 'active' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-800'}`}>
+                    {c.maintenanceStatus === 'active' ? '持续维护' : '注意风险（见详情）'}
+                  </span>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <h3>8.2 六大平台首次启动必调的默认核心参数与安全防线对照表</h3>
+      <p>
+        装完正版客户端后，很多新手直接保持出厂默认设置就开始长期使用，结果往往会在两周内遭遇流量偷跑、后台被杀或断网崩溃。按平台先核查好下表里的每项首次必调开关，可从根源消除绝大多数日常异常：
+      </p>
+      <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white not-prose">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-200 font-semibold text-slate-700">
+              <th class="py-2.5 px-4 whitespace-nowrap">操作系统</th>
+              <th class="py-2.5 px-4 whitespace-nowrap">首分钟必调核心开关</th>
+              <th class="py-2.5 px-4 whitespace-nowrap">必须牢记的安全与防断连底线</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <tr>
+              <td class="py-2 px-4 font-semibold text-slate-900 whitespace-nowrap">Windows 10/11</td>
+              <td class="py-2 px-4 text-slate-700">设置 Rule 分流模式、确认系统代理关闭前务必先退出客户端、按需安装 Service Mode 开启 TUN、把更新周期设为 720 分钟以上</td>
+              <td class="py-2 px-4 text-slate-600">确认源文件自 GitHub 后再放行 Defender；非局域网分享时务必保持 Allow LAN 关闭；禁用休眠断网卡节能选项。</td>
+            </tr>
+            <tr>
+              <td class="py-2 px-4 font-semibold text-slate-900 whitespace-nowrap">macOS</td>
+              <td class="py-2 px-4 text-slate-700">授权 Network Extension 并确认 <code>arm64</code> 原生架构、启用开机自启但不叠加第三方代理插件、核对网络设置无残留 127.0.0.1</td>
+              <td class="py-2 px-4 text-slate-600">避免与 Charles/Proxyman/企业 VPN 同时接管增强模式；如遇门禁拦截弹窗请先校验官方 Release 校验和。</td>
+            </tr>
+            <tr>
+              <td class="py-2 px-4 font-semibold text-slate-900 whitespace-nowrap">Android</td>
+              <td class="py-2 px-4 text-slate-700">开启绕过中国大陆路由规则、在系统电池设置中设为「无限制」并在后台下拉加锁、关闭手机自带「私人 DNS」避免冲突</td>
+              <td class="py-2 px-4 text-slate-600">勿装任何第三方破解版和 Google Play 冒名 NekoBox；不同时开启网游加速器防止 Android VpnService 自动互踢中断。</td>
+            </tr>
+            <tr>
+              <td class="py-2 px-4 font-semibold text-slate-900 whitespace-nowrap">iOS / iPadOS</td>
+              <td class="py-2 px-4 text-slate-700">Shadowrocket 全局路由设为「配置（Config）」、启用精简 GEOIP 规则防超 50MB 内存红线、按需开启 Connect On Demand</td>
+              <td class="py-2 px-4 text-slate-600">严禁在系统顶部 iCloud 设置登录网上共享 Apple ID 谨防锁机勒索；避免在开代理期间高频上传 Google 定位防止出口送中。</td>
+            </tr>
+            <tr>
+              <td class="py-2 px-4 font-semibold text-slate-900 whitespace-nowrap">Linux / OpenWrt</td>
+              <td class="py-2 px-4 text-slate-700">Linux AppImage 加执行权限并按需赋 <code>CAP_NET_ADMIN</code>；OpenWrt 匹配 fw4/nftables 与核心架构后再装 OpenClash/PassWall2/Nikki</td>
+              <td class="py-2 px-4 text-slate-600">严禁将软路由控制面板 9090 端口暴露到公网 WAN 口，Web 控制台务必设置强密码并限制仅内网段访问。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>8.3 从停更旧版 Clash / v2rayN 迁移至现代客户端的五步无损路线</h3>
+      <p>
+        对于电脑里还留着早年 Clash for Windows (CFW) 或 2022 年前老旧 V2RayN 压缩包的读者，直接长期停留在旧内核上面临着无法解析 Hysteria 2 / VLESS-Reality / AnyTLS 新节点和缺乏安全更新的双重隐患。推荐执行五步平滑迁移：① 登录原机场后台先复制或确认一份最新的标准订阅链接备份；② 仅从本项目核准过的官方仓库（如 <code>clash-verge-rev/clash-verge-rev</code>、<code>chen08209/FlClash</code> 或 <code>2dust/v2rayN</code>）下载最新稳定版安装包并校验 SHA256；③ 安装新客户端前，先进入旧客户端内关闭「开机自启」与「系统代理」开关再彻底退出（防止残留 127.0.0.1:7890）；④ 在新端导入订阅并确认系统时间同步与端口不冲突后开启 Rule 分流验证国内外网页分流；⑤ 跑通后直接卸载清理老软件安装文件夹，彻底告别盗版汉化二改包的供应链安全风险。如果家里同时部署了 OpenWrt 软路由与多台随身移动终端，建议软路由运行稳定长期版本并只承载通用规则分流，外带手机与笔记本则独立保留原生订阅，防止家庭断电升级路由配置时全员同时断网失联。同时建议在多设备之间保持各自配置文件的独立备份，一旦某端系统更新或误操作重置，随时都能重新导入即刻上线。
+      </p>
+    </section>
+
+    <!-- 4. Core Engines Comparison -->
+    <section id="core-engines" class="space-y-4">
+      <h2>四、三大开源核心引擎（Mihomo / sing-box / Xray-core）深度比较</h2>
+      <p>
+        如果你在挑选第三方开源客户端，决定它能不能跑得通新协议、怎么写分流规则的并不是界面皮肤，而是底层内核引擎。理解三大核心生态的分工，能解决你在选软件与做订阅转换时 90% 的疑惑：
+      </p>
+      <ul>
+        <li><strong><a href="/clients/mihomo/">Mihomo</a>（原 Clash.Meta 内核）</strong>：Go 语言编写的现代 Clash 规则代理内核事实标准，驱动了 <a href="/clients/clash-verge-rev/">Clash Verge Rev</a>、<a href="/clients/clash-meta/">Clash Meta for Android</a>、<a href="/clients/flclash/">FlClash</a>、<a href="/clients/clash-mi/">Clash Mi</a>、<a href="/clients/clash-nyanpasu/">Clash Nyanpasu</a> 与路由器端 <a href="/clients/openclash/">OpenClash</a>。优点是配置采用人类可读性极佳的 YAML 格式，自带极成熟的 Rule-Providers（远端分流规则集）、域名嗅探（Sniffer）、Fake-IP 以及全面兼容 Hysteria 2 / VLESS-Reality / TUIC / AnyTLS 等现代协议。局限在于高并发路由表匹配在极低内存软路由设备上的内存开销略高于纯轻量级 Xray。</li>
+        <li><strong><a href="/clients/sing-box/">sing-box</a>（新一代通用全能代理平台）</strong>：不仅官方自己发布了 SFI（iOS）、SFA（Android）、SFM（macOS）与桌面/Linux 客户端，也是 <a href="/clients/hiddify/">Hiddify</a>、<a href="/clients/karing/">Karing</a>、<a href="/clients/v2rayn/">v2rayN</a>（多核切换之一）以及 OpenWrt HomeProxy 的心脏引擎。优点是统一了所有入站/出站模型、性能优异且跨平台一致，对 NaiveProxy、ShadowTLS、Hysteria 2 与 WireGuard 原生支持完整；痛点是官方原版 JSON 配置结构严谨，大版本更新时旧配置字段可能废弃，所以普通用户更推荐使用 Karing 或 Hiddify 这类帮做好兼容适配的封装前端。</li>
+        <li><strong>Xray-core（v2rayN / v2rayNG 主导核心）</strong>：长期以来最稳健的通用协议底座，极少发生破坏性配置变更。优点是对单条分享链接（<code>vless://</code>、<code>vmess://</code>）、Base64 通用订阅与 XTLS/Reality 特性解析最精准且内存占用极轻；局限在于原生路由分流规则语法不如 Clash YAML 生态灵活丰富，因此桌面版 v2rayN 也逐步整合了 sing-box 与 Mihomo 核心作为按需切换补充。</li>
+      </ul>
+    </section>
+
+    <!-- 5. Proprietary vs Third-Party -->
+    <section id="proprietary-vs-third-party" class="space-y-4">
+      <h2>五、官方专属客户端 vs 第三方开源通用客户端对比</h2>
+      <p>
+        在本站 32 家品牌数据库中，存在 7 家明确仅用专属端、13 家双支持以及 3 家仅用第三方端。两类路径并不存在绝对的高下之分，关键看是否匹配你的安全底线与使用场景：
+      </p>
+      <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white not-prose">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-200 font-semibold text-slate-700">
+              <th class="py-2.5 px-4 whitespace-nowrap">比较项目</th>
+              <th class="py-2.5 px-4 whitespace-nowrap">机场官方专属一键端</th>
+              <th class="py-2.5 px-4 whitespace-nowrap">第三方通用开源端（Clash/v2rayN 等）</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <tr>
+              <td class="py-2 px-4 font-semibold text-slate-900 whitespace-nowrap">上手难度与配置门槛</td>
+              <td class="py-2 px-4 text-slate-700">极低：登录账号直接点击连接，免除找软件与复制订阅困扰</td>
+              <td class="py-2 px-4 text-slate-700">中等：需从 GitHub/App Store 下载安装、导入 URL 并设定分流</td>
+            </tr>
+            <tr>
+              <td class="py-2 px-4 font-semibold text-slate-900 whitespace-nowrap">代码透明与安全性</td>
+              <td class="py-2 px-4 text-slate-700">闭源二进制，无法审计其是否夹带额外广告、后台统计或证书动作</td>
+              <td class="py-2 px-4 text-slate-700">GitHub 开源可审计（部分 iOS 商业端除外），安全社区监督严谨</td>
+            </tr>
+            <tr>
+              <td class="py-2 px-4 font-semibold text-slate-900 whitespace-nowrap">跨机场切换与灾备</td>
+              <td class="py-2 px-4 text-slate-700">受限于单一服务商，买第二家备用要额外装第二个 App 并频繁切换冲突</td>
+              <td class="py-2 px-4 text-slate-700">同一套桌面或手机客户端可导入两家以上机场，无缝毫秒切备胎</td>
+            </tr>
+            <tr>
+              <td class="py-2 px-4 font-semibold text-slate-900 whitespace-nowrap">精细规则分流（AI/直连）</td>
+              <td class="py-2 px-4 text-slate-700">通常仅提供简单「智能/全局」切换，很难精准指定 OpenAI 单独走新加坡</td>
+              <td class="py-2 px-4 text-slate-700">支持任意覆写规则（如指定 Claude 固定走美区，国内直连绕过）</td>
+            </tr>
+            <tr>
+              <td class="py-2 px-4 font-semibold text-slate-900 whitespace-nowrap">Linux 与 OpenWrt 支持</td>
+              <td class="py-2 px-4 text-slate-700">几乎全军覆没，极少为嵌入式软路由开发专版固件</td>
+              <td class="py-2 px-4 text-slate-700">完整覆盖 OpenClash / PassWall2 / Nikki / v2rayA 全生态</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 6. Platform Deep Guides -->
+    <section id="platform-deep-guides" class="space-y-4">
+      <h2>六、六大平台系统级架构与安装避坑细节</h2>
+      <ul>
+        <li><strong><a href="/clients/windows/">Windows 客户端选型与权限坑</a></strong>：推荐优先级为 <code>Clash Verge Rev</code> / <code>FlClash</code> / <code>v2rayN</code> / <code>Hiddify</code>。下载时确认系统为 64 位 <code>x64</code>（Win11 ARM 本需选 <code>arm64</code>）；开启 TUN 虚拟网卡必须在面板先安装 Service Mode 或右键以管理员运行主程序；若使用 v2rayN 无法双击启动，通常因系统缺少对应的 .NET 8 桌面运行时环境。</li>
+        <li><strong><a href="/clients/macos/">macOS 客户端与 Apple Silicon 区别</a></strong>：严格分辨 Intel (<code>x64</code>) 与 M 系列芯片 (<code>arm64 / aarch64</code>)；退出代理应用后如果断网，第一步永远去检查「系统设置 → 网络 → 代理」里有没有遗留 <code>127.0.0.1</code> 未取消勾选；macOS 专业开发者亦可考虑 <a href="/clients/surge/">Surge Mac</a> 与 <a href="/clients/stash/">Stash</a> 进行高级 HTTP 抓包调试。</li>
+        <li><strong><a href="/clients/android/">Android 客户端架构与保活提醒</a></strong>：主流通用推荐为 <code>v2rayNG</code>、<code>FlClash</code>、<code>Clash Meta for Android</code>、<code>Karing</code> 与 <code>Hiddify</code>；手机 CPU 几乎全系采用 <code>arm64-v8a</code> 包（老旧机型不确定才下 universal 通用包）。坚决拒绝第三方「绿色破解版」，严厉防范 Google Play 上冒名的 NekoBox 版本。</li>
+        <li><strong><a href="/clients/ios/">iOS / iPadOS 安装与付费端生态</a></strong>：苹果区 App Store 政策严格，国内区已无任何合规跨境规则代理软件。<a href="/clients/shadowrocket/">Shadowrocket</a>、<a href="/clients/stash/">Stash</a>、<a href="/clients/quantumult-x/">Quantumult X</a> 需在海外区商店付费购买下载，<a href="/clients/surge/">Surge 5</a> 免费下载但核心功能含应用内买断/订阅。预算有限可先找海外区的 Karing 或 Hiddify。再次重申：切勿在系统 iCloud 登录他人共享 Apple ID！</li>
+        <li><strong><a href="/clients/linux/">Linux 桌面与无桌面服务器方案</a></strong>：有图形界面的 Ubuntu/Fedora/Arch 桌面优先 <code>Clash Verge Rev</code>（提供 <code>.deb</code> / <code>.rpm</code> / <code>AppImage</code>）或跨平台 <code>v2rayN</code>；无界面的服务器、树莓派或 Docker 宿主机推荐部署 <code>v2rayA</code> Web 控制台或原生 <code>mihomo</code> / <code>sing-box</code> 守护进程（注意开启 TUN 需授予 <code>CAP_NET_ADMIN</code> 权限）。</li>
+        <li><strong><a href="/clients/openwrt/">OpenWrt 软路由透明代理配置前提</a></strong>：千万不要盲目复制他人的安装命令强行 <code>opkg install</code>。必须核对好三项匹配关系：OpenWrt 大版本（如 23.05 vs 24.10）、路由器防火墙底座（旧版 <code>iptables</code> vs 新版 <code>fw4 / nftables</code>）以及可用剩余存储空间。其中插件 <strong>Nikki</strong> 明确要求 OpenWrt 24.10 及以上系统版本，而 <strong>OpenClash</strong> 与 <strong>PassWall2</strong> 覆盖版本面更广。</li>
+      </ul>
+
+      <h3>6.1 安装包命名架构速查与防火墙兼容性提示</h3>
+      <p>
+        去 GitHub Releases 页面往往会看到七八个甚至十几个文件名相似的下载包，一旦选错就会遇到「无法运行」「闪退」或「性能掉一半」。对照下表 5 秒找准唯一正确的安装包文件名后缀：
+      </p>
+      <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white not-prose">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-200 font-semibold text-slate-700">
+              <th class="py-2.5 px-4 whitespace-nowrap">设备与处理器架构</th>
+              <th class="py-2.5 px-4 whitespace-nowrap">正确文件名关键词特征</th>
+              <th class="py-2.5 px-4 whitespace-nowrap">常见误选与安装提醒</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <tr>
+              <td class="py-2 px-4 font-semibold text-slate-900 whitespace-nowrap">Windows 主流 64 位电脑</td>
+              <td class="py-2 px-4 font-mono text-slate-800 whitespace-nowrap">win64 / x64 / amd64-setup.exe</td>
+              <td class="py-2 px-4 text-slate-600">普通台式机与笔记本均选 x64；仅骁龙高通 Win 笔记本选 arm64，不要误下 32 位 x86。</td>
+            </tr>
+            <tr>
+              <td class="py-2 px-4 font-semibold text-slate-900 whitespace-nowrap">macOS M1–M4 系列芯片</td>
+              <td class="py-2 px-4 font-mono text-slate-800 whitespace-nowrap">aarch64.dmg / arm64.dmg</td>
+              <td class="py-2 px-4 text-slate-600">Intel 老款 MacBook 务必选 x64.dmg；如打开报「已损坏」属公证门禁提醒（仅正版来源下排查），请先验证官方校验码。</td>
+            </tr>
+            <tr>
+              <td class="py-2 px-4 font-semibold text-slate-900 whitespace-nowrap">Android 现代手机</td>
+              <td class="py-2 px-4 font-mono text-slate-800 whitespace-nowrap">arm64-v8a.apk</td>
+              <td class="py-2 px-4 text-slate-600">包体积更小启动更快；只有极老旧 32 位机或部分电视盒子才需 armeabi-v7a 或 universal。</td>
+            </tr>
+            <tr>
+              <td class="py-2 px-4 font-semibold text-slate-900 whitespace-nowrap">Linux 桌面发行版</td>
+              <td class="py-2 px-4 font-mono text-slate-800 whitespace-nowrap">.deb / .rpm / .AppImage</td>
+              <td class="py-2 px-4 text-slate-600">Ubuntu/Debian 用 .deb，Fedora 用 .rpm；AppImage 免安装但开 TUN 时需手动赋权或启用守护服务。</td>
+            </tr>
+            <tr>
+              <td class="py-2 px-4 font-semibold text-slate-900 whitespace-nowrap">OpenWrt 软路由</td>
+              <td class="py-2 px-4 font-mono text-slate-800 whitespace-nowrap">x86_64 / aarch64_cortex-a53</td>
+              <td class="py-2 px-4 text-slate-600">安装前用 SSH 运行 <code>uname -m</code> 与 <code>cat /etc/openwrt_release</code> 核准 fw4/nftables 版本与剩余空间。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 7. Protocol & Official Verification -->
+    <section id="protocol-subscription" class="space-y-4">
+      <h2>七、协议兼容性、订阅导入与官方源校验规范</h2>
+      <p>
+        遇到「机场发来订阅链接，但导入客户端后提示格式错误或解析出 0 个节点」时，99% 是因为订阅格式和软件不匹配。请核对以下对应规则（或直接点击使用 <a href="/tools/client-compatibility/">客户端兼容性实时查表工具</a>）：
+      </p>
+      <ul>
+        <li><strong>Clash / Mihomo 订阅链接（含 <code>&flag=clash</code> 或默认 YAML 下发）</strong>：直接适配 Clash Verge Rev、FlClash、Clash Meta、Clash Mi、Stash、OpenClash，以及内置多格式识别的 Karing、Hiddify。若直接填进官方原版 SFI/SFA（sing-box 原版）或老版 v2rayNG 会无法解析。</li>
+        <li><strong>通用 Base64 / V2Ray 订阅链接</strong>：直接适配 v2rayN、v2rayNG、Shadowrocket、Karing、Hiddify 与 PassWall2；如果填入纯要求 YAML 文件的旧端则会报格式错（不过部分机场后台会根据客户端发起请求时的 <code>User-Agent</code> 自动切换返回 YAML 还是 Base64）。</li>
+        <li><strong>sing-box 原生 JSON 格式</strong>：原生直通官方 sing-box（SFI/SFA/SFM）、HomeProxy、Hiddify、Karing 与 v2rayN（sing-box 内核模式）。</li>
+        <li><strong>官方仓库与防钓鱼拼写核对清单</strong>：下载 GitHub 开源版之前，请睁大眼睛核对作者名拼写——<code>clash-verge-rev/clash-verge-rev</code>、<code>2dust/v2rayN</code>、<code>2dust/v2rayNG</code>、<code>MetaCubeX/mihomo</code>、<code>MetaCubeX/ClashMetaForAndroid</code>、<code>chen08209/FlClash</code>、<code>hiddify/hiddify-app</code>、<code>KaringX/karing</code>、<code>vernesong/OpenClash</code>。任何号称「官网中文下载站」的百度/必应竞价广告页面一律视为高危伪造站点！</li>
+      </ul>
+
+      <h3>7.1 开源客户端下载安装包完整度与 SHA256 安全校验操作</h3>
+      <p>
+        由于跨境代理客户端属于高度敏感的网络入口软件，一旦被植入恶意监听模块，就存在中间人窃密甚至劫持钱包风险。下载完 GitHub Releases 压缩包或安装程序后，推荐花 15 秒跑完三步安全核查：
+      </p>
+      <ol>
+        <li><strong>核对仓库发布者签名与 Stars / Commit 时间线</strong>：检查页面 URL 栏域名确为 <code>github.com</code>，且用户名与上述官方拼写逐字符一致；远离同名新建、仅含单一编译安装包且无源码提交历史的空壳仿冒库。</li>
+        <li><strong>核对系统自带哈希指纹（SHA256）</strong>：Windows 用户可在下载文件夹按 <code>Shift + 右键 → 在终端中打开</code>，运行 <code>certutil -hashfile 安装包名.exe SHA256</code>；macOS 与 Linux 用户可运行 <code>shasum -a 256 安装包名.dmg</code>，并与 GitHub Release 页面公布的 <code>checksums.txt</code> 逐位比对。</li>
+        <li><strong>按全库品牌客户端支持类型决定要不要安装通用端</strong>：在本站 32 家机场品牌库中，支持「自研+第三方（both）」及「仅第三方订阅（third-party-only）」的 16 家服务（如光速云、大佬云、无忧链接、一翻云、小明Cloud、极连云、光年梯、可信云、速界、梯子云等）可直接使用上述开源客户端；而明确标注「仅专属客户端（proprietary-only）」的 7 家（如飞猫云、隐形人、Firefly、灵猫网络、SOGO云、闪跃、全球云）只能通过对应官网后台下载其官方客户端登录，切勿把它们官网的通用密码直接硬塞进 Clash/v2rayN 的 URL 输入框。</li>
+      </ol>
+
+      <h3>7.2 现代高频传输协议对最低客户端版本的要求对照</h3>
+      <p>
+        当机场更新服务端节点架构时（例如引入 AnyTLS、VLESS-Reality 或 Hysteria 2），往往会在老软件里表现出「订阅 200 但节点少一半」的现象。下表梳理出 2026 年主流协议所需的最低客户端支持矩阵：
+      </p>
+      <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white not-prose">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-200 font-semibold text-slate-700">
+              <th class="py-2.5 px-4 whitespace-nowrap">服务端传输协议</th>
+              <th class="py-2.5 px-4 whitespace-nowrap">支持的底层核心</th>
+              <th class="py-2.5 px-4 whitespace-nowrap">典型高兼容桌面/移动客户端</th>
+              <th class="py-2.5 px-4 whitespace-nowrap">老旧客户端不兼容症状</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <tr>
+              <td class="py-2 px-4 font-mono font-semibold text-slate-900 whitespace-nowrap">Shadowsocks (AEAD/2022)</td>
+              <td class="py-2 px-4 text-slate-700">Mihomo / sing-box / Xray / 自研</td>
+              <td class="py-2 px-4 text-slate-600">全系活跃客户端通用支持（其中 SS-2022 需较新内核版本）</td>
+              <td class="py-2 px-4 text-slate-600">极老 2020 年前软件不认 2022-blake3 新加密套件</td>
+            </tr>
+            <tr>
+              <td class="py-2 px-4 font-mono font-semibold text-slate-900 whitespace-nowrap">VLESS-Reality</td>
+              <td class="py-2 px-4 text-slate-700">Xray-core 1.8+ / Mihomo / sing-box</td>
+              <td class="py-2 px-4 text-slate-600">Clash Verge Rev、v2rayN、v2rayNG、FlClash、Shadowrocket 新版</td>
+              <td class="py-2 px-4 text-slate-600">旧版停更 Clash for Windows 彻底不认，整组节点消失</td>
+            </tr>
+            <tr>
+              <td class="py-2 px-4 font-mono font-semibold text-slate-900 whitespace-nowrap">Hysteria 2 (UDP/QUIC)</td>
+              <td class="py-2 px-4 text-slate-700">Mihomo / sing-box / Xray 辅助</td>
+              <td class="py-2 px-4 text-slate-600">Clash Verge Rev、Clash Meta、Hiddify、Karing、Shadowrocket、Stash</td>
+              <td class="py-2 px-4 text-slate-600">Quantumult X 等部分旧自研架构长期支持较弱或延迟兼容</td>
+            </tr>
+            <tr>
+              <td class="py-2 px-4 font-mono font-semibold text-slate-900 whitespace-nowrap">AnyTLS（2026 新协议）</td>
+              <td class="py-2 px-4 text-slate-700">新版 Mihomo / sing-box 1.12+ / 小火箭</td>
+              <td class="py-2 px-4 text-slate-600">最新版 Clash Verge Rev、FlClash、Shadowrocket（如光速云 08-19 实测组）</td>
+              <td class="py-2 px-4 text-slate-600">未升级内核会直接忽略协议字段或报错无法启动代理</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 8. Common Config Errors -->
+    <section id="common-config-errors" class="space-y-4">
+      <h2>八、最常见的五类客户端配置错误与安全警示</h2>
+      <ol>
+        <li><strong>把第三方闭源机场订阅填到来历不明的网页转换器</strong> —— 你的订阅 URL 里包含唯一认证 Token，把它直接明文粘贴进未知第三方公益订阅转换网站，等于把整份机场账号权限送人（参见 <a href="/risks/subscription-leak/">订阅泄露风险防范</a>）。应优先使用机场官网原生适配链接，或使用客户端（如 Karing / Clash Verge Rev）内置的本地解析转换功能。</li>
+        <li><strong>系统代理与 TUN 模式盲目混合或两个客户端同时运行</strong> —— 桌面挂着 Clash Verge Rev 开了端口 7897，又开了另一个软件占用同样端口或双开 TUN 网卡，立刻产生 <a href="/troubleshooting/port-conflict/">端口占用</a> 或回环死机。</li>
+        <li><strong>在 Clash/Stash/QX 里开启 MITM（HTTPS 解密）却忘记或误信任未知脚本</strong> —— 这会导致大量高安全性网站与桌面应用直接报 <a href="/troubleshooting/certificate-error/">网络证书错误</a>。普通用户非开发调试需求，请关闭一切 MITM 脚本与重写规则。</li>
+        <li><strong>忽略了本地系统时间同步</strong> —— Windows 双系统切换（Linux/Win 时钟基准差异）或主板电池耗尽导致系统时间慢了几分钟，即使软件与节点 100% 正常，VMess 与 TLS 握手机制也会直接拒绝对话并报 <a href="/troubleshooting/tls-handshake-failed/">TLS 握手失败</a>。</li>
+        <li><strong>升级客户端主版本前未备份配置文件与覆写脚本</strong> —— 尤其是从旧版迁移到新 Mihomo 或 sing-box 1.12+，字段废弃会导致老脚本语法报错无法启动，升级前务必导出 Profiles 备份包（详见 <a href="/guides/client-upgrade/">客户端版本升级指南</a>）。</li>
+      </ol>
+
+      <h3>8.1 全库 18 款客户端常见高频报错原因与直达排查对照表</h3>
+      <p>
+        下面直接提取客户端数据库里每一款工具真实收到的报错记录，当软件提示弹窗或卡死时可直接匹配找到根因与解决条目：
+      </p>
+      <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white not-prose">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-200 font-semibold text-slate-700">
+              <th class="py-2.5 px-3 whitespace-nowrap">客户端工具名称</th>
+              <th class="py-2.5 px-3 whitespace-nowrap">典型常见报错症状与易踩陷阱</th>
+              <th class="py-2.5 px-3 whitespace-nowrap">关联直达排查页</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            {ALL_CLIENTS.map((c) => (
+              <tr class="hover:bg-slate-50/70">
+                <td class="py-2 px-3 font-semibold text-slate-900 whitespace-nowrap">
+                  <a href={`/clients/${c.slug}/`} class="text-blue-700 hover:underline">{c.name}</a>
+                </td>
+                <td class="py-2 px-3 text-slate-700 min-w-[260px]">{c.commonErrors.join('；')}</td>
+                <td class="py-2 px-3 whitespace-nowrap">
+                  <a href={c.relatedTroubleshooting[0] || '/troubleshooting/'} class="text-blue-700 font-semibold hover:underline">
+                    查看排障教程 →
+                  </a>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <h3>8.2 六大平台首次启动必调的默认核心参数与安全防线对照表</h3>
+      <p>
+        装完正版客户端后，很多新手直接保持出厂默认设置就开始长期使用，结果往往会在两周内遭遇流量偷跑、后台被杀或断网崩溃。按平台先核查好下表里的每项首次必调开关，可从根源消除绝大多数日常异常：
+      </p>
+      <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white not-prose">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-200 font-semibold text-slate-700">
+              <th class="py-2.5 px-4 whitespace-nowrap">操作系统</th>
+              <th class="py-2.5 px-4 whitespace-nowrap">首分钟必调核心开关</th>
+              <th class="py-2.5 px-4 whitespace-nowrap">必须牢记的安全与防断连底线</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <tr>
+              <td class="py-2 px-4 font-semibold text-slate-900 whitespace-nowrap">Windows 10/11</td>
+              <td class="py-2 px-4 text-slate-700">设置 Rule 分流模式、确认系统代理关闭前务必先退出客户端、按需安装 Service Mode 开启 TUN、把更新周期设为 720 分钟以上</td>
+              <td class="py-2 px-4 text-slate-600">确认源文件自 GitHub 后再放行 Defender；非局域网分享时务必保持 Allow LAN 关闭；禁用休眠断网卡节能选项。</td>
+            </tr>
+            <tr>
+              <td class="py-2 px-4 font-semibold text-slate-900 whitespace-nowrap">macOS</td>
+              <td class="py-2 px-4 text-slate-700">授权 Network Extension 并确认 <code>arm64</code> 原生架构、启用开机自启但不叠加第三方代理插件、核对网络设置无残留 127.0.0.1</td>
+              <td class="py-2 px-4 text-slate-600">避免与 Charles/Proxyman/企业 VPN 同时接管增强模式；如遇门禁拦截弹窗请先校验官方 Release 校验和。</td>
+            </tr>
+            <tr>
+              <td class="py-2 px-4 font-semibold text-slate-900 whitespace-nowrap">Android</td>
+              <td class="py-2 px-4 text-slate-700">开启绕过中国大陆路由规则、在系统电池设置中设为「无限制」并在后台下拉加锁、关闭手机自带「私人 DNS」避免冲突</td>
+              <td class="py-2 px-4 text-slate-600">勿装任何第三方破解版和 Google Play 冒名 NekoBox；不同时开启网游加速器防止 Android VpnService 自动互踢中断。</td>
+            </tr>
+            <tr>
+              <td class="py-2 px-4 font-semibold text-slate-900 whitespace-nowrap">iOS / iPadOS</td>
+              <td class="py-2 px-4 text-slate-700">Shadowrocket 全局路由设为「配置（Config）」、启用精简 GEOIP 规则防超 50MB 内存红线、按需开启 Connect On Demand</td>
+              <td class="py-2 px-4 text-slate-600">严禁在系统顶部 iCloud 设置登录网上共享 Apple ID 谨防锁机勒索；避免在开代理期间高频上传 Google 定位防止出口送中。</td>
+            </tr>
+            <tr>
+              <td class="py-2 px-4 font-semibold text-slate-900 whitespace-nowrap">Linux / OpenWrt</td>
+              <td class="py-2 px-4 text-slate-700">Linux AppImage 加执行权限并按需赋 <code>CAP_NET_ADMIN</code>；OpenWrt 匹配 fw4/nftables 与核心架构后再装 OpenClash/PassWall2/Nikki</td>
+              <td class="py-2 px-4 text-slate-600">严禁将软路由控制面板 9090 端口暴露到公网 WAN 口，Web 控制台务必设置强密码并限制仅内网段访问。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>8.3 从停更旧版 Clash / v2rayN 迁移至现代客户端的五步无损路线</h3>
+      <p>
+        对于电脑里还留着早年 Clash for Windows (CFW) 或 2022 年前老旧 V2RayN 压缩包的读者，直接长期停留在旧内核上面临着无法解析 Hysteria 2 / VLESS-Reality / AnyTLS 新节点和缺乏安全更新的双重隐患。推荐执行五步平滑迁移：① 登录原机场后台先复制或确认一份最新的标准订阅链接备份；② 仅从本项目核准过的官方仓库（如 <code>clash-verge-rev/clash-verge-rev</code>、<code>chen08209/FlClash</code> 或 <code>2dust/v2rayN</code>）下载最新稳定版安装包并校验 SHA256；③ 安装新客户端前，先进入旧客户端内关闭「开机自启」与「系统代理」开关再彻底退出（防止残留 127.0.0.1:7890）；④ 在新端导入订阅并确认系统时间同步与端口不冲突后开启 Rule 分流验证国内外网页分流；⑤ 跑通后直接卸载清理老软件安装文件夹，彻底告别盗版汉化二改包的供应链安全风险。如果家里同时部署了 OpenWrt 软路由与多台随身移动终端，建议软路由运行稳定长期版本并只承载通用规则分流，外带手机与笔记本则独立保留原生订阅，防止家庭断电升级路由配置时全员同时断网失联。同时建议在多设备之间保持各自配置文件的独立备份，一旦某端系统更新或误操作重置，随时都能重新导入即刻上线。
+      </p>
+    </section>
+
+    <!-- 9. All 18 Client Entities (Preserved & Linked) -->
+    <section id="all-client-entities" class="space-y-4">
+      <h2>九、全库 18 款代理客户端与核心实体档案汇总</h2>
+      <p>
+        点击任意实体进入对应详情页，可查看官方源类型、下载架构说明、支持协议细节与关联排障教程：
+      </p>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 not-prose">
+        {ALL_CLIENTS.map((c) => (
+          <div class="rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-white p-4 hover:border-blue-300 transition-colors flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <h3 class="text-base font-bold text-slate-900">
+                  <a href={`/clients/${c.slug}/`} class="hover:text-blue-700">{c.name}</a>
+                </h3>
+                <span class={`text-[11px] font-mono px-2 py-0.5 rounded border ${
+                  c.maintenanceStatus === 'active'
+                    ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                    : 'bg-amber-50 text-amber-800 border-amber-200'
+                }`}>
+                  {c.maintenanceStatus === 'active' ? '持续维护' : '注意维护状态'}
+                </span>
+              </div>
+              <p class="text-xs text-slate-600 mb-2.5 leading-relaxed" set:html={renderInlineMarkdown(c.summary)} />
+              <div class="text-xs bg-white rounded-lg p-2.5 border border-slate-100 space-y-1">
+                <div><span class="text-slate-500">底层内核：</span><span class="font-mono text-slate-800">{c.coreEngine}</span></div>
+                <div><span class="text-slate-500">支持平台：</span><span class="text-slate-800">{c.platforms.join(' / ')}</span></div>
+                <div><span class="text-slate-500">官方来源：</span><span class="text-slate-800">{c.officialSourceType}（{c.pricingModel}）</span></div>
+              </div>
+            </div>
+            <a href={`/clients/${c.slug}/`} class="text-xs font-semibold text-blue-700 hover:underline pt-1 border-t border-slate-100">
+              查看官方源与常见错误排查 →
+            </a>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- 10. FAQ -->
+    <PillarFaq
+      title="十、代理客户端软件高频疑问 FAQ（15 问）"
+      intro="覆盖 Clash for Windows 迁移替代、三核技术区别、苹果区安全下载、软路由选择与杀毒软件误报处理。"
+      items={faqItems}
+    />
+
+    <SourceNote
+      dataStatus="vendor"
+      sources={[
+        '各开源客户端与内核官方 GitHub 仓库说明（Mihomo / sing-box / 2dust / clash-verge-rev / FlClash / Hiddify / KaringX / OpenClash）',
+        'App Store 官方应用页面与第三方代理客户端技术整理资料（src/data/clients/clients.ts）',
+      ]}
+      note="本库不托管任何代理软件二进制安装包，也不提供非官方修改编译版网盘镜像；请始终从各软件详情页核对过的官方源码仓库或正版应用商店获取。"
+    />
+  </article>
+</PillarShell>

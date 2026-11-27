@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://jiedianguzhang.biz/sitemap-index.xml

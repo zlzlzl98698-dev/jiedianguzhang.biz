@@ -1,0 +1,521 @@
+---
+import PillarShell, { type PillarHeading } from '@/components/pillar/PillarShell.astro';
+import PillarFaq, { type FaqItem } from '@/components/pillar/PillarFaq.astro';
+import AnswerSummary from '@/components/AnswerSummary.astro';
+import SourceNote from '@/components/SourceNote.astro';
+import { ALL_BRANDS } from '@/data/brands';
+import { getTopicsByPillar } from '@/data/pillars';
+import { SITE } from '@/data/site';
+
+const topics = getTopicsByPillar('services');
+
+const headings: PillarHeading[] = [
+  { slug: 'services-conclusion', text: '一、AI 工具与流媒体可用性核心结论与合规边界' },
+  { slug: 'four-variables', text: '二、决定 AI 与流媒体连接成败的四大底层技术变量' },
+  { slug: 'ai-scenarios', text: '三、ChatGPT / Claude / Gemini 分平台连接场景与高频报错剖析' },
+  { slug: 'streaming-scenarios', text: '四、Netflix / YouTube / Disney+ / TikTok 流媒体识别与排障' },
+  { slug: 'ip-types', text: '五、原生 IP、广播 IP、机房 IP 与住宅 IP 真实辨析' },
+  { slug: 'dns-routing-effect', text: '六、地区节点差异、DNS 分流与「YouTube 送中」修复原理' },
+  { slug: 'brand-evidence-matrix', text: '七、品牌数据库 AI 与流媒体支持状态对比（区分实测 vs 声明）' },
+  { slug: 'local-6-step', text: '八、AI 或流媒体突然连不上时的本地 6 步排查 SOP' },
+  { slug: 'subtopics', text: '九、延伸阅读：AI 与流媒体 13 大专题细则' },
+  { slug: 'faq', text: '十、AI 与流媒体连接高频疑问 FAQ（15 问）' },
+];
+
+const statusDisplay: Record<string, string> = {
+  supported: '支持',
+  'node-dependent': '视节点地区而定',
+  partial: '部分节点/有限支持',
+  unavailable: '不支持',
+  'not-tested': '未实测',
+  pending: '待核实',
+};
+
+const sourceDisplay: Record<string, string> = {
+  measured: '有实测图',
+  vendor: '品牌声明',
+  historical: '历史档案',
+  pending: '未测试',
+};
+
+const notableServiceBrands = ALL_BRANDS.filter((b) =>
+  ['guangsuyun', 'muguang', 'feimao', 'weifeng', 'xingdaomeng', 'yinxingren', 'xiaoming', 'wuyou', 'weitu', 'firefly', 'ermao', 'u1s1', 'yifan', 'sogo', 'quanqiu', 'tiziyun'].includes(b.slug)
+);
+
+const faqItems: FaqItem[] = [
+  {
+    q: '为什么同属一家机场，网页测速延迟很低，打开 ChatGPT 或 Gemini 却报错不能用？',
+    a: '网页测速测的是 TCP 连通性与下行带宽，而 OpenAI、Anthropic 与 Google Gemini 会强校验出口 IP 的「所在国家/地区」和「IP 声誉（ASN 风险评级）」。例如在光速云 2026-08-19 的 MiaoKo 三网实测截图中，香港专线节点虽然延迟极低，但测试显示 OpenAI 仅限 APP 可用且 Gemini 直接失败；只需在客户端策略组中切换到日本、新加坡或美国节点即可恢复，不应单看香港节点下结论。',
+    note: '依据：光速云 2026-08-19 实测截图数据与各 AI 平台地区政策。',
+  },
+  {
+    q: '能不能因为某家机场标称支持 ChatGPT，就默认认为它也稳定支持 Claude 和 Gemini？',
+    a: '绝对不能。ChatGPT、Claude 与 Gemini 使用着完全独立的风控数据库与区域白名单。实践中常见某段机房 IP 能够正常打开 ChatGPT 网页对话，但在 Anthropic Claude 页面一发送消息即遭 Cloudflare/区域拦截封号，或因为 Google 对 IP 位置回溯过严而弹出 Gemini Something went wrong。各平台兼容性必须分项、分节点实测验证。',
+  },
+  {
+    q: '为什么香港节点经常看不了 Gemini，甚至有时 OpenAI 也受限？',
+    a: '这是上游平台服务条款的地区政策限制使然，与机场服务器好坏无关。香港及澳门地区目前并不在多家头部 AI 官方服务支持的国家/地区名单之列，因此无论一家机场卖得多贵、哪怕用了顶级 IEPL 物理专线，只要落地出口 IP 被识别为香港，大概率就会被 AI 官网直接屏蔽（少数未识别为港区的广播 IP 也随时可能被平台数据库纠正刷新）。',
+  },
+  {
+    q: '使用 AI 工具时，「自动选择（url-test）」策略组有什么隐患？',
+    a: '极大隐患！自动选节点策略组会每隔几分钟按当前最快的延迟自动把你切换到不同国家或不同机房 IP。对于普通浏览网页这毫无感觉，但对于登录了账号的 ChatGPT 与 Claude 来说，你的登录态在一个小时内从新加坡跳到日本、再跳去香港最后跳去美国，极容易被后台反欺诈系统判定为「异常盗号或多人共享」，直接触发 1020 阻断甚至封禁账号。AI 策略组必须固定选择单个受支持国家节点！',
+  },
+  {
+    q: '什么是「YouTube 送中（节点地区显示 CN）」？该怎么判断和解决？',
+    a: '「YouTube 送中」是指代理节点虽然物理上放在香港、新加坡或台湾，但由于该 IP 段的大量国内用户经常打开着「Google 位置记录/中文定位信息手机 App」经过此节点，Google 的位置数据库误把这条海外 IP 的地理定位更新为了中国内地（CN），结果 YouTube 取消了后台播放/离线缓存/部分版权视频支持，甚至伴随免广告或 AI 服务失效。光速云 2026-08-19 部分 VLESS 测试图中就坦诚暴露过个别新加坡/台湾节点出现 CN 标记的记录，处理方式是切去未受影响的节点组，并在手机端避免在开代理时把精确定位权限交给 Google 地图等应用长期上报。',
+  },
+  {
+    q: 'Netflix「仅支持自制剧」和「全部解锁（非自制剧）」看界面怎么一眼分辨？',
+    a: '最简单的验证方式不是去翻首页，而是直接在站内搜索两部典型非自制版权剧（例如某些地区版权独占的日漫、美剧《绝命毒师》或经典电影）。如果搜索框里只出现带有红色「N」角标的 Netflix Originals 原创剧集，完全搜不到任何第三方版权大片，就说明该节点当前只放行自制剧（一般由机房 IP 默认降级保护策略触发）。',
+  },
+  {
+    q: '为什么明明用的是新加坡节点，打开 Disney+ 依然报错 83 或显示地区不可用？',
+    a: 'Disney+ 的报错 83 常见于三个环节：第一，该节点的落地出口 IP 被 Disney+ 安全列表标记为已知数据中心或存在区域归属交叉；第二，客户端本地开启了 DNS 分流污染或 IPv6 逃逸导致 App 实际发起验证走错了网络路径；第三，移动端 App 缓存了上次失败时的位置风控状态，切换干净节点后未重启 App 清理缓存。',
+  },
+  {
+    q: '买机场做 TikTok 跨境电商或直播养号，普通共享机场节点靠谱吗？',
+    a: '非常不推荐用于商业养号与直播推流。普通共享机场的一个节点背后通常同时服务着数百名普通用户，IP 纯净度与邻近用户的行为轨迹不可控，极易导致 TikTok 黑屏 0 播放、刷不出视频或账号风控限流。合规运营跨境店铺或直播业务，应依托正规跨境专线或可核验独立静态住宅环境，不能拿十几二十元的共享机场当商用基础设施。',
+  },
+  {
+    q: '如何判断某个节点是不是「真原生 IP」？原生 IP 就一定能解锁所有 AI 吗？',
+    a: '真原生 IP（Native IP）是指该 IP 地址注册分配的所属国家与物理机房所在地完全一致，而不是通过 BGP 广播过去的（Broadcast IP）。原生 IP 确实更有可能拿到当地流媒体版权解锁；但它依然可能是「商业机房 ASN（Hosting/IDC）」段而不是真实家庭宽带（ISP/住宅 IP），所以哪怕是原生机房 IP，在面对 Claude 等极其严格的站点风控时依然可能被要求人机验证。',
+  },
+  {
+    q: '同样一个品牌测速图上写着「解锁」，是不是表示买了之后永远不会变？',
+    a: '绝对不是。AI 与流媒体的底层 IP 库每天都在动态更新。服务商今天购买配置好的 DNS 解锁或原生落地 IP，过两周完全可能因为过多共享并发请求触发平台封禁或策略收紧而失效。因此在本站任何档案里，2026-07-18 或 2026-08-19 解锁图均只标记「测试当次环境下观察到的状态」，绝不做出永久担保。',
+  },
+  {
+    q: 'ChatGPT 突然弹出 Cloudflare 1020 或「Something went wrong」但别人都正常，先查自己哪几步？',
+    a: '先按顺序查这四步：第一步，确认浏览器的「安全 DNS（DoH）」有没有绕过代理导致 OpenAI 域名走了错乱解析；第二步，检查终端或电脑网卡有没有开启 IPv6 且节点不支持 IPv6 代理导致双重身份冲突；第三步，检查电脑系统时间误差是否在 30 秒以内；第四步，关闭浏览器拓展冲突并清理 chatgpt.com 网站 Cookie 后重新锁定新加坡/日本节点刷新。',
+  },
+  {
+    q: '不同品牌文档里「厂商宣称全部解锁」的可信度怎么把握？',
+    a: '在本站数据库对比表中，凡未附带本地独立截图的条目均明确标注为「vendor（品牌声明）」，表示这是服务端自己宣传或配置了常见 DNS 解锁策略的意向宣称；而标注「measured（含实测截图）」的条目则能追溯到具体哪一天、哪个协议、哪一批节点通过了测试以及暴露出哪些失败地区。推荐重点对比实测详情页记录后再以月付试水验证。',
+  },
+  {
+    q: '网页版 ChatGPT 正常可用，为什么终端里的 Claude Code、Cursor 或 Python SDK 却报地区受限？',
+    a: '因为绝大多数桌面 CLI 与 IDE 子进程默认不会读取浏览器的系统代理设置，导致请求实际直接从本地国内宽带出口发出。解决途径是打开客户端的 TUN 虚拟网卡全局路由接管模式，或直接在终端设置 HTTP_PROXY / HTTPS_PROXY 环境变量指向本地代理混合端口（如 127.0.0.1:7897），并确保对应 API 域名已写入固定美/日/新规则。',
+  },
+  {
+    q: '打开机场自带的「DNS 流媒体解锁」后，为什么有些平台画质高，有些平台依然提示不支持？',
+    a: 'DNS 解锁的本质是服务商把 Netflix、Disney+ 等少数特定流媒体域名解析指向了另一台具备解锁版权的出口机器，而非改变整台节点的原生地理位置。这种方式对看剧非常有效，但对综合校验账号注册地区、支付风控、WebSocket 持续指纹与 Cloudflare 雷达评分的 AI 工具往往并不适用。',
+  },
+  {
+    q: '如果某个常用地区的节点突然从解锁变成只看自制剧或 AI 弹拦截，该怎么处理？',
+    a: '这属于上游风控数据库动态更新导致的常态波动，切勿盲目在同节点反复刷新提交重试（会加速触发账号验证锁死）。立刻清理站点 Cookie 后切换同品牌下另一个受支持国家/协议的节点（如由新加坡切至日本或美国组）；若整家品牌大面积失去目标平台可用度，先核对服务条款再按需对照异构备用档案补充。',
+  },
+];
+
+const schemas = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: 'AI 工具与海外流媒体兼容性评测及连接排障中心',
+    url: `${SITE.url}/services/`,
+    description:
+      '系统分析 ChatGPT、Claude、Gemini、Netflix、YouTube、Disney+ 与 TikTok 的地域政策、IP 纯净度条件、DNS/IPv6 排障方案与跨品牌实测/声明对照矩阵。',
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqItems.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+---
+
+<PillarShell
+  title="AI 与流媒体连接指南 — ChatGPT / Claude / Gemini / Netflix / YouTube 排障与实测对照 | 节点故障"
+  description="厘清 ChatGPT 1020、Claude 地区拦截、Gemini Something went wrong、YouTube 送中(CN) 及 Netflix 解锁成因，严格区分品牌宣称与实测状态，附平台地区与账号合规边界。"
+  breadcrumbName="AI 与流媒体"
+  breadcrumbHref="/services/"
+  headings={headings}
+  structuredData={schemas}
+  quickActionLabel="结合节点地区与专线知识深入排查 →"
+  quickActionHref="/network/"
+>
+  <article class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 lg:p-10 space-y-8 prose-article">
+    <header class="pb-6 border-b border-slate-200 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span class="px-2.5 py-1 rounded bg-blue-50 text-blue-800 border border-blue-200 font-mono text-xs font-semibold">
+          PILLAR 06 · AI & STREAMING COMPATIBILITY & VERIFICATION
+        </span>
+        <span class="text-xs font-mono text-slate-500">实测与政策核对日期：{SITE.verifiedAt}</span>
+      </div>
+      <h1 class="text-2xl sm:text-4xl font-bold text-slate-900 tracking-tight leading-tight">
+        AI 工具与海外流媒体连接诊断及兼容性专题：IP 属性、地区政策与排查路线
+      </h1>
+      <p class="text-base text-slate-600 leading-relaxed !mb-0">
+        节点测速跑得很快，不代表就能顺畅登录 ChatGPT、Claude、Gemini 或看全区 Netflix。本专题从出口 IP 归属国、ASN 纯净度、账号地区合规限制与客户端分流四个核心维度拆解真实成因，并严格区分「本站已存档实测状态」与「品牌方自我声明」。
+      </p>
+    </header>
+
+    <!-- 1. AnswerSummary + Mandatory Compliance Notice -->
+    <section id="services-conclusion" class="!mt-6 space-y-4">
+      <AnswerSummary
+        title="场景兼容性与排查核心结论（Answer-First）"
+        tag="严禁跨平台与跨节点盲推"
+        answer="AI 工具与海外流媒体能否稳定访问，取决于「出口 IP 所属国家地区 + IP 声誉类型 + 账号与付款区域条件 + 本地分流/DNS/IPv6 是否无泄漏」。不得把某品牌能连上 ChatGPT 直接推断为全节点支持 Claude、Gemini 或全区流媒体：以光速云 2026-08-19 三网 62–70 节点实测图为例，其香港节点在 OpenAI（仅限 APP）与 Gemini（显示失败）以及部分 VLESS 节点的 YouTube 送中(CN) 上存在显著差异；正确做法是建立独立策略组，固定分流至受支持的新加坡、日本或美国节点。"
+        conditions={[
+          '各 AI 平台与流媒体服务均受其官方支持国家/地区列表、用户账号归属地、支付风控及实时调整的服务条款约束，本站不担保任何品牌或全部节点永久有效。',
+          '排查报错时应先核对本地客户端规则是否将 `openai.com`、`anthropic.com`、`googleapis.com` 误放行直连，或是否开启了随机自动切换跳 IP。',
+        ]}
+      />
+
+      <div class="rounded-xl border border-amber-200 bg-amber-50 p-4 text-xs sm:text-sm text-amber-950 leading-relaxed not-prose">
+        <strong>适用边界与平台服务条款声明：</strong>AI 生成式工具与海外流媒体版权平台（Netflix、Disney+、YouTube 等）对其接入地理位置、数据中心代理识别与多终端并发风控采取动态封堵与核验机制。购买或测试任何订阅服务均必须遵守目标平台服务条款与用户账号所属区域授权规定，测试截图仅代表特定日期、特定节点组下的历史客观快照。
+      </div>
+    </section>
+
+    <!-- 2. Four Variables -->
+    <section id="four-variables" class="space-y-4">
+      <h2>二、决定 AI 与流媒体连接成败的四大底层技术变量</h2>
+      <p>
+        很多用户更换了好几家机场依旧卡在登录验证或报错提示，往往是因为忽略了在「服务器到应用」之间真实起作用的四道关卡（延伸原理见 <a href="/services/ai-requirements/">AI 工具网络需求解析</a>）：
+      </p>
+      <ol>
+        <li><strong>出口 IP 所属国家与地区白名单（Geo-Fence）</strong>：以 OpenAI、Anthropic（Claude）和 Google（Gemini）为例，官方明确划定了允许提供 API 与网页服务的国家地区列表（如日本、新加坡、美国、英国、台湾等大部分区域支持，而中国内地、香港、澳门及部分受制裁区域被拦截）。一旦客户端分流不慎让你走了香港专线或本地直连，无论线路多快都会立刻拒访。</li>
+        <li><strong>ASN 机房声誉评分与欺诈指数（IP Reputation / Risk Score）</strong>：绝大多数机场落地机房租用的是廉价公共 IDC（Hosting ASN），如果同一台落地机同时有数百人高并发抓取网站或注册垃圾账号，这段 IP 在 Cloudflare 雷达和风控数据库里的欺诈分就会飙升，直接触发无限转圈的人机验证、Cloudflare 1020 或账号风控封停。</li>
+        <li><strong>本地分流配置与「IPv6 / DNS 泄漏」</strong>：即使节点落地是完美干净的美国原生态家宽 IP，如果你忘了关闭操作系统的公网 IPv6、或者浏览器的安全 DNS（DoH）仍在用国内公共 DNS 解析海外 AI 域名，请求到达服务器对端时就会带着残缺身份特征或地理位置冲突，引发报错。</li>
+        <li><strong>账号归属、终端客户端指纹与并发行为习惯</strong>：开启「自动最速切换节点（url-test）」会让你的登录会话在 1 小时内跨越大洲疯狂跳国，触发平台安全机制秒封；此外 iOS/Android 官方客户端还会读取设备语言、时区及 App Store 商店地区辅助校准。</li>
+      </ol>
+    </section>
+
+    <!-- 3. AI Scenarios: ChatGPT / Claude / Gemini -->
+    <section id="ai-scenarios" class="space-y-4">
+      <h2>三、ChatGPT / Claude / Gemini 分平台连接场景与高频报错剖析</h2>
+      <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white not-prose">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-200 font-semibold text-slate-700">
+              <th class="py-3 px-4 whitespace-nowrap">AI 平台</th>
+              <th class="py-3 px-4 whitespace-nowrap">核心风控特点与地区敏感度</th>
+              <th class="py-3 px-4 whitespace-nowrap">常见错误提示与技术诱因</th>
+              <th class="py-3 px-4 whitespace-nowrap">实操节点与策略组建议</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <tr>
+              <td class="py-2.5 px-4 font-semibold text-slate-900 whitespace-nowrap">
+                <a href="/services/chatgpt/" class="text-blue-700 underline">ChatGPT (OpenAI)</a>
+              </td>
+              <td class="py-2.5 px-4 text-slate-700">区分网页版与移动端 APP；对香港限制极严，对高并发公用数据中心 IP 易弹验证。</td>
+              <td class="py-2.5 px-4 text-slate-600"><code>Access denied (1020)</code> / <code>Something went wrong</code> / 流式输出半途断流（WebSocket 超时）。详见 <a href="/services/chatgpt-network-error/" class="text-blue-700 underline">报错排查</a>。</td>
+              <td class="py-2.5 px-4 text-slate-700">单独建 AI 策略组，<strong>手动固定新加坡、日本或美国节点</strong>；禁用自动跳节点；确认浏览器 DoH 关掉。</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-4 font-semibold text-slate-900 whitespace-nowrap">
+                <a href="/services/claude/" class="text-blue-700 underline">Claude (Anthropic)</a>
+              </td>
+              <td class="py-2.5 px-4 text-slate-700">三者中<strong>风控审查最严格</strong>，非支持区登录、共享脏 IP 或频繁跨国切换最易触发账号禁用。</td>
+              <td class="py-2.5 px-4 text-slate-600">地区不支持提示 / Cloudflare 拦截循环 / 对话中途长断开。详见 <a href="/services/claude-access-error/" class="text-blue-700 underline">Claude 访问异常</a>。</td>
+              <td class="py-2.5 px-4 text-slate-700">固定选用高纯净度美国或日本/新加坡少人冷门节点，尽量避免与多人高频混用同一低价超售节点。</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-4 font-semibold text-slate-900 whitespace-nowrap">
+                <a href="/services/gemini/" class="text-blue-700 underline">Gemini (Google)</a>
+              </td>
+              <td class="py-2.5 px-4 text-slate-700">对香港/澳门 IP 封锁坚决，且关联 Google 账号整体归属地档案与 YouTube 送中状态。</td>
+              <td class="py-2.5 px-4 text-slate-600"><code>Something went wrong</code> / 功能灰度不显示 / 香港节点全部报错。详见 <a href="/services/gemini-something-went-wrong/" class="text-blue-700 underline">Gemini 故障专题</a>。</td>
+              <td class="py-2.5 px-4 text-slate-700">切勿连香港节点测试 Gemini；使用美国、新加坡或日本干净节点，并避开已被 Google 标记为 CN（送中）的 IP 段。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        对于重度依赖 AI 编码工具（如 Cursor、Claude Code、Codex CLI、Antigravity 等开发端插件）的用户，还有一个桌面端特有的隐形坑：<strong>终端进程和 IDE 默认常常不走「系统代理」</strong>！这就会导致明明网页版 ChatGPT 聊得飞起，命令行一调 API 就立刻超时或报地区错误（<a href="/services/ai-connection-failed/">AI 服务连接失败汇总</a>）。开发用户建议优先开启客户端的 <strong>TUN 虚拟网卡模式</strong> 或在终端显式配置 <code>HTTPS_PROXY</code>，彻底确保全部 AI 请求走入正确的高质量分流通道。
+      </p>
+
+      <h3>3.1 AI 编码端、终端 CLI 与 API 调用环境实战分流清单</h3>
+      <p>
+        为了彻底避免命令行开发端因为没有命中规则而意外从国内直连暴露导致报错 403 或账号异常风控，请对照下表配置开发环境网络路径：
+      </p>
+      <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white not-prose">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-200 font-semibold text-slate-700">
+              <th class="py-2.5 px-4 whitespace-nowrap">工具与场景类型</th>
+              <th class="py-2.5 px-4 whitespace-nowrap">为何常忽略系统代理</th>
+              <th class="py-2.5 px-4 whitespace-nowrap">推荐分流接管方式与注意点</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <tr>
+              <td class="py-2 px-4 font-semibold text-slate-900 whitespace-nowrap">命令行 CLI / SDK (Python/Node/curl)</td>
+              <td class="py-2 px-4 text-slate-700">绝大多数 Linux/macOS/Win 终端进程默认只读取环境变量而不读取桌面 GUI 系统代理开关</td>
+              <td class="py-2 px-4 text-slate-600">最省心方案是开启代理客户端 <strong>TUN 虚拟网卡</strong>；不开 TUN 时可在当前终端显式导出 <code>HTTP_PROXY</code> / <code>HTTPS_PROXY=http://127.0.0.1:7897</code>，同时将 <code>api.openai.com</code> 与 <code>api.anthropic.com</code> 加入固定美/日/新规则组。</td>
+            </tr>
+            <tr>
+              <td class="py-2 px-4 font-semibold text-slate-900 whitespace-nowrap">AI IDE（Cursor / VS Code / Antigravity）</td>
+              <td class="py-2 px-4 text-slate-700">IDE 内部同时包含 Electron 渲染进程、Node 语言服务器和后台代理连接器，部分子进程不吃 HTTP 代理</td>
+              <td class="py-2 px-4 text-slate-600">开启 TUN 模式确保所有编辑器后台子进程均进入规则路由；注意关掉「自动节点测速切换」，并检查 IDE 设置内 <code>Http: Proxy Support</code> 是否保持自动。</td>
+            </tr>
+            <tr>
+              <td class="py-2 px-4 font-semibold text-slate-900 whitespace-nowrap">本地容器 / Docker 拉取与推理调优</td>
+              <td class="py-2 px-4 text-slate-700">Docker 守护进程和容器内网卡处于独立 bridge 网段，普通桌面系统代理对其完全无效</td>
+              <td class="py-2 px-4 text-slate-600">在客户端设置中启用「允许局域网连接」，并将对应代理地址写入 Docker Daemon 的 proxy 配置或容器环境变量；大文件国内镜像继续设好直连白名单以免爆耗机场流量。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 4. Streaming Scenarios -->
+    <section id="streaming-scenarios" class="space-y-4">
+      <h2>四、Netflix / YouTube / Disney+ / TikTok 流媒体识别与排障</h2>
+      <ul>
+        <li><strong><a href="/services/netflix/">Netflix 可用性与「全解锁 vs 仅自制剧」</a></strong>：Netflix 会动态筛查全网商业机房 IP 段，一旦某个数据中心 IP 被判定为共享代理节点，它不会完全封锁访问，而是「优雅降级」为<strong>仅放行 Netflix Originals（自制剧）</strong>，隐藏所有地区采购的第三方热门动漫和电影。本站存档测试显示，不少机场在常规测试节点能提供全解锁（例如光速云、无忧链接 07-18 图记录），但仍随上游 DNS 策略动态浮动，不能确保长期全区不变。</li>
+        <li><strong><a href="/services/youtube/">YouTube 加速与「送中 (CN)」成因剖析</a></strong>：YouTube 的两大痛点是晚高峰 4K 缓冲转圈（依赖单线程持续吞吐和零丢包，而非 32 线程峰值）以及令人头痛的「IP 送中」问题。送中并非机场自己主动把 IP 迁回国内，而是大量开着 Google 定位或国内定位上报 App 的用户穿过同一个代理出口，导致 Google GeoIP 机器学习库误将该节点出口判定成中国大陆（CN）。在 2026-08-19 实测截图集里，我们已经真实记录了部分 VLESS 测试节点在个别地区显现 CN 标记的案例——如果遇上送中，切换到同一机场内其他 ASN（如 Shadowsocks 组或另一地区集群）往往能立即绕过。</li>
+        <li><strong><a href="/services/disney-plus/">Disney+ 区域锁与报错 83 处置</a></strong>：Disney+ 对非原生广播 IP 与设备 GPS/系统区域一致性检验较严，出现登录报错 83 时，先排查代理规则是否遗漏了 <code>bamgrid.com</code> 与 <code>disneyplus.com</code> 域名分流、确认当地节点支持对应大区版权，再彻底杀掉 App 进程清除缓存重连。</li>
+        <li><strong><a href="/services/tiktok/">TikTok 黑屏无网、IP 纯净度与直播带宽</a></strong>：手机端日常刷 TikTok 短视频经常遭遇打开黑屏提示「无网络连接」，往往是因为手机拔卡未彻底隔离 SIM 卡运营商代码（MCC/MNC）特征、系统位置权限泄露或本地规则漏掉边缘 CDN 域名；如果是涉及海外跨境直播带货与店铺运营，请使用独立合规专线资源，不要拿普通低价多人机场节点碰运气。</li>
+      </ul>
+    </section>
+
+    <!-- 5. IP Types -->
+    <section id="ip-types" class="space-y-4">
+      <h2>五、原生 IP、广播 IP、机房 IP 与住宅 IP 真实辨析</h2>
+      <p>
+        在搜索兼容性教程时经常听到「原生 IP」「双 ISP 家宽」「广播 IP」等黑话（底层拓扑见 <a href="/network/native-ip/">原生 IP 知识解析</a>）。下表直接给出不加商业包装的真实定义与解锁影响力对比：
+      </p>
+      <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white not-prose">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-200 font-semibold text-slate-700">
+              <th class="py-2.5 px-4 whitespace-nowrap">IP 类型分类</th>
+              <th class="py-2.5 px-4 whitespace-nowrap">工程本质特征</th>
+              <th class="py-2.5 px-4 whitespace-nowrap">流媒体与 AI 解锁典型表现</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <tr>
+              <td class="py-2 px-4 font-semibold text-slate-900 whitespace-nowrap">机房原生 IP（Native IDC）</td>
+              <td class="py-2 px-4 text-slate-700">IP 注册归属国家与物理服务器所在国家一致，但 ASN 登记属于数据中心托管商</td>
+              <td class="py-2 px-4 text-slate-600">常规流媒体（YouTube/部分 Netflix）通常较稳定；但如果共享人数过多仍可能被 Claude/Cloudflare 提高风控验证频率。</td>
+            </tr>
+            <tr>
+              <td class="py-2 px-4 font-semibold text-slate-900 whitespace-nowrap">广播 IP（Anycast / Broadcast）</td>
+              <td class="py-2 px-4 text-slate-700">厂商把美国或欧洲公司持有的 IP 段经 BGP 广播到香港或新加坡机房上使用</td>
+              <td class="py-2 px-4 text-slate-600">第三方网站归属地数据库常常显示混乱（例如测试香港节点有时跳出美国广告或部分流媒体判定偏差）。</td>
+            </tr>
+            <tr>
+              <td class="py-2 px-4 font-semibold text-slate-900 whitespace-nowrap">ISP / 住宅 IP（Residential）</td>
+              <td class="py-2 px-4 text-slate-700">ASN 注册属于真实宽带运营商，常被海外风控视为普通家庭居民用户</td>
+              <td class="py-2 px-4 text-slate-600">解锁全区流媒体、降低 AI 拦截和电商业态通过率最高，但真实成本极高，普通共享低价机场极少能全线标配。</td>
+            </tr>
+            <tr>
+              <td class="py-2 px-4 font-semibold text-slate-900 whitespace-nowrap">DNS 劫持流媒体解锁落地</td>
+              <td class="py-2 px-4 text-slate-700">普通中转机房本身不能解锁，靠后台把特定流媒体域名 DNS 转发至解锁代理出口</td>
+              <td class="py-2 px-4 text-slate-600">性价比极高，是绝大多数主流机场解决 Netflix/Disney+ 观看的底层方式；但若中间解锁机过载就会集体断流报错。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 6. Region & DNS -->
+    <section id="dns-routing-effect" class="space-y-4">
+      <h2>六、节点地区差异与客户端分流配置黄金原则</h2>
+      <p>
+        对于同时要用海外 AI、又要看流媒体、同时还得保障日常高效率检索的用户，建议直接在支持 Clash YAML 或 sing-box 规则的客户端中建立三个互不干扰的策略组（如何编写覆写与分流详见 <a href="/guides/routing-rules/">分流规则原理</a> 与 <a href="/network/dns-principles/">DNS 原理</a>）：
+      </p>
+      <ul>
+        <li><strong>「AI 专属固定组」</strong>：仅放入新加坡、日本、美国节点并设置为<strong>手动固定选中</strong>，关闭自动测速跳变；如果包含香港节点请剔除出该组。</li>
+        <li><strong>「流媒体视频组」</strong>：视你常看的片库地区选择香港/台湾/新加坡/日本解锁节点，优先挑标注 1x 倍率且单线程稳定的专线。</li>
+        <li><strong>「日常高速组」</strong>：可放入低延迟 20–30ms 的香港专线节点，负责快速搜索、GitHub 网页、开发套件文档浏览。</li>
+      </ul>
+    </section>
+
+    <!-- 7. Cross-Brand Measured vs Vendor Matrix -->
+    <section id="brand-evidence-matrix" class="space-y-4">
+      <h2>七、品牌数据库 AI 与流媒体支持状态对比（严格区分实测 vs 品牌声明）</h2>
+      <p>
+        下表直接读取全库重点品牌的公开记录与截图验证结果，每一格均保留原始核定口径：<strong>「有实测图（measured）」仅代表当次测试时间点结果，标明「品牌声明（vendor）」或「待核实」的服务，购前应先单月测试自己所关心平台的实际可用率。</strong>
+      </p>
+
+      <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white not-prose">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-200 font-semibold text-slate-700">
+              <th class="py-2.5 px-3 whitespace-nowrap">品牌档案</th>
+              <th class="py-2.5 px-3 whitespace-nowrap">ChatGPT</th>
+              <th class="py-2.5 px-3 whitespace-nowrap">Claude</th>
+              <th class="py-2.5 px-3 whitespace-nowrap">Gemini</th>
+              <th class="py-2.5 px-3 whitespace-nowrap">Netflix</th>
+              <th class="py-2.5 px-3 whitespace-nowrap">数据证据状态与说明</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            {notableServiceBrands.map((b) => {
+              const findSvc = (name: string) => b.serviceAvailability.find((s) => s.service === name);
+              const gpt = findSvc('ChatGPT');
+              const cla = findSvc('Claude');
+              const gem = findSvc('Gemini');
+              const nflx = findSvc('Netflix');
+              return (
+                <tr class="hover:bg-slate-50/70">
+                  <td class="py-2 px-3 font-semibold text-slate-900 whitespace-nowrap">
+                    <a href={`/brands/${b.slug}/`} class="text-blue-700 hover:underline">{b.name}</a>
+                  </td>
+                  <td class="py-2 px-3 whitespace-nowrap text-slate-700">
+                    {gpt ? `${statusDisplay[gpt.status] || gpt.status} (${sourceDisplay[gpt.sourceType]})` : '待核实'}
+                  </td>
+                  <td class="py-2 px-3 whitespace-nowrap text-slate-700">
+                    {cla ? `${statusDisplay[cla.status] || cla.status} (${sourceDisplay[cla.sourceType]})` : '待核实'}
+                  </td>
+                  <td class="py-2 px-3 whitespace-nowrap text-slate-700">
+                    {gem ? `${statusDisplay[gem.status] || gem.status} (${sourceDisplay[gem.sourceType]})` : '待核实'}
+                  </td>
+                  <td class="py-2 px-3 whitespace-nowrap text-slate-700">
+                    {nflx ? `${statusDisplay[nflx.status] || nflx.status} (${sourceDisplay[nflx.sourceType]})` : '待核实'}
+                  </td>
+                  <td class="py-2 px-3 text-slate-600 min-w-[200px]">
+                    {gpt?.note || b.entrySummary}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+
+      <h3>7.1 实测证据深读：2026-08-19 光速云三网与 2026-07-18 无忧链接解锁图关键启示</h3>
+      <p>
+        之所以一再强调「不能拿品牌宣传话术替代理性的分节点测试」，是因为本项目已存档的高分辨率真实截图直接揭开了实际解锁的复杂切面：
+      </p>
+      <ul>
+        <li><strong>案例一（光速云 2026-08-19 三网 62/70 节点 MiaoKo 解锁实测图集）</strong>：在电信/移动/联通 2Gbps 测试图里，香港主力专线节点带宽充裕、Netflix 与多数常规海外服务放行顺畅，但测试面板白纸黑字显示香港组 <strong>OpenAI 仅限 APP 端、Gemini 直接标示失败</strong>；而在 70 节点 VLESS/AnyTLS 测试切片中，部分新加坡与台湾节点还真实出现了 <strong>YouTube 送中（CN）</strong> 与少量不可用条目。这并非该品牌独有的「缺陷」，而是恰恰证明了真实运维环境中不同地区、不同 IP 段表现天然分化——用户只需在客户端将 AI 策略组切至可用日本/新加坡/美国固定组即可顺畅访问，绝非一刀切地把某家服务商打成全部不能用或全部完美解锁。</li>
+        <li><strong>案例二（无忧链接 2026-07-18 御三家 50 节点解锁图）</strong>：该次截图直观呈现了「同一品牌下节点解锁并不均一」的分布规律——部分日、新、美节点通过了流媒体与 AI 检测，但依然伴随少量地域偏差节点，因此购买任何机场后第一步永远是亲手按地区建立固定分流策略组并剔除失效或被标记为 CN 的单点。</li>
+      </ul>
+
+      <h3>7.2 海外主流流媒体（Netflix / Disney+ / YouTube / Spotify / HBO）解码与账号规范对照</h3>
+      <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white not-prose">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-200 font-semibold text-slate-700">
+              <th class="py-2.5 px-4 whitespace-nowrap">流媒体平台</th>
+              <th class="py-2.5 px-4 whitespace-nowrap">常见屏蔽与风控报错</th>
+              <th class="py-2.5 px-4 whitespace-nowrap">解锁成功关键前置条件</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <tr>
+              <td class="py-2 px-4 font-semibold text-slate-900 whitespace-nowrap">Netflix</td>
+              <td class="py-2 px-4 text-slate-700">搜索不到热门版权剧（仅显示红 N 自制剧）或提示使用代理</td>
+              <td class="py-2 px-4 text-slate-600">落地 IP 或 DNS 解锁机通过版权库核查；注意账号注册低价区（如土耳其/阿根廷等）本身有时带跨区锁。</td>
+            </tr>
+            <tr>
+              <td class="py-2 px-4 font-semibold text-slate-900 whitespace-nowrap">YouTube (4K / Premium)</td>
+              <td class="py-2 px-4 text-slate-700">晚高峰缓冲掉帧、区域自动跳转到 CN（送中）导致后台与部分权益异常</td>
+              <td class="py-2 px-4 text-slate-600">单线程持续速率 ≥ 40Mbps；选用干净未送中的港/日/新/台/美节点，手机关闭位置上报避免污染出口。</td>
+            </tr>
+            <tr>
+              <td class="py-2 px-4 font-semibold text-slate-900 whitespace-nowrap">Disney+ / HBO Max</td>
+              <td class="py-2 px-4 text-slate-700">登录报错 Error Code 83 或区域不可用弹窗</td>
+              <td class="py-2 px-4 text-slate-600">IP 严格归属开放国家（注意香港与欧美片库及站点域差异）且关闭客户端 IPv6 泄漏。</td>
+            </tr>
+            <tr>
+              <td class="py-2 px-4 font-semibold text-slate-900 whitespace-nowrap">Spotify / Apple 服务</td>
+              <td class="py-2 px-4 text-slate-700">免费版每 14 天校验归属地提示国家不符无法登入</td>
+              <td class="py-2 px-4 text-slate-600">保证登录瞬间的出口 IP 国家与账号 Profile 设置地区一致即可（Paid 会员可长期跨区漫游）。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 8. Local 6-step troubleshooting SOP -->
+    <section id="local-6-step" class="space-y-4">
+      <h2>八、AI 或流媒体突然连不上时的本地 6 步排查 SOP</h2>
+      <p>
+        当遇到页面突然打不开或提示区域风控时，先别急着骂服务商跑路，按照以下顺序在 3 分钟内逐层剥离故障：
+      </p>
+      <ol>
+        <li><strong>核对当前实际命中节点地区</strong>：打开客户端「连接 / Connections」实时日志页，确认访问 <code>chatgpt.com</code>、<code>claude.ai</code> 或 <code>gemini.google.com</code> 的那条连接真正走出去的是新加坡/日本/美国，而不是由于分流词条过旧意外走成了 <code>DIRECT</code>（本地直连）或香港节点。</li>
+        <li><strong>关闭「自动选点 / 负载均衡」</strong>：改成固定单个地区（如 SG-02）再重连刷新会话。</li>
+        <li><strong>关闭浏览器的「安全 DNS（DoH）」与硬件 IPv6 逃逸</strong>：防止本地或国内 DoH 拦截解析返回错误地址。</li>
+        <li><strong>确认终端工具/CLI 走了 TUN 或环境变量代理</strong>：如果是终端开发工具连不上，开启客户端 TUN 模式再试。</li>
+        <li><strong>清空目标域名 Cookie 并重启无痕窗口测试</strong>：排除旧风控标记 Cookie 一直粘连缓存造成的假性拦截（尤其是 Claude 和 Netflix APP）。</li>
+        <li><strong>切换同机场另一协议组或另一大区验证</strong>：如果同一批 VLESS 节点全部报错，试试切到该机场的 Shadowsocks 或另一个大区（比如日切新/美）；若全区均遭官方封锁再考虑 <a href="/risks/backup-selection/">配置异构备用</a> 或跑一次 <a href="/diagnose/">全站 8 步故障诊断</a>。</li>
+      </ol>
+
+      <h3>8.1 AI 风控触发机制四维拆解（为何看似相同的操作结果截然不同）</h3>
+      <p>
+        对于高频工作依赖 AI 问答或 API 的用户来说，弄清平台后端拦截逻辑远比盲目换节点更重要。OpenAI、Anthropic 与 Google 的风控引擎主要实时评估四个信号维度：第一是<strong>出口 ASN 与共享并发密度</strong>——当一台廉价机房小鸡同时被几百人拿去登录网页端，IP 欺诈库评分在数小时内就会飙升触发 1020；第二是<strong>会话期间出口国家稳定度</strong>——使用 <code>url-test</code> 自动跳节点会令同一账户 Cookie 在短时间内频繁改变国家归属，直接触发高危异地登录锁号；第三是<strong>浏览器指纹与安全 DNS 泄露</strong>——浏览器启用了国内公共 DoH 或系统未屏蔽直连 IPv6，会让握手数据包同时携带相冲突的区域来源标记；第四是<strong>账户本身注册历史与支付区域合规性</strong>——使用了非官方支持区域的手机号验证或异常虚拟卡绑卡记录时，哪怕后期换上极其昂贵的真家宽住宅节点，账号本身依然会受限于历史风控标签。
+      </p>
+
+      <h3>8.2 32 家品牌库 AI 与流媒体信息缺口透明归档（区分「未测试」与「不可用」）</h3>
+      <p>
+        在本站 32 家去重实体档案中，除了前表已列出的 16 家带有明确实测或厂商解锁说明的品牌外，仍有其余多款品牌在当前收录文档中尚未经过 AI 或流媒体独立实测（例如大佬云、宇宙云、极连云、可信云、闪电鼠、云界线、榴莲云、神行加速、环球梯、浪网、EdgeNova 等）。根据《测试数据管理规范》，<strong>「未实测（Not Tested）」绝对不等于「支持」，也不等于「不支持」</strong>，仅仅代表目前手里缺少可验证截图或具体条款声明；如果您的核心刚需在于访问特定地区版权流媒体或者重度开发用 AI，建议优先从含具体节点解锁实测图记录的档案中选购单月体验验证，切忌直接对标为待核实的条目预设「一定全部解锁」。
+      </p>
+
+      <h3>8.3 客户端 AI 与流媒体精准分流规则覆盖（RuleSet）实战结构指南</h3>
+      <p>
+        想在一台电脑上同时做到「公司文档、微信 B 站走直连，YouTube 看港台超清，而 OpenAI / Claude / Gemini 稳稳走新加坡或美西节点绝不串区」，正确配置策略不是一直切全局模式，而是在支持 Mihomo 或 sing-box 内核的客户端里启用三段式规则覆盖结构：
+      </p>
+      <ul>
+        <li><strong>AI 工具强锁定域名前置</strong>：将 <code>DOMAIN-SUFFIX,openai.com</code>、<code>DOMAIN-SUFFIX,chatgpt.com</code>、<code>DOMAIN-SUFFIX,anthropic.com</code>、<code>DOMAIN-SUFFIX,claude.ai</code>、<code>DOMAIN-SUFFIX,gemini.google.com</code> 以及 <code>DOMAIN-SUFFIX,generativelanguage.googleapis.com</code> 等全部放在规则列表最顶部，并绑定到采用 <code>type: select</code>（手动选择）的「AI 专属组」，绝对禁止挂接自动 <code>url-test</code> 组。</li>
+        <li><strong>独立管理流媒体策略分组</strong>：为 <code>Netflix</code>、<code>DisneyPlus</code> 与 <code>YouTube</code> 分别设立分流分支，优先按「港台日新美」具体解锁状态手动选中 1x 倍率不限速节点，同时在手机侧禁用谷歌系定位权限上传，从根源阻断节点被标记为 CN 送中。</li>
+        <li><strong>账号地区与支付风控联动防踩坑</strong>：在注册海外 AI 高级会员或流媒体家庭车时，除了保证当前代理 IP 归属国正确外，还需确保发卡银行地区（如海外合规支付卡或相应区礼品卡/应用商店账单国家）与页面声明区一致。如果同一账户在短时间内连续更换三个以上国家的 IP 重新发起扣款，风控平台常会直接触发拒付并波及正常使用；因此固定一个可靠节点、保持浏览器独立用户配置档案（Chrome Profile）与开启清晰的无泄漏分流，比频繁换机场有效得多。</li>
+      </ul>
+
+      <h3>8.4 从「能打开登录页」到「真稳定可用」的四步核心验证方法</h3>
+      <p>
+        许多新手测试某个节点能不能跑 AI 或看流媒体时，只看一眼首页能不能打开就下结论「支持」，结果一输入问题对话立刻断流或只能看自制剧。真正可靠的验收标准分为四步验证：① <strong>ChatGPT / Claude 连续长文流式输出测试</strong>：发出一道需要连续输出 800 字以上的结构化长文本请求，观察中间 WebSocket 流式输出是否一气呵成无 <code>NetworkError</code> 或 <code>Error in body stream</code> 中断——这比只看登录页能否打开更有测试价值；② <strong>Gemini 地区提示与多端测试</strong>：分别在浏览器无痕模式与手机端确认不弹出 <code>Something went wrong</code> 与地区不受限；③ <strong>Netflix 双片交叉核验法</strong>：不看首页推荐墙，直接搜一部当地热门非原创授权电影（而非红 N 标自制剧），确认可正常加载播放按钮且字幕音轨完整，即可验证属于真实全区解锁而非被降级为仅自制剧模式；④ <strong>YouTube 4K60 帧 + 地区标识同步核查</strong>：右键点开详细统计确认无频繁掉帧与 <code>Connection Speed ≥ 40,000 Kbps</code>，同时抬头确认左上角 Logo 右侧显示目标国两字母代号（如 JP / SG / TW / US），且账号后台未显现异常 CN 位置纠正记录。只有连续通过这四重真实场景验算，才足以判断当前选中节点和本地规则策略处于高质量可依赖状态。
+      </p>
+
+      <h3>8.5 AI 订阅付费风控与 4K 流媒体硬件带宽协同边界</h3>
+      <p>
+        很多读者即便解决了机场节点与分流问题，依然在升级 AI 会员或看 4K 影视时遇阻，原因往往出在「网络以外的平台硬门槛」上。首先是 <strong>AI 账号与支付风控联动</strong>：ChatGPT Plus、Claude Pro 与 Google AI 订阅在结账校验时会同时比对发卡银行归属地、账单地址邮编（Billing Address）、浏览器语言时区与出口 IP 所在国——如果出口 IP 挂着新加坡，却尝试绑定美国区虚拟卡或频繁切换日本与英国地址重提交支付，极易触发 Stripe 或 Google Pay 风控锁号甚至直接冻结订阅权；因此务必保持付费验证阶段与日常使用固定在同一合规目标大区。其次是 <strong>4K 流媒体的端到端带宽与硬件解码条件</strong>：Netflix 与 Disney+ 开启真 4K Ultra HD 不仅要求节点单线程晚高峰持续维持在 25–45Mbps 以上且极低丢包率，还受限于终端设备本身的 DRM 版权等级（如 Android 设备需要 Widevine L1 硬件认证，Windows 下需要 Edge 浏览器或官方 UWP 客户端支持 HEVC/HDCP 2.2，否则即便线路跑出 500Mbps，片源画质也会被平台强制降级到 720P/1080P）。看清网络能力与账号/硬件合规规则各自所负责的边界，才能既不冤枉好节点，也不把时间和预算浪费在无法绕过的平台条款上。
+      </p>
+
+      <h3>8.6 按业务优先级对客户端分流组进行定期校准与回滚</h3>
+      <p>
+        因为流媒体解锁节点池与 AI 出口信誉分都会随共享人数变化而每月浮动，建议每个月花两分钟做一次轻量校准：打开浏览器验证一次常看流媒体与 AI 对话，如果发现先前收藏的新加坡 SG-02 出现延迟飙升或误标送中，直接在客户端 <code>AI_Group</code> 与 <code>Streaming</code> 策略组里顺手改指为同品牌内另一条干净的日本或美国节点即可，无需动辄卸载软件或重买机场。
+      </p>
+    </section>
+
+    <!-- 9. Subtopics -->
+    <section id="subtopics" class="space-y-4">
+      <h2>九、延伸阅读：AI 与流媒体 13 大专题细则</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 not-prose">
+        {topics.map((topic) => (
+          <a
+            href={`/services/${topic.slug}/`}
+            class="group rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-white p-4 hover:border-blue-400 hover:shadow-sm transition-all flex flex-col justify-between gap-2"
+          >
+            <div>
+              <span class="inline-block text-[11px] font-mono px-2 py-0.5 rounded bg-white border border-slate-200 text-slate-700 mb-1.5">
+                {topic.primaryKeyword}
+              </span>
+              <h3 class="text-sm sm:text-base font-bold text-slate-900 group-hover:text-blue-700 leading-snug mb-1">
+                {topic.h1}
+              </h3>
+              <p class="text-xs text-slate-600 line-clamp-2">{topic.description}</p>
+            </div>
+            <span class="text-xs font-semibold text-blue-700">查看兼容与排障详情 →</span>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <!-- 10. FAQ -->
+    <PillarFaq
+      title="十、AI 与流媒体连接高频疑问 FAQ（15 问）"
+      intro="精准区分地域限制、IP 声誉风控与本地分流遗漏问题，拒绝盲目推演和虚假全解锁承诺。"
+      items={faqItems}
+    />
+
+    <SourceNote
+      dataStatus="measured"
+      sources={[
+        '2026-08-19 光速云 MiaoKo 62/70 节点流媒体与 AI 实测图集',
+        '2026-07-18 无忧链接 50 节点御三家解锁测试图',
+        '32 家品牌档案 serviceAvailability 声明与实测字段（tier1.ts / tier2.ts）',
+      ]}
+      note="AI 工具与流媒体平台动态升级反代理及地域校验策略，既往截图与厂商声明仅作为当期参考，切勿将历史单一批次测试当成永久保证。"
+    />
+  </article>
+</PillarShell>

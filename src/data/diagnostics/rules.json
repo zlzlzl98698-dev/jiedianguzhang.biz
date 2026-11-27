@@ -1,0 +1,325 @@
+{
+  "version": "1.0.0",
+  "updatedAt": "2026-11-26",
+  "privacyNotice": "所有基础诊断规则完全在您的浏览器本地执行，本站不会上传您的订阅地址、节点凭据、密码或完整网络日志。",
+  "disclaimer": "诊断结果属于基于症状与经验规则的辅助判断，不代表已对您的本机环境或服务商节点执行真实主动探测。",
+  "steps": {
+    "os": [
+      { "id": "windows", "label": "Windows 10 / 11" },
+      { "id": "macos", "label": "macOS (Intel / Apple Silicon)" },
+      { "id": "android", "label": "Android 手机 / 平板" },
+      { "id": "ios", "label": "iPhone / iPad (iOS)" },
+      { "id": "linux", "label": "Linux 桌面 / 主机" },
+      { "id": "openwrt", "label": "OpenWrt / 软路由" }
+    ],
+    "client": [
+      { "id": "clash-verge-rev", "label": "Clash Verge Rev" },
+      { "id": "v2rayn", "label": "v2rayN" },
+      { "id": "shadowrocket", "label": "Shadowrocket (小火箭)" },
+      { "id": "v2rayng", "label": "v2rayNG" },
+      { "id": "flclash", "label": "FlClash / Clash Mi / Stash" },
+      { "id": "hiddify", "label": "Hiddify / Karing / sing-box" },
+      { "id": "openclash", "label": "OpenClash / PassWall2" },
+      { "id": "proprietary", "label": "机场专属客户端（无需订阅）" }
+    ],
+    "symptom": [
+      { "id": "all-timeout", "label": "节点全部超时（Timeout）" },
+      { "id": "single-timeout", "label": "仅部分/单个节点超时" },
+      { "id": "sub-failed", "label": "订阅更新失败 / 节点无法刷新" },
+      { "id": "latency-ok-no-traffic", "label": "节点有延迟但网页打不开" },
+      { "id": "slow-or-disconnect", "label": "速度极慢 / 晚高峰卡顿 / 频繁断线" },
+      { "id": "tun-or-proxy-conflict", "label": "TUN 模式报错 / 系统代理冲突" },
+      { "id": "ai-or-streaming-error", "label": "ChatGPT / Gemini / 流媒体报错" },
+      { "id": "client-crash", "label": "客户端无法启动或内核报错" }
+    ],
+    "scope": [
+      { "id": "all", "label": "全部节点均不可用" },
+      { "id": "partial", "label": "仅部分地区或个别节点异常" },
+      { "id": "unknown", "label": "尚未测试多节点 / 仅单节点列表" }
+    ],
+    "localNet": [
+      { "id": "normal", "label": "普通国内网站正常" },
+      { "id": "broken", "label": "关闭代理后普通网页也打不开" }
+    ],
+    "subError": [
+      { "id": "none", "label": "无订阅错误（或未使用订阅）" },
+      { "id": "http-403", "label": "HTTP 403 Forbidden" },
+      { "id": "http-404", "label": "HTTP 404 Not Found" },
+      { "id": "http-502", "label": "HTTP 502 / 504 网关异常" },
+      { "id": "http-200-empty", "label": "返回 HTTP 200 但节点数为 0" },
+      { "id": "parse-error", "label": "提示 YAML/JSON 解析失败或链接超时" }
+    ],
+    "errorCode": [
+      { "id": "none", "label": "无明确错误代码" },
+      { "id": "connection-timeout", "label": "Connection timeout / i/o timeout" },
+      { "id": "connection-refused", "label": "Connection refused" },
+      { "id": "connection-reset", "label": "Connection reset by peer (EOF)" },
+      { "id": "tls-handshake", "label": "TLS handshake timeout / 证书错误" },
+      { "id": "dns-error", "label": "DNS lookup failed / NXDOMAIN" },
+      { "id": "port-occupied", "label": "Address already in use / 端口占用" }
+    ],
+    "timing": [
+      { "id": "first-time", "label": "首次配置即出现" },
+      { "id": "peak-hour-only", "label": "仅晚高峰（20:00–23:00）明显" },
+      { "id": "sudden-all-day", "label": "原本正常，突然全天失效" },
+      { "id": "after-update", "label": "系统更新或客户端升级后出现" }
+    ]
+  },
+  "scenarios": [
+    {
+      "id": "local-network-broken",
+      "priority": 100,
+      "match": { "localNet": ["broken"] },
+      "title": "本地物理网络断开或系统代理残留劫持",
+      "severity": "local",
+      "causes": [
+        "本机 Wi-Fi/宽带本身未连网，或光猫/路由器处于断网状态。",
+        "此前代理客户端异常退出，导致系统代理（127.0.0.1:7890/10808）未清除，断开了全部本地 HTTP 请求。"
+      ],
+      "evidence": "普通国内互联网连接已中断，优先排查本机网络栈与系统代理残留，而非归咎机场节点。",
+      "checks": [
+        "在系统网络设置中关闭「使用代理服务器 / 自动检测设置」，测试百度等国内网站是否恢复。",
+        "Windows 可在管理员终端执行 `ipconfig /flushdns` 与 `netsh winsock reset` 后重启。"
+      ],
+      "solutions": [
+        "先彻底退出所有代理与加速器进程，手动清除系统代理残留。",
+        "确认物理网线、光猫及路由器上游 DNS 恢复正常后再重新开启代理客户端。"
+      ],
+      "articles": [
+        { "title": "系统代理冲突排查", "href": "/troubleshooting/system-proxy-conflict/" },
+        { "title": "Windows 网络故障修复", "href": "/troubleshooting/windows-network/" }
+      ],
+      "contactProvider": "暂不需要。请先恢复本机普通国内网络连通性。",
+      "needBackup": false
+    },
+    {
+      "id": "sub-200-empty",
+      "priority": 95,
+      "match": { "subError": ["http-200-empty"] },
+      "title": "订阅返回 HTTP 200 但解析节点数为零",
+      "severity": "config",
+      "causes": [
+        "套餐已过期或当月流量已耗尽，机场后端返回了仅包含「套餐已到期」提示节点的空配置或纯文本提示。",
+        "客户端类型与订阅格式不匹配（例如将 Clash YAML 链接直接填入 v2rayNG，或将 Base64 链接直接倒入严格 YAML 模式）。",
+        "机场节点使用了 Hysteria 2 / VLESS-Reality 等新协议，而当前客户端版本过旧。"
+      ],
+      "evidence": "HTTP 200 说明服务端面板响应正常且网络可达，问题集中在账户余量状态或配置格式兼容。",
+      "checks": [
+        "登录机场官网仪表盘核对套餐到期时间与剩余流量。",
+        "检查客户端是否为最新版本（如 Clash Verge Rev、v2rayN、Shadowrocket 最新版）。",
+        "核对机场是否区分「Clash 专用订阅」与「通用 Base64 订阅」。"
+      ],
+      "solutions": [
+        "若流量耗尽或到期，先续费或重置流量后再点击更新订阅。",
+        "在官网复制与当前客户端完全匹配的订阅地址（Clash 系选 Clash 链接，v2rayNG 选通用链接）。"
+      ],
+      "articles": [
+        { "title": "订阅返回 HTTP 200 但内容为零", "href": "/troubleshooting/subscription-http-200-empty/" },
+        { "title": "订阅返回空内容排查", "href": "/troubleshooting/subscription-empty/" }
+      ],
+      "contactProvider": "若官网显示流量与期限均正常但仍返回零节点，请联系客服核查面板节点组。",
+      "needBackup": false
+    },
+    {
+      "id": "sub-403-404-502",
+      "priority": 92,
+      "match": { "subError": ["http-403", "http-404", "http-502", "parse-error"] },
+      "title": "订阅拉取拦截或面板网关异常（403 / 404 / 502）",
+      "severity": "subscription",
+      "causes": [
+        "HTTP 403：订阅后端开启了 Cloudflare WAF 或限制了特定客户端的 User-Agent 请求头。",
+        "HTTP 404：用户手动重置过订阅 Token、或机场更换了订阅域名导致旧链接失效。",
+        "HTTP 502 / 504：机场订阅面板后端服务短暂维护或过载。",
+        "直接在国内直连环境下更新订阅时，订阅域名本身被本地运营商拦截或 TLS 握手超时。"
+      ],
+      "evidence": "明确的 HTTP 状态码或订阅拉取报错直接锁定「订阅下发链路」问题。",
+      "checks": [
+        "在客户端订阅设置中尝试修改 User-Agent（例如切换为 clash-verge / Shadowrocket）。",
+        "登录官网最新镜像域名重新复制订阅链接，对比旧链接域名与 Token 是否变化。",
+        "若本地已有可用节点或手机流量可打开，尝试开启「通过代理更新订阅」。"
+      ],
+      "solutions": [
+        "404 错误：立即登录机场官网重置并重新复制最新订阅地址。",
+        "403 错误：切换客户端 UA 或开启系统代理后再刷新订阅，排除频控拦截。",
+        "502 错误：等待 10–30 分钟查看官网公告，若持续超过数小时联系工单或启用备用服务。"
+      ],
+      "articles": [
+        { "title": "订阅更新失败总览", "href": "/troubleshooting/subscription-failed/" },
+        { "title": "订阅 403 错误解决", "href": "/troubleshooting/subscription-403/" },
+        { "title": "订阅 404 / 502 错误排查", "href": "/troubleshooting/subscription-404/" }
+      ],
+      "contactProvider": "如果重新复制最新订阅仍持续报 403/502 超过 1 小时，建议联系服务商确认最新可用订阅域。",
+      "needBackup": true
+    },
+    {
+      "id": "tun-port-conflict",
+      "priority": 88,
+      "match": { "symptom": ["tun-or-proxy-conflict"], "errorCode": ["port-occupied"] },
+      "title": "TUN 虚拟网卡权限不足或本地监听端口冲突",
+      "severity": "local",
+      "causes": [
+        "电脑同时运行了多个代理软件、游戏加速器、Docker/VPN 或后台残留内核进程占用了 7890 / 7897 / 10808 端口。",
+        "Windows 下未安装服务模式（Service Mode）或未以管理员权限启动，导致 Wintun 驱动无法创建网卡。",
+        "安全软件/防火墙拦截了虚拟网卡接管流量。"
+      ],
+      "evidence": "客户端日志出现 bind: address already in use 或 TUN 启动失败。",
+      "checks": [
+        "在 Windows PowerShell 运行 `netstat -ano | findstr 789` 查看占用 PID。",
+        "检查任务管理器是否存在多个 clash/mihomo/xray/sing-box 残留进程。",
+        "确认 Clash Verge Rev 已安装并启用绿色状态的 Service Mode。"
+      ],
+      "solutions": [
+        "彻底关闭其他代理与游戏加速器后，在客户端设置中修改混合端口（如改为 17890）避开冲突。",
+        "按规范安装服务模式或以管理员权限运行一次客户端后重新启用 TUN。"
+      ],
+      "articles": [
+        { "title": "TUN 模式启动失败修复", "href": "/troubleshooting/tun-mode-failed/" },
+        { "title": "端口占用定位方法", "href": "/troubleshooting/port-conflict/" }
+      ],
+      "contactProvider": "不需要。此为纯本机权限与端口调度问题。",
+      "needBackup": false
+    },
+    {
+      "id": "all-nodes-timeout-sudden",
+      "priority": 85,
+      "match": { "symptom": ["all-timeout"], "scope": ["all"] },
+      "title": "全部节点超时：先排本机时间与订阅过期，再查入口阻断",
+      "severity": "mixed",
+      "causes": [
+        "本机系统时间与标准时间（UTC）偏差超过 60–90 秒，导致 VMess / TLS / VLESS 握手全部失败。",
+        "机场统一更换了中转入口 IP 或域名，客户端仍在使用旧节点缓存未更新订阅。",
+        "本地网络环境（如校园网/公司内网防火墙）封锁了常见海外转发端口，或本地开启了异常 IPv6 导致回退卡死。",
+        "套餐到期、流量用完或服务商上游入口集中故障。"
+      ],
+      "evidence": "全量节点同时超时且普通互联网正常，首要排除时间偏差与陈旧订阅缓存，其次才判断是否服务商入口异常。",
+      "checks": [
+        "核对操作系统日期与时间是否开启「自动同步时间」（误差需 < 30 秒）。",
+        "切换手机 4G/5G 热点测试同一份配置，立刻区分「宽带/公司内网阻断」还是「服务商全线异常」。",
+        "登录机场面板确认未欠费、未超设备数且更新一次订阅。"
+      ],
+      "solutions": [
+        "同步本机时间并重启代理内核，关闭不稳定的本机 IPv6 测试连通性。",
+        "若手机热点与家庭宽带均全节点超时且官网已更新订阅仍无效，查看服务商公告确认是否为线路检修。"
+      ],
+      "articles": [
+        { "title": "节点全部超时排查路线", "href": "/troubleshooting/all-nodes-timeout/" },
+        { "title": "TLS 握手失败与时间偏差", "href": "/troubleshooting/tls-handshake-failed/" },
+        { "title": "机场服务中断 vs 跑路辨析", "href": "/risks/outage-vs-shutdown/" }
+      ],
+      "contactProvider": "确认本机时间准确、未超设备数且热点也全线超时时，应立即联系客服确认入口状态。",
+      "needBackup": true
+    },
+    {
+      "id": "latency-ok-no-traffic",
+      "priority": 82,
+      "match": { "symptom": ["latency-ok-no-traffic"] },
+      "title": "节点显示延迟正常但实际打不开网页：DNS 污染或代理未接管",
+      "severity": "local",
+      "causes": [
+        "客户端测速仅测量了 TCP 握手或单次 URL-Test，实际浏览器并未走代理端口（浏览器插件如 SwitchyOmega 覆盖了系统代理）。",
+        "DNS 解析失败或 Fake-IP 冲突：域名在本地被解析成错误 IP，或浏览器开启了与客户端冲突的安全 DNS（DoH）。",
+        "本地客户端选择了「直连 (Direct)」模式而非「规则 (Rule)」或「全局 (Global)」。"
+      ],
+      "evidence": "延迟数字存在说明到节点端口的基本连通可能通畅，流量卡在 DNS 解析或本地路由接管层。",
+      "checks": [
+        "确认客户端运行模式不是 Direct，且「系统代理」或「TUN 模式」开关已真正打开。",
+        "在 Chrome/Edge 设置中暂时关闭浏览器自带「使用安全 DNS」，避免绕过 Clash DNS 分流。",
+        "检查客户端日志是否有 DNS lookup failed 或 Fake-IP 报错。"
+      ],
+      "solutions": [
+        "打开客户端 DNS 配置（如开启 Mihomo DNS 并启用 DoH/Fake-IP），清空浏览器 DNS 缓存与系统 DNS 缓存。",
+        "桌面端对 UWP 应用或特殊程序优先开启 TUN 模式以接管非系统代理流量。"
+      ],
+      "articles": [
+        { "title": "节点延迟正常但无法使用", "href": "/troubleshooting/latency-ok-no-traffic/" },
+        { "title": "DNS 解析失败排查", "href": "/troubleshooting/dns-error/" },
+        { "title": "TUN 模式知识指南", "href": "/guides/tun-mode/" }
+      ],
+      "contactProvider": "多为本地客户端代理接管或 DNS 问题，先按上述步骤排查后再决定是否咨询客服。",
+      "needBackup": false
+    },
+    {
+      "id": "ai-streaming-error",
+      "priority": 78,
+      "match": { "symptom": ["ai-or-streaming-error"] },
+      "title": "ChatGPT / Claude / Gemini 或流媒体地区限制与风控",
+      "severity": "service",
+      "causes": [
+        "使用了不支持对应 AI 服务的节点地区（例如香港节点常见无法直接访问网页版 ChatGPT 与 Gemini，部分地区节点在平台侧受限）。",
+        "出口 IP 被流媒体或 AI 平台识别为高风险共享机房 IP，触发 Cloudflare 拦截或 Netflix 仅限自制剧。",
+        "分流规则遗漏（例如 `*.anthropic.com` 或 `gemini.google.com` 误走直连或被分散到不同出口节点导致会话校验失败）。"
+      ],
+      "evidence": "常规网页浏览正常，仅特定 AI/流媒体报错，属于目标服务商风控与分流规则精细度问题。",
+      "checks": [
+        "检查当前选中节点地区：优先切换至新加坡、日本或美国节点访问 AI 服务。",
+        "确认客户端规则中将 OpenAI / Claude / Gemini 相关域名固定指向同一个策略组（避免同会话频繁跳 IP）。",
+        "核对所用品牌是否明确支持该服务（部分平台受限于账号所属地区及服务条款）。"
+      ],
+      "solutions": [
+        "将 AI 相关策略组固定锁定单个非香港节点（如日本/新加坡/美国），清除浏览器 Cookie 后重登。",
+        "若当前机场全部节点均提示区域受限或严重送中，可比较对 AI 纯净度或特定地区有更好支持的替代方案。"
+      ],
+      "articles": [
+        { "title": "AI 服务连接失败排查", "href": "/services/ai-connection-failed/" },
+        { "title": "Gemini Something went wrong 处理", "href": "/services/gemini-something-went-wrong/" },
+        { "title": "YouTube 送中与流媒体问题", "href": "/services/youtube/" }
+      ],
+      "contactProvider": "可先向客服咨询当前哪几组节点针对特定 AI/流媒体做了落地优化。",
+      "needBackup": true
+    },
+    {
+      "id": "peak-hour-slow",
+      "priority": 75,
+      "match": { "symptom": ["slow-or-disconnect"], "timing": ["peak-hour-only"] },
+      "title": "晚高峰速度骤降与频繁断线：国际出口拥塞或带宽超售",
+      "severity": "provider",
+      "causes": [
+        "20:00–23:00 晚高峰期间，普通公网中转或直连线路国际出口带宽严重拥塞、丢包率上升导致 TCP 重传降速。",
+        "低价大流量机场在晚高峰发生并发过载或单用户动态限速。",
+        "本地宽带运营商在晚间对特定海外大流量 UDP（如 Hysteria 2）触发 QoS 限速。"
+      ],
+      "evidence": "非高峰时段速度正常而固定在晚高峰卡顿断线，主要源于线路跨网质量与服务商负载能力。",
+      "checks": [
+        "尝试切换至机场内不同运营商入口或不同协议节点（例如从 Hysteria 2 切回 VLESS/Shadowsocks 专线节点）。",
+        "对比同一时间段非中国大陆节点中不同地区的丢包与单线程速度。"
+      ],
+      "solutions": [
+        "避开单一高负载热门节点，改用冷门低负载入口或切换到具备 IEPL/IPLC 专线的通道。",
+        "若持续在晚高峰无法满足办公或视频会议需求，建议配置具备专线冗余的备用或主力机场。"
+      ],
+      "articles": [
+        { "title": "晚高峰网络卡顿诊断", "href": "/troubleshooting/peak-hour-congestion/" },
+        { "title": "IEPL 专线与普通中转区别", "href": "/network/iepl/" },
+        { "title": "备用机场选择指南", "href": "/recommend/backup/" }
+      ],
+      "contactProvider": "如套餐标明专线不限速但晚高峰连续多日丢包严重，可截图测速提交客服反馈切换线路。",
+      "needBackup": true
+    }
+  ],
+  "defaultScenario": {
+    "id": "general-layered-check",
+    "title": "分层常规排障建议：从本地客户端配置到节点切换",
+    "severity": "mixed",
+    "causes": [
+      "当前选择的症状组合涉及本地配置与节点状态交叉影响，需按「本地网络 → 客户端权限/时间 → 订阅刷新 → 多节点切换」四步定位。",
+      "部分机场已切换至专属客户端架构，若仍用旧版第三方订阅也会出现连接异常。"
+    ],
+    "evidence": "无单一极端报错锁定，建议采用标准分层排除法缩小范围。",
+    "checks": [
+      "核对系统时间是否准确（误差 < 30 秒）。",
+      "升级客户端至官方最新版本并重新更新一次订阅。",
+      "切换至少 3 个不同地区节点（如香港、日本、新加坡）对比表现。"
+    ],
+    "solutions": [
+      "排查本机 DNS 与系统代理冲突后，先测试 Rule 模式下的常规国外网站访问。",
+      "如多节点、跨网络（Wi-Fi 与手机热点）均持续无法连接，建议咨询官方客服或启用备用方案。"
+    ],
+    "articles": [
+      { "title": "网络诊断方法总览", "href": "/guides/network-diagnostics/" },
+      { "title": "节点连接不上完整排查", "href": "/troubleshooting/connection-failed/" },
+      { "title": "稳定机场选择标准", "href": "/recommend/stable/" }
+    ],
+    "contactProvider": "若按分层步骤排查后仍全线异常，请携带客户端日志（脱敏后）联系对应服务商客服。",
+    "needBackup": true
+  }
+}

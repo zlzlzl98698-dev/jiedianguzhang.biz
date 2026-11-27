@@ -1,0 +1,15 @@
+{
+  "generatedAt": "2026-11-26",
+  "entities": [
+    { "type": "Site", "id": "jiedianguzhang", "name": "节点故障 (Node Diagnostics)", "url": "https://jiedianguzhang.biz/" },
+    { "type": "Brand", "id": "guangsuyun", "name": "光速云", "url": "/brands/guangsuyun/", "tier": "primary" },
+    { "type": "Client", "id": "clash-verge-rev", "name": "Clash Verge Rev", "url": "/clients/clash-verge-rev/", "core": "Mihomo" },
+    { "type": "Client", "id": "v2rayn", "name": "v2rayN", "url": "/clients/v2rayn/", "core": "Xray / sing-box" },
+    { "type": "Client", "id": "shadowrocket", "name": "Shadowrocket", "url": "/clients/shadowrocket/", "core": "Native" },
+    { "type": "Client", "id": "mihomo", "name": "Mihomo", "url": "/clients/mihomo/", "core": "Mihomo" },
+    { "type": "Client", "id": "sing-box", "name": "sing-box", "url": "/clients/sing-box/", "core": "sing-box" },
+    { "type": "Protocol", "id": "vless", "name": "VLESS", "url": "/network/" },
+    { "type": "LineType", "id": "iepl", "name": "IEPL 专线", "url": "/network/iepl/" },
+    { "type": "LineType", "id": "iplc", "name": "IPLC 专线", "url": "/network/iplc/" }
+  ]
+}

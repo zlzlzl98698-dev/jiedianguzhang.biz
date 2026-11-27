@@ -1,0 +1,23 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="页面未找到 (404)"
+  description="您访问的故障排查指南或品牌页面不存在或已迁移，可使用全站搜索或前往故障诊断中心。"
+  noindex={true}
+>
+  <section class="max-w-3xl mx-auto px-4 sm:px-6 py-16 text-center space-y-6">
+    <div class="inline-block font-mono text-sm px-3 py-1 rounded bg-slate-900 text-sky-400">HTTP 404 · NOT FOUND</div>
+    <h1 class="text-3xl sm:text-4xl font-bold text-slate-900">未找到该诊断页面或档案</h1>
+    <p class="text-slate-600">
+      您访问的 URL 可能存在拼写差异或已归档整合。您可以通过顶部搜索栏查找关键词，或直接进入以下核心入口：
+    </p>
+    <div class="flex flex-wrap justify-center gap-3 pt-2">
+      <a href="/" class="px-5 py-2.5 rounded-xl bg-blue-700 text-white text-sm font-semibold hover:bg-blue-800">返回首页</a>
+      <a href="/diagnose/" class="px-5 py-2.5 rounded-xl bg-slate-900 text-white text-sm font-semibold hover:bg-slate-800">开始故障诊断</a>
+      <a href="/troubleshooting/" class="px-5 py-2.5 rounded-xl bg-white border border-slate-300 text-slate-800 text-sm font-semibold hover:bg-slate-50">故障排查目录</a>
+      <a href="/brands/" class="px-5 py-2.5 rounded-xl bg-white border border-slate-300 text-slate-800 text-sm font-semibold hover:bg-slate-50">品牌数据库</a>
+    </div>
+  </section>
+</BaseLayout>

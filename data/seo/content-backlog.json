@@ -1,0 +1,11 @@
+{
+  "generatedAt": "2026-11-26",
+  "phase": "Phase 1 Complete / Phase 2 Backlog",
+  "backlog": [
+    { "topic": "光速云 2026-12 晚高峰复测与 59GB/69GB 订单页截图核实", "priority": "P0", "status": "pending-verification" },
+    { "topic": "宇宙云、浪网、灵动云、EdgeNova 最新官网面板套餐二次核查", "priority": "P1", "status": "pending-verification" },
+    { "topic": "小明Cloud 独立测试截图补全与 10-19 重复测速来源核查", "priority": "P0", "status": "pending-verification" },
+    { "topic": "可信云 2026-08-11 测速原始全屏时间截图复核", "priority": "P1", "status": "review-required" },
+    { "topic": "各品牌 Clash Verge Rev v2.x 与 Mihomo 1.19 覆写故障长尾补充", "priority": "P2", "status": "planned" }
+  ]
+}

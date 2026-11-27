@@ -1,0 +1,166 @@
+{
+  "generatedAt": "2026-11-26",
+  "summary": "共收录 16 项已发现的数据冲突与口径差异，按真实资料透明建档，不静默删除任何版本。",
+  "conflicts": [
+    {
+      "id": "C-001",
+      "brandId": "guangsuyun",
+      "brandName": "光速云",
+      "field": "入门年付套餐月流量",
+      "severity": "medium",
+      "sourceA": "《光速云品牌信息.txt》L8 摘要：年付折合约 8 元/月，59GB",
+      "sourceB": "《光速云品牌信息.txt》L26 及《33家机场品牌清单.txt》L23：轻量版 99元/年，69GB/月",
+      "resolution": "页面同时保留两处来源记录，套餐表以明细 69GB/月为准并注明摘要曾写 59GB，标为待官网核实。"
+    },
+    {
+      "id": "C-002",
+      "brandId": "guangsuyun",
+      "brandName": "光速云",
+      "field": "线路架构描述",
+      "severity": "low",
+      "sourceA": "品牌简介：IEPL 专线 + 企业级内网专线",
+      "sourceB": "极速版/定制版明细：全球 IPLC / 全 IPLC 专线；综述：IPLC 专线和隧道中转结合",
+      "resolution": "在评测中按具体套餐区分说明，不把全部套餐混为一谈。"
+    },
+    {
+      "id": "C-003",
+      "brandId": "guangsuyun / xiaoming",
+      "brandName": "光速云 & 小明Cloud",
+      "field": "2026-10-19 非晚高峰测速五区数值",
+      "severity": "high",
+      "sourceA": "光速云 2026-10-19 表：HK 22ms/529Mbps, TW 41ms/114Mbps, SG 46ms/387Mbps, JP 57ms/135Mbps, US 143ms/18Mbps",
+      "sourceB": "小明Cloud 2026-10-19 表：HK 22ms/529Mbps, TW 41ms/114Mbps, SG 46ms/387Mbps, JP 57ms/135Mbps, US 143ms/18Mbps",
+      "resolution": "完全一致的跨品牌重复数值，已均标为 pending-verification；光速云优先采用 2026-08-11 与 2026-08-19 原始截图作为实测证据。"
+    },
+    {
+      "id": "C-004",
+      "brandId": "guangsuyun",
+      "brandName": "光速云",
+      "field": "协议类型标注 vs 原始截图协议",
+      "severity": "medium",
+      "sourceA": "品牌文本资料：协议类型 VLESS",
+      "sourceB": "2026-08-11 测速截图为 Shadowsocks；2026-08-19 图集包含 Shadowsocks (62节点) 与 VLESS+AnyTLS (70节点)",
+      "resolution": "在实体档案中分列多协议并注明各批次截图实测协议。"
+    },
+    {
+      "id": "C-005",
+      "brandId": "firefly",
+      "brandName": "Firefly / Firefly 萤火虫",
+      "field": "实体合并与推广码/支付差异",
+      "severity": "medium",
+      "sourceA": "正文 #8 Firefly：链接 code=2n7VURre，专属客户端",
+      "sourceB": "文末 Firefly 萤火虫（2026-08-09 历史记录）：链接 code=jTp9wSgZ，展开了季/半年/两年/三年付完整周期",
+      "resolution": "按同一品牌实体合并归档，主入口采用最新清单 code=2n7VURre，同时完整保留 08-09 历史多周期价格记录。"
+    },
+    {
+      "id": "C-006",
+      "brandId": "muguang",
+      "brandName": "暮光加速",
+      "field": "优惠码存在性冲突",
+      "severity": "low",
+      "sourceA": "基础数据栏：优惠码 muguang5555",
+      "sourceB": "同条目介绍说明：目前没有查到公开的优惠码信息",
+      "resolution": "同时列出 muguang5555 并注明简介另有无公开码表述，提示结账前自测。"
+    },
+    {
+      "id": "C-007",
+      "brandId": "weifeng",
+      "brandName": "微风网络",
+      "field": "入门年付价格与流量口径冲突",
+      "severity": "medium",
+      "sourceA": "基础数据栏：年付约7元/月 50GB/月",
+      "sourceB": "套餐表：清风 (Breeze) 年付 ¥137 / 100GB/月（约 ¥11.42/月），简介亦称 11 元/月起",
+      "resolution": "套餐表展示清风 ¥137/年，并在冲突区与简介注明 7 元/50GB 历史摘要差异。"
+    },
+    {
+      "id": "C-008",
+      "brandId": "lingmao",
+      "brandName": "灵猫网络",
+      "field": "月付起步价、优惠码与不限时套餐冲突",
+      "severity": "medium",
+      "sourceA": "基础栏：19元/月 150GB、优惠码 lmao888；总表：含不限时套餐",
+      "sourceB": "明细栏：月付Small ¥25/150GB、优惠码 lingmao（8折），且明细表未列不限时包",
+      "resolution": "以明细套餐表为准展示 ¥25/月起，将 lmao888/lingmao 及缺失不限时包记录于冲突区。"
+    },
+    {
+      "id": "C-009",
+      "brandId": "yinxingren",
+      "brandName": "隐形人",
+      "field": "优惠码与白银纪元流量差异",
+      "severity": "low",
+      "sourceA": "基础栏：24元/月 100GB/月、优惠码 yxr888",
+      "sourceB": "明细栏：白银纪元 ¥24 / 144GB/月、优惠码 moon80（8折）",
+      "resolution": "双优惠码并列标注，流量按白银纪元明细表 144GB/月展示并附说明。"
+    },
+    {
+      "id": "C-010",
+      "brandId": "ermao",
+      "brandName": "二猫云",
+      "field": "新加坡节点是否存在",
+      "severity": "low",
+      "sourceA": "10-19 测速表列出新加坡（46ms / 407Mbps）",
+      "sourceB": "同条目介绍说明写「比不少同类机场少了新加坡这一站」",
+      "resolution": "标注新加坡节点状态需以官网实时节点列表为准。"
+    },
+    {
+      "id": "C-011",
+      "brandId": "sogo",
+      "brandName": "SOGO云",
+      "field": "优惠码差异",
+      "severity": "low",
+      "sourceA": "详情栏：SOGO10000（9折）",
+      "sourceB": "文末总表：sss777",
+      "resolution": "同时记录双优惠码提示用户实测。"
+    },
+    {
+      "id": "C-012",
+      "brandId": "quanqiu",
+      "brandName": "全球云",
+      "field": "优惠码差异",
+      "severity": "low",
+      "sourceA": "详情栏：qq88（8折）",
+      "sourceB": "文末总表：qqy7777",
+      "resolution": "同时记录双优惠码。"
+    },
+    {
+      "id": "C-013",
+      "brandId": "yifan",
+      "brandName": "一翻云",
+      "field": "优惠码差异",
+      "severity": "low",
+      "sourceA": "基础栏：yfy6666",
+      "sourceB": "介绍说明：1FLYYUN（9折）",
+      "resolution": "同时记录双优惠码。"
+    },
+    {
+      "id": "C-014",
+      "brandId": "yunjiexian",
+      "brandName": "云界线",
+      "field": "推广链接格式异常与双邀请码",
+      "severity": "high",
+      "sourceA": "详情栏：https://qwerty.yunjiexianaff.com/?code=aycnwNUi（缺少 #）",
+      "sourceB": "文末总表：https://qwerty.yunjiexianaff.com/?code=HBaZ91c6（缺少 #）",
+      "resolution": "按格式异常标记 format-anomaly，页面显著提示注册前确认链接可打开。"
+    },
+    {
+      "id": "C-015",
+      "brandId": "huanqiuti / liulianyun",
+      "brandName": "环球梯 & 榴莲云",
+      "field": "推广链接路径格式异常",
+      "severity": "medium",
+      "sourceA": "环球梯缺少 #：https://qwerty.huanqiutiaff.com/?code=9I4KRNPH",
+      "sourceB": "榴莲云缺少根斜杠 /：https://qwerty.liulianyunaff.com#/?code=hS5pvbfE",
+      "resolution": "均在 links.ts 标为 format-anomaly 并记录。"
+    },
+    {
+      "id": "C-016",
+      "brandId": "kexin",
+      "brandName": "可信云",
+      "field": "2026-08-11 测速图日期截全核查",
+      "severity": "medium",
+      "sourceA": "speedtest-manifest.json：仅清晰显示时间 15:32:35 CST，完整日历日期未清晰截全",
+      "sourceB": "同批次压缩包归属 2026-08-11",
+      "resolution": "按 date-inferred-from-batch-time-visible-in-image 透明披露并提示待核实原始记录。"
+    }
+  ]
+}

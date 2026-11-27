@@ -1,0 +1,361 @@
+---
+import { getCollection, type CollectionEntry } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import L3ArticleView from '@/components/L3ArticleView.astro';
+import Breadcrumb from '@/components/seo/Breadcrumb.astro';
+import AnswerSummary from '@/components/AnswerSummary.astro';
+import BrandLogo from '@/components/BrandLogo.astro';
+import PlanTable from '@/components/PlanTable.astro';
+import AffiliateDisclosure from '@/components/AffiliateDisclosure.astro';
+import SourceNote from '@/components/SourceNote.astro';
+import RelatedArticles from '@/components/RelatedArticles.astro';
+import SpeedChart from '@/components/charts/SpeedChart.astro';
+import ServiceMatrix from '@/components/charts/ServiceMatrix.astro';
+import NetworkTopology from '@/components/charts/NetworkTopology.astro';
+import PlanPriceChart from '@/components/charts/PlanPriceChart.astro';
+import PillarTopicView from '@/components/PillarTopicView.astro';
+import { ALL_BRANDS, PRIMARY_BRAND, type BrandEntity } from '@/data/brands';
+import { BRAND_PILLAR_TOPICS, type PillarTopicDoc } from '@/data/pillars';
+import { renderInlineMarkdown, stripInlineMarkdown } from '@/utils/inlineMarkdown';
+import { SITE } from '@/data/site';
+
+export async function getStaticPaths() {
+  const brandPaths = ALL_BRANDS.filter((b) => b.slug !== 'guangsuyun').map((brand) => ({
+    params: { slug: brand.slug },
+    props: { mode: 'brand' as const, brand, topic: null, article: null },
+  }));
+
+  const topicPaths = BRAND_PILLAR_TOPICS.map((topic) => ({
+    params: { slug: topic.slug },
+    props: { mode: 'topic' as const, brand: null, topic, article: null },
+  }));
+
+  const l3Entries = await getCollection('articles', (a) => a.data.pillar === 'brands' && !a.data.draft);
+  const articlePaths = l3Entries.map((article) => ({
+    params: { slug: article.id.split('/').pop()! },
+    props: { mode: 'article' as const, brand: null, topic: null, article },
+  }));
+
+  return [...brandPaths, ...topicPaths, ...articlePaths];
+}
+
+interface Props {
+  mode: 'brand' | 'topic' | 'article';
+  brand: BrandEntity | null;
+  topic: PillarTopicDoc | null;
+  article: CollectionEntry<'articles'> | null;
+}
+
+const { mode, brand, topic, article } = Astro.props;
+
+const pageTitle = mode === 'brand' && brand
+  ? `${brand.name}套餐价格、优惠码与官方入口 — 商业详情档案`
+  : topic ? `${topic.title}` : '';
+
+const pageDesc = mode === 'brand' && brand
+  ? `${brand.name}（${brand.launchYear}）商业详情与价格档案：${brand.entrySummary}；${brand.lineTypes.join('/')}，含优惠码限制、兼容客户端与官方通道入口。`
+  : topic ? topic.description : '';
+
+const peers = brand
+  ? ALL_BRANDS.filter((b) => b.slug !== brand.slug && b.slug !== 'guangsuyun').slice(0, 4)
+  : [];
+
+const schemas = mode === 'brand' && brand
+  ? [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'Article',
+        headline: `${brand.name}（${brand.englishName}）套餐价格、优惠码与官方入口档案`,
+        description: brand.summary,
+        datePublished: `${brand.verifiedAt}T00:00:00+08:00`,
+        dateModified: `${brand.updatedAt}T00:00:00+08:00`,
+        author: { '@type': 'Organization', name: SITE.author },
+        publisher: { '@type': 'Organization', name: SITE.name },
+      },
+      ...(brand.faq.length > 0
+        ? [
+            {
+              '@context': 'https://schema.org',
+              '@type': 'FAQPage',
+              mainEntity: brand.faq.map((f) => ({
+                '@type': 'Question',
+                name: stripInlineMarkdown(f.q),
+                acceptedAnswer: { '@type': 'Answer', text: stripInlineMarkdown(f.a) },
+              })),
+            },
+          ]
+        : []),
+    ]
+  : [];
+---
+
+{mode === 'article' && article ? (
+  <L3ArticleView entry={article} />
+) : mode === 'topic' && topic ? (
+  <PillarTopicView doc={topic} />
+) : (
+<BaseLayout
+  title={pageTitle}
+  description={pageDesc}
+  ogType="article"
+  structuredData={schemas}
+>
+  <div class="max-w-[1400px] mx-auto px-4 sm:px-6 py-8 sm:py-10">
+    {mode === 'brand' && brand ? (
+      <>
+        <Breadcrumb
+          items={[
+            { name: '机场品牌库', href: '/brands/' },
+            { name: brand.name, href: `/brands/${brand.slug}/` },
+          ]}
+        />
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <article class="lg:col-span-9 bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 lg:p-10 space-y-6">
+            <header class="pb-6 border-b border-slate-100 space-y-4">
+              <div class="flex flex-wrap items-center gap-3">
+                <BrandLogo name={brand.name} logo={brand.logo} accentColor={brand.accentColor} size="lg" />
+                <div>
+                  <div class="flex flex-wrap items-center gap-2 mb-1">
+                    {brand.promoTier === 'tier1' && (
+                      <span class="px-2 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200 text-xs font-semibold">第一推广梯队</span>
+                    )}
+                    {brand.promoTier === 'historical' && (
+                      <span class="px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 text-xs font-semibold">历史档案品牌</span>
+                    )}
+                    <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200 font-mono text-xs">{brand.dataStatus}</span>
+                  </div>
+                  <h1 class="text-2xl sm:text-4xl font-bold text-slate-900 tracking-tight">
+                    {brand.name}（{brand.englishName}）套餐价格、优惠码与官方入口档案
+                  </h1>
+                  <div class="mt-2 flex flex-wrap items-center gap-2 text-xs">
+                    <a
+                      href={`/reviews/${brand.slug}/`}
+                      class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-blue-50 border border-blue-200 text-blue-800 hover:bg-blue-100 font-semibold"
+                    >
+                      阅读独立深度评测（优缺点与同档对照）→
+                    </a>
+                    <a
+                      href="/compare/"
+                      class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-200 text-slate-700 hover:bg-slate-200 font-medium"
+                    >
+                      品牌横向对比
+                    </a>
+                  </div>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs font-mono">
+                <div class="rounded-lg bg-slate-50 border border-slate-200 p-3">
+                  <div class="text-slate-500">运营年份</div>
+                  <div class="font-bold text-slate-900 mt-0.5">{brand.launchYear}</div>
+                </div>
+                <div class="rounded-lg bg-slate-50 border border-slate-200 p-3">
+                  <div class="text-slate-500">客户端模式</div>
+                  <div class="font-bold text-slate-900 mt-0.5">
+                    {brand.subscriptionSupport === 'proprietary-only'
+                      ? '仅专属客户端'
+                      : brand.subscriptionSupport === 'both'
+                        ? '自研 + 第三方订阅'
+                        : brand.subscriptionSupport === 'third-party-only'
+                          ? '第三方订阅'
+                          : '待核实'}
+                  </div>
+                </div>
+                <div class="rounded-lg bg-slate-50 border border-slate-200 p-3">
+                  <div class="text-slate-500">优惠码</div>
+                  <div class="font-bold text-blue-700 mt-0.5">{brand.couponCode || '待核实'}</div>
+                </div>
+                <div class="rounded-lg bg-slate-50 border border-slate-200 p-3">
+                  <div class="text-slate-500">设备限制</div>
+                  <div class="font-bold text-slate-900 mt-0.5 truncate">{brand.deviceLimit}</div>
+                </div>
+              </div>
+            </header>
+
+            <AnswerSummary
+              title={`${brand.name} 核心结论（Answer-First）`}
+              tag={brand.uniqueAngle.split('：')[0]}
+              answer={brand.summary}
+              conditions={[
+                `入门参考：${brand.entrySummary}。`,
+                `优惠说明：${brand.couponRestrictions}`,
+                `特别研究视角：${brand.uniqueAngle}`,
+              ]}
+            />
+
+            <AffiliateDisclosure brandId={brand.brandId} brandName={brand.name} ctaPos="brand-detail-top" />
+
+            <div class="prose-article">
+              <h2>一、品牌基础档案与独有定位分析</h2>
+              <p><strong>研究切入点：</strong><Fragment set:html={renderInlineMarkdown(brand.uniqueAngle)} /></p>
+              <ul>
+                <li><strong>线路架构（资料记录）：</strong>{brand.lineTypes.join(' · ')}</li>
+                <li><strong>传输协议：</strong>{brand.protocols.join(' · ')}</li>
+                <li><strong>节点地区：</strong>{brand.nodeRegions.join(' · ')}</li>
+                <li><strong>支付方式：</strong>{brand.paymentMethods.join(' / ')}</li>
+                <li><strong>退款与试用政策：</strong>{brand.refundPolicy}</li>
+              </ul>
+
+              <h2>二、客户端支持与常见连接/订阅故障提示</h2>
+              <p>
+                {brand.subscriptionSupport === 'proprietary-only'
+                  ? `${brand.name} 当前资料显示主打「专属客户端下载登录即用」，不提供第三方 Clash / Shadowrocket 订阅链接。因此请勿按通用第三方教程尝试提取 YAML 配置，若遇断线问题应优先检查官方客户端版本、系统代理占用及本地防火墙放行。`
+                  : brand.subscriptionSupport === 'both'
+                    ? `${brand.name} 同时提供自研客户端与第三方订阅导入能力。新手可直接用官方端降低上手门槛，进阶用户则可导入 Clash Verge Rev、Shadowrocket 或 v2rayN 自行配置精细的分流策略与本地故障排查日志。`
+                    : brand.subscriptionSupport === 'third-party-only'
+                      ? `${brand.name} 支持标准第三方客户端订阅导入（如 Clash、Shadowrocket 等）。若遇到导入空节点或 403/404 报错，请按客户端内核支持与订阅链路步骤排查。`
+                      : `${brand.name} 当前第三方订阅开放情况尚待进一步核实，购买前请向官网确认是否支持 Clash 或仅限专属软件登录。`}
+              </p>
+              {brand.faultRecords.length > 0 && (
+                <ul>
+                  {brand.faultRecords.map((fr) => <li><strong>已知异常/注意事项：</strong><span set:html={renderInlineMarkdown(fr)} /></li>)}
+                </ul>
+              )}
+            </div>
+
+            <PlanTable brandName={brand.name} plans={brand.plans} />
+
+            <section class="rounded-xl border border-slate-200 bg-slate-50/70 p-4 sm:p-5 space-y-3">
+              <h2 class="text-lg font-bold text-slate-900">商业条款核验、支付安全与跨品牌下单防踩坑对照</h2>
+              <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                在点击任何购买或优惠通道之前，请先将 {brand.name} 的实际公开档位边界、优惠码限制与客户端锁定风险与主推参照基准核对一致。{brand.plans.length === 0 ? `目前档案中关于 ${brand.name} 尚缺完整在售周期价格清单，下方以核查状态表列明购前必验项目，绝不自行补填未知报价。` : `${brand.name} 当前已录得 ${brand.plans.length} 项套餐档位记录，购买长周期套餐或永久不限时流量包前请务必先通过最低周期实测本地晚高峰（20:00–23:00）稳定性。`}
+              </p>
+              <div class="overflow-x-auto rounded-lg border border-slate-200 bg-white">
+                <table class="w-full text-left text-xs sm:text-sm border-collapse">
+                  <thead>
+                    <tr class="bg-slate-900 text-white whitespace-nowrap">
+                      <th class="py-2 px-3">商业核验维度</th>
+                      <th class="py-2 px-3">{brand.name} 当前核实实况</th>
+                      <th class="py-2 px-3">下单前必须执行动作</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-200">
+                    <tr>
+                      <td class="py-2 px-3 font-semibold text-slate-900 whitespace-nowrap">数据核实分级与起步参考</td>
+                      <td class="py-2 px-3 font-mono text-xs">{brand.dataStatus} · <Fragment set:html={renderInlineMarkdown(brand.entrySummary)} /></td>
+                      <td class="py-2 px-3 text-slate-700">首单尽量压低预付额；无月付且缺实测长图者严禁直接押注一年及以上长周期。</td>
+                    </tr>
+                    <tr>
+                      <td class="py-2 px-3 font-semibold text-slate-900 whitespace-nowrap">优惠码与折扣边界</td>
+                      <td class="py-2 px-3 text-slate-700" set:html={renderInlineMarkdown(`代码参考 \`${brand.couponCode || '待核实'}\` · ${brand.couponRestrictions}`)} />
+                      <td class="py-2 px-3 text-slate-700">结账页填入折扣码后核对最终应付金额再扫码；区分首单一次性折扣与续费同价差异。</td>
+                    </tr>
+                    <tr>
+                      <td class="py-2 px-3 font-semibold text-slate-900 whitespace-nowrap">客户端迁移与协议自由</td>
+                      <td class="py-2 px-3 text-slate-700">
+                        {brand.subscriptionSupport === 'proprietary-only'
+                          ? '仅专属官方客户端（不开放 Clash / Shadowrocket 通用订阅）'
+                          : brand.subscriptionSupport === 'both'
+                            ? '自研软件与第三方通用订阅双轨兼容'
+                            : brand.subscriptionSupport === 'third-party-only'
+                              ? '纯第三方开源客户端订阅（需现代 Mihomo / Shadowrocket 核心）'
+                              : '待控制台面板核实订阅支持形态'} · 协议：{brand.protocols.join(' / ')}
+                      </td>
+                      <td class="py-2 px-3 text-slate-700">如有软路由 OpenClash、Linux 终端或分规则跑 AI 刚需，购前确认通用订阅导出可用。</td>
+                    </tr>
+                    <tr>
+                      <td class="py-2 px-3 font-semibold text-slate-900 whitespace-nowrap">支付方式、并发与退款条约</td>
+                      <td class="py-2 px-3 text-slate-700">{brand.paymentMethods.join(' / ')} · 并发限制：{brand.deviceLimit} · {brand.refundPolicy}</td>
+                      <td class="py-2 px-3 text-slate-700">遵循独立账号密码隔离规范，勿将重要日常邮箱密码复用到中小站点注册控制台。</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="text-xs text-slate-600 leading-relaxed">
+                <strong>进一步深度研判建议：</strong>如需查看 {brand.name} 的长周期性价比拆解、晚高峰实测证据审查与同行横评结论，请前往独立技术研究视图 <a href={`/reviews/${brand.slug}/`} class="text-blue-700 font-semibold hover:underline">/reviews/{brand.slug}/</a>；如需对比拥有六年历史、5 组三网实图与双轨全开放的老牌方案，可直达 <a href="/brands/guangsuyun/" class="text-blue-700 font-semibold hover:underline">光速云商业档案与优惠说明</a>。
+              </div>
+            </section>
+
+            <PlanPriceChart brand={brand} />
+            <NetworkTopology brand={brand} />
+            <SpeedChart brand={brand} />
+
+            {brand.evidenceImages.length > 0 && (
+              <div class="space-y-4">
+                <h2 class="text-xl font-bold text-slate-900">附加实测证据图集</h2>
+                {brand.evidenceImages.map((img) => (
+                  <figure class="observatory-card rounded-2xl p-4 space-y-2">
+                    <div class="text-xs font-mono text-sky-400">{img.title} · {img.testedAt}</div>
+                    <img src={img.file} alt={`${brand.name} ${img.title}`} width="1200" height="1600" loading="lazy" class="w-full max-w-2xl mx-auto rounded-lg" />
+                    <figcaption class="text-xs text-slate-300">{img.environment} · <span set:html={renderInlineMarkdown(img.summary)} /></figcaption>
+                  </figure>
+                ))}
+              </div>
+            )}
+
+            <ServiceMatrix brand={brand} />
+
+            {brand.conflictNotes.length > 0 && (
+              <section class="rounded-xl border border-amber-200 bg-amber-50/70 p-5 space-y-2">
+                <h2 class="text-base font-bold text-amber-950">已知数据冲突与待核实项</h2>
+                <ul class="list-disc pl-5 text-sm text-amber-900 space-y-1">
+                  {brand.conflictNotes.map((cn) => <li set:html={renderInlineMarkdown(cn)} />)}
+                </ul>
+              </section>
+            )}
+
+            <div class="prose-article">
+              <h2>三、优点、局限性与适用人群判断</h2>
+              <h3>主要优势</h3>
+              <ul>{brand.advantages.map((a) => <li set:html={renderInlineMarkdown(a)} />)}</ul>
+              <h3>局限与风险提醒</h3>
+              <ul>
+                {brand.limitations.map((l) => <li set:html={renderInlineMarkdown(l)} />)}
+                {brand.riskRecords.map((r) => <li set:html={renderInlineMarkdown(r)} />)}
+              </ul>
+              <p><strong>适合人群：</strong>{brand.suitableFor.join('；')}。</p>
+              <p><strong>不适合人群：</strong>{brand.notSuitableFor.join('；')}。</p>
+            </div>
+
+            {brand.faq.length > 0 && (
+              <section class="pt-6 border-t border-slate-200 space-y-4">
+                <h2 class="text-xl font-bold text-slate-900">四、{brand.name} 常见问题（FAQ）</h2>
+                {brand.faq.map((f) => (
+                  <details open class="group rounded-xl bg-slate-50 border border-slate-200 p-4">
+                    <summary class="cursor-pointer list-none flex items-start justify-between gap-2 select-none">
+                      <h3 class="text-base font-bold text-slate-900 !m-0 leading-snug" set:html={renderInlineMarkdown(f.q)} />
+                      <span class="text-xs font-mono text-slate-400 shrink-0 mt-0.5 group-open:rotate-180 transition-transform">▼</span>
+                    </summary>
+                    <p class="text-sm text-slate-700 leading-relaxed mt-2 !mb-0" set:html={renderInlineMarkdown(f.a)} />
+                  </details>
+                ))}
+              </section>
+            )}
+
+            <AffiliateDisclosure brandId={brand.brandId} brandName={brand.name} ctaPos="brand-detail-bottom" />
+            <SourceNote dataStatus={brand.dataStatus} sources={brand.dataSources} verifiedAt={brand.verifiedAt} updatedAt={brand.updatedAt} />
+
+            <RelatedArticles
+              heading="同类对比与延伸排障"
+              items={[
+                { title: `第一主推参考：${PRIMARY_BRAND.name}深度评测`, href: '/brands/guangsuyun/', description: '对比 2020 老牌综合服务与三网实测图集', tag: '旗舰对照' },
+                { title: '多品牌参数实时对比工具', href: '/tools/brand-compare/', description: `将 ${brand.name} 与其他品牌同屏对比`, tag: '工具' },
+                { title: '订阅更新失败与客户端故障排查', href: '/troubleshooting/subscription-failed/', description: '导入失败、403/404 与空列表排障', tag: '排障' },
+                { title: '返回 32 家机场品牌库', href: '/brands/', description: '按协议、客户端与价格重新筛选', tag: '品牌库' },
+              ]}
+            />
+          </article>
+
+          <aside class="lg:col-span-3 space-y-5 lg:sticky lg:top-28">
+            <div class="rounded-xl border border-slate-200 bg-white p-4 space-y-3 text-xs">
+              <div class="font-bold text-slate-900 uppercase tracking-wider">同档/同类品牌直达</div>
+              <ul class="space-y-2">
+                <li><a href="/brands/guangsuyun/" class="font-semibold text-blue-700 hover:underline">光速云（主推基准）→</a></li>
+                {peers.map((p) => (
+                  <li><a href={`/brands/${p.slug}/`} class="text-slate-700 hover:text-blue-700">{p.name}（{p.launchYear}）</a></li>
+                ))}
+              </ul>
+            </div>
+            <div class="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-2 text-xs">
+              <div class="font-bold text-slate-900">遇到连接故障？</div>
+              <p class="text-slate-600">先通过本地 8 步向导排除本机时间、DNS 或端口冲突问题。</p>
+              <a href="/diagnose/" class="block text-center py-2 px-3 rounded-lg bg-slate-900 text-white font-semibold">前往诊断中心</a>
+            </div>
+          </aside>
+        </div>
+      </>
+    ) : null}
+  </div>
+</BaseLayout>
+)}

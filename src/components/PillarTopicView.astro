@@ -1,0 +1,292 @@
+---
+import { getCollection } from 'astro:content';
+import ArticleLayout from '@/layouts/ArticleLayout.astro';
+import ComparisonTable from '@/components/ComparisonTable.astro';
+import AffiliateDisclosure from '@/components/AffiliateDisclosure.astro';
+import TopicLiveModule from '@/components/TopicLiveModule.astro';
+import type { PillarTopicDoc } from '@/data/pillars/types';
+import { ALL_BRANDS } from '@/data/brands';
+import { getClientBySlug } from '@/data/clients/clients';
+import { NAV_PILLARS } from '@/data/navigation';
+import { renderInlineMarkdown, stripInlineMarkdown } from '@/utils/inlineMarkdown';
+
+interface Props {
+  doc: PillarTopicDoc;
+}
+
+const { doc } = Astro.props;
+const pillarNav = NAV_PILLARS.find((p) => p.id === doc.pillar)!;
+const currentTopicPath = `/${doc.pillar}/${doc.slug}/`;
+
+const childArticles = (await getCollection('articles', (a) => !a.data.draft && a.data.parentTopic === currentTopicPath))
+  .map((a) => ({
+    title: a.data.h1 || a.data.title,
+    href: `/${a.data.pillar}/${a.id.split('/').pop()}/`,
+    tag: a.data.primaryKeyword,
+    note: a.data.description,
+  }));
+
+const headings: { depth: number; slug: string; text: string }[] = [];
+doc.sections.forEach((sec, idx) => {
+  const h2Slug = `sec-${idx + 1}`;
+  headings.push({ depth: 2, slug: h2Slug, text: stripInlineMarkdown(sec.heading) });
+  if (sec.subheadings) {
+    sec.subheadings.forEach((sub, sIdx) => {
+      headings.push({ depth: 3, slug: `sec-${idx + 1}-${sIdx + 1}`, text: stripInlineMarkdown(sub.title) });
+    });
+  }
+});
+
+if (doc.liveModule) {
+  headings.push({ depth: 2, slug: 'live-matrix', text: stripInlineMarkdown(doc.liveModule.heading) });
+}
+if (doc.pitfalls && doc.pitfalls.length > 0) {
+  headings.push({ depth: 2, slug: 'pitfalls', text: '常见认知误区与纠偏对照' });
+}
+if (doc.checklist) {
+  headings.push({ depth: 2, slug: 'checklist', text: stripInlineMarkdown(doc.checklist.title) });
+}
+if (childArticles.length > 0) {
+  headings.push({ depth: 2, slug: 'l3-articles', text: '关联三级深入长尾教程与专题文章' });
+}
+if (doc.clusterLinks && doc.clusterLinks.length > 0) {
+  headings.push({ depth: 2, slug: 'cluster-map', text: '专题集群内链与进阶延伸导航' });
+}
+
+const howToSteps = doc.sections.flatMap((s) => s.orderedSteps || []).slice(0, 8);
+const matchedBrand = doc.affiliateBrandId
+  ? ALL_BRANDS.find((b) => b.brandId === doc.affiliateBrandId)
+  : undefined;
+const matchedClient = doc.pillar === 'clients' ? getClientBySlug(doc.slug) : undefined;
+
+const defaultSources = doc.sources || [
+  '节点故障（jiedianguzhang.biz）技术诊断与选型规范',
+  '32 家机场品牌结构化数据库（2026-11 核对）',
+  '16 家原始测速截图档案（2026-07 至 2026-08）',
+];
+---
+
+<ArticleLayout
+  title={doc.title}
+  description={doc.description}
+  h1={doc.h1}
+  breadcrumbs={[
+    { name: pillarNav.title, href: pillarNav.href },
+    { name: doc.primaryKeyword, href: `/${doc.pillar}/${doc.slug}/` },
+  ]}
+  answer={doc.answer}
+  conditions={doc.conditions}
+  tag={`${pillarNav.title} · 二级专题`}
+  dataStatus={doc.dataStatus || (doc.showAffiliate ? 'partial' : 'measured')}
+  sources={defaultSources}
+  headings={headings}
+  faq={doc.faq}
+  howToSteps={howToSteps}
+  relatedLinks={doc.related.map((r) => ({ ...r, description: '关联二级/三级专题或诊断参考' }))}
+  canonicalPath={`/${doc.pillar}/${doc.slug}/`}
+>
+  {matchedClient && (
+    <div class="not-prose my-6 grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+      <div class="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="px-2 py-0.5 rounded bg-blue-50 text-blue-800 border border-blue-200 font-mono text-xs font-semibold">
+            {matchedClient.coreEngine}
+          </span>
+          <span class="px-2 py-0.5 rounded bg-white text-slate-700 border border-slate-200 font-mono text-xs">
+            {matchedClient.officialSourceType} · {matchedClient.pricingModel}
+          </span>
+        </div>
+        <div class="font-bold text-slate-900 pt-1">唯一官方下载与核验通道（{matchedClient.platforms.join(' / ')}）</div>
+        <p class="text-xs text-slate-600 leading-relaxed">{matchedClient.downloadNote}</p>
+        <a
+          href={matchedClient.officialUrl}
+          target="_blank"
+          rel="nofollow noopener"
+          class="inline-block text-xs font-mono text-blue-700 underline break-all"
+        >
+          {matchedClient.officialUrl}
+        </a>
+      </div>
+
+      <div class="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-2">
+        <div class="font-bold text-slate-900">兼容协议、格式支持与权限说明</div>
+        <p class="text-xs text-slate-700 leading-relaxed">
+          <strong>支持协议：</strong>{matchedClient.supportedProtocols.join(' · ')}
+        </p>
+        <p class="text-xs text-slate-700 leading-relaxed">
+          <strong>配置格式：</strong>{matchedClient.configFormats.join(' / ')}
+        </p>
+        <p class="text-xs text-slate-600 leading-relaxed">
+          <strong>系统权限：</strong>{matchedClient.systemPermissions}
+        </p>
+      </div>
+    </div>
+  )}
+
+  {doc.sections.map((sec, idx) => (
+    <section>
+      <h2 id={`sec-${idx + 1}`} set:html={renderInlineMarkdown(sec.heading)}></h2>
+      {sec.body.map((p) => <p set:html={renderInlineMarkdown(p)}></p>)}
+
+      {sec.bullets && sec.bullets.length > 0 && (
+        <ul>
+          {sec.bullets.map((b) => <li set:html={renderInlineMarkdown(b)}></li>)}
+        </ul>
+      )}
+
+      {sec.orderedSteps && sec.orderedSteps.length > 0 && (
+        <ol>
+          {sec.orderedSteps.map((st) => <li set:html={renderInlineMarkdown(st)}></li>)}
+        </ol>
+      )}
+
+      {sec.subheadings &&
+        sec.subheadings.map((sub, sIdx) => (
+          <div class="mt-5">
+            <h3 id={`sec-${idx + 1}-${sIdx + 1}`} set:html={renderInlineMarkdown(sub.title)}></h3>
+            {sub.body.map((p) => <p set:html={renderInlineMarkdown(p)}></p>)}
+            {sub.bullets && sub.bullets.length > 0 && (
+              <ul>
+                {sub.bullets.map((b) => <li set:html={renderInlineMarkdown(b)}></li>)}
+              </ul>
+            )}
+            {sub.ordered && sub.ordered.length > 0 && (
+              <ol>
+                {sub.ordered.map((o) => <li set:html={renderInlineMarkdown(o)}></li>)}
+              </ol>
+            )}
+            {sub.code && (
+              <pre class="rounded-xl bg-slate-900 text-slate-100 p-4 text-xs font-mono overflow-x-auto my-3"><code>{sub.code}</code></pre>
+            )}
+          </div>
+        ))}
+
+      {sec.table && (
+        <ComparisonTable caption={sec.table.caption} headers={sec.table.headers} rows={sec.table.rows} />
+      )}
+
+      {sec.callout && (
+        <div
+          class={`not-prose my-5 rounded-xl border p-4 text-sm leading-relaxed ${
+            sec.callout.tone === 'warn'
+              ? 'bg-amber-50 border-amber-200 text-amber-950'
+              : sec.callout.tone === 'tip'
+                ? 'bg-emerald-50 border-emerald-200 text-emerald-950'
+                : 'bg-blue-50 border-blue-200 text-blue-950'
+          }`}
+        >
+          <div class="font-bold mb-1" set:html={renderInlineMarkdown(sec.callout.title)}></div>
+          <p class="m-0" set:html={renderInlineMarkdown(sec.callout.text)}></p>
+        </div>
+      )}
+    </section>
+  ))}
+
+  {doc.liveModule && <TopicLiveModule spec={doc.liveModule} sectionId="live-matrix" />}
+
+  {doc.table && <ComparisonTable caption={doc.table.caption} headers={doc.table.headers} rows={doc.table.rows} />}
+
+  {doc.pitfalls && doc.pitfalls.length > 0 && (
+    <section class="mt-8">
+      <h2 id="pitfalls">常见认知误区与纠偏对照</h2>
+      <div class="not-prose grid grid-cols-1 md:grid-cols-2 gap-4 my-4">
+        {doc.pitfalls.map((pf) => (
+          <div class="rounded-xl border border-slate-200 bg-white p-4 space-y-2">
+            <div class="text-xs font-bold text-rose-700 bg-rose-50 border border-rose-200 inline-block px-2 py-0.5 rounded">
+              常见误区
+            </div>
+            <p class="text-sm font-semibold text-slate-900" set:html={renderInlineMarkdown(pf.myth)}></p>
+            <div class="text-xs font-bold text-emerald-700">实际工程与数据判断</div>
+            <p class="text-xs sm:text-sm text-slate-700 leading-relaxed" set:html={renderInlineMarkdown(pf.reality)}></p>
+          </div>
+        ))}
+      </div>
+    </section>
+  )}
+
+  {doc.checklist && (
+    <section class="mt-8">
+      <h2 id="checklist">{doc.checklist.title}</h2>
+      <div class="not-prose rounded-xl border border-slate-200 bg-slate-50 p-4 sm:p-5 my-4">
+        <ul class="space-y-2.5 text-sm text-slate-800">
+          {doc.checklist.items.map((item, i) => (
+            <li class="flex items-start gap-2.5">
+              <span class="shrink-0 w-5 h-5 rounded-full bg-slate-900 text-white text-xs font-mono flex items-center justify-center mt-0.5">
+                {i + 1}
+              </span>
+              <span class="leading-relaxed" set:html={renderInlineMarkdown(item)}></span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  {childArticles.length > 0 && (
+    <section class="mt-8">
+      <h2 id="l3-articles">关联三级深入长尾教程与专题文章</h2>
+      <div class="not-prose grid grid-cols-1 sm:grid-cols-2 gap-3 my-4">
+        {childArticles.map((art) => (
+          <a
+            href={art.href}
+            class="rounded-xl border border-blue-200 bg-blue-50/40 hover:bg-blue-50 hover:border-blue-400 p-4 transition-colors block"
+          >
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <span class="font-bold text-sm text-slate-900 leading-snug" set:html={renderInlineMarkdown(art.title)}></span>
+              <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-white text-blue-800 border border-blue-200 shrink-0">
+                {art.tag}
+              </span>
+            </div>
+            <p class="text-xs text-slate-600 leading-relaxed" set:html={renderInlineMarkdown(art.note)}></p>
+          </a>
+        ))}
+      </div>
+    </section>
+  )}
+
+  {doc.clusterLinks && doc.clusterLinks.length > 0 && (
+    <section class="mt-8">
+      <h2 id="cluster-map">专题集群内链与进阶延伸导航</h2>
+      <div class="not-prose space-y-4 my-4">
+        {doc.clusterLinks.map((grp) => (
+          <div class="rounded-xl border border-slate-200 bg-white p-4 space-y-3">
+            <div class="font-bold text-sm text-slate-900">{grp.groupName}</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              {grp.items.map((it) => (
+                <a
+                  href={it.href}
+                  class="rounded-lg border border-slate-200 hover:border-blue-400 hover:bg-blue-50/40 p-3 transition-colors block"
+                >
+                  <div class="flex items-center justify-between gap-2 mb-1">
+                    <span class="font-semibold text-sm text-slate-900">{it.title}</span>
+                    <span class="text-[11px] font-mono px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 shrink-0">
+                      {it.badge}
+                    </span>
+                  </div>
+                  <p class="text-xs text-slate-600 leading-snug" set:html={renderInlineMarkdown(it.note)}></p>
+                </a>
+              ))}
+            </div>
+            {grp.plannedL3 && grp.plannedL3.length > 0 && (
+              <div class="pt-2 border-t border-slate-100 text-xs text-slate-500">
+                <span class="font-semibold text-slate-700">后续集群待扩充三级长尾规划：</span>
+                <span set:html={renderInlineMarkdown(grp.plannedL3.join(' · '))} />（详见全站内容排期，未上线前不创建空壳链接）
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+    </section>
+  )}
+
+  {doc.showAffiliate && (
+    <div class="my-6">
+      <AffiliateDisclosure
+        brandId={matchedBrand?.brandId || 'guangsuyun'}
+        brandName={matchedBrand?.name || '光速云'}
+        ctaLabel={`查看${matchedBrand?.name || '光速云'}官网与档案`}
+        ctaPos={`topic-${doc.pillar}-${doc.slug}`}
+      />
+    </div>
+  )}
+</ArticleLayout>

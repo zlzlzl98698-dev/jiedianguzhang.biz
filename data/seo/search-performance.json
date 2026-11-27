@@ -1,0 +1,11 @@
+{
+  "generatedAt": "2026-11-26",
+  "status": "awaiting-gsc-bing-integration",
+  "note": "静态站上线初期尚未接入 Google Search Console、Bing Webmaster Tools 及站内搜索日志导出数据，严禁虚构曝光与点击数。",
+  "metrics": {
+    "impressions": null,
+    "clicks": null,
+    "ctr": null,
+    "avgPosition": null
+  }
+}

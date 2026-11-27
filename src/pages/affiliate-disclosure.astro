@@ -1,0 +1,17 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumb from '@/components/seo/Breadcrumb.astro';
+import { SITE } from '@/data/site';
+---
+
+<BaseLayout title="推广披露与商业利益说明" description="透明披露节点故障（jiedianguzhang.biz）的推广链接标注规则、第一推广梯队说明及佣金机制。">
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-10 prose-article">
+    <Breadcrumb items={[{ name: '推广披露', href: '/affiliate-disclosure/' }]} />
+    <h1 class="text-3xl font-bold text-slate-900 mb-4">推广披露与商业合作声明</h1>
+    <p>{SITE.affiliateDisclosure}</p>
+    <h2>1. 技术排障与商业推荐分离</h2>
+    <p>故障排查文档、客户端实体库与诊断向导优先服务于问题解决，不得将所有节点故障一律归因为需要购买新机场。只有在排查确认属于服务商持续异常或用户有备用需求时，才提供品牌比较参考入口。</p>
+    <h2>2. 展示顺序与客观排名区分</h2>
+    <p>本站首页与推荐列表中的「第一主推（光速云）」及「第一推广梯队（11家）」属于商业展示顺位，不代表经过统一跨周期实测后的客观排名第一。所有推广外链均统一添加 <code>target="_blank" rel="nofollow sponsored noopener"</code> 属性。</p>
+  </div>
+</BaseLayout>

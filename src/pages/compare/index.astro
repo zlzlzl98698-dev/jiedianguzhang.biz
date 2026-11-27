@@ -1,0 +1,105 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumb from '@/components/seo/Breadcrumb.astro';
+import BrandLogo from '@/components/BrandLogo.astro';
+import { getBrandBySlug } from '@/data/brands';
+import { ALL_COMPARISONS } from '@/data/compare';
+import { SITE } from '@/data/site';
+
+const schemas = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: '高价值机场品牌正面对决对比中心（2026）',
+    description:
+      '拒绝机械同模表格堆砌：聚焦 8 组真实用户最常纠结的机场对比决策（双轨 vs 专属端、单价倒挂、三协议 vs 专线、¥5 走量池 vs ¥25 主线）。',
+    url: `${SITE.url}/compare/`,
+  },
+];
+---
+
+<BaseLayout
+  title="8 组高价值机场品牌对比专题（2026）— 同口径价格、客户端与真实取舍横评"
+  description="面对价格相近或定位对立的机场不知道买哪家？汇总光速云 vs 飞猫云/二猫云/一翻云/小明Cloud、飞猫云 vs 星岛梦、微风 vs 灵猫、全球云 vs 唯兔云、隐形人 vs SOGO云 8 组真决策对比报告。"
+  structuredData={schemas}
+>
+  <div class="max-w-[1400px] mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-8">
+    <Breadcrumb items={[{ name: '品牌正面对决', href: '/compare/' }]} />
+
+    <header class="rounded-2xl bg-slate-900 text-white p-6 sm:p-10 space-y-4">
+      <div class="flex flex-wrap items-center gap-2 text-xs font-mono">
+        <span class="px-2.5 py-0.5 rounded bg-blue-600 text-white font-semibold">8 Curated Head-to-Head Guides</span>
+        <span class="px-2.5 py-0.5 rounded bg-slate-800 text-sky-300 border border-slate-700">同口径算账 · 零机械模板</span>
+      </div>
+      <h1 class="text-2xl sm:text-4xl font-bold tracking-tight leading-tight">
+        高价值机场品牌正面对决对比中心（2026）
+      </h1>
+      <p class="text-slate-300 text-sm sm:text-base max-w-4xl leading-relaxed">
+        不拿无意义的“两家空白小站”硬凑对比页。下面这 8 组对比均围绕实际采购中最真实、最常卡住钱包与客户端选型的核心矛盾展开——每一组均严格拉齐口径（按月真实支出、1× 倍率容量、第三方 Clash 订阅自由度、资料冲突项及对应独立评测直达）。
+      </p>
+      <div class="flex flex-wrap gap-3 pt-1">
+        <a href="/tools/brand-compare/" class="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs sm:text-sm font-semibold">
+          打开任意 32 家品牌自选交互同屏对比工具 →
+        </a>
+        <a href="/reviews/" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs sm:text-sm font-medium">
+          浏览 32 家品牌独立深度评测总库
+        </a>
+      </div>
+    </header>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+      {ALL_COMPARISONS.map((cmp) => {
+        const brandA = getBrandBySlug(cmp.brandASlug)!;
+        const brandB = getBrandBySlug(cmp.brandBSlug)!;
+        return (
+          <article class="rounded-2xl bg-white border border-slate-200 hover:border-blue-300 hover:shadow-md transition-all p-6 flex flex-col justify-between gap-5">
+            <div class="space-y-4">
+              <div class="flex items-center justify-between gap-2">
+                <span class="px-2.5 py-0.5 rounded bg-blue-50 text-blue-800 border border-blue-200 text-xs font-semibold">
+                  {cmp.badge}
+                </span>
+                <span class="text-xs font-mono text-slate-400">VS 对决专题</span>
+              </div>
+
+              <div class="flex items-center gap-3">
+                <div class="flex items-center gap-2">
+                  <BrandLogo name={brandA.name} logo={brandA.logo} accentColor={brandA.accentColor} size="sm" />
+                  <span class="font-bold text-slate-900">{brandA.name}</span>
+                </div>
+                <span class="text-xs font-mono font-bold text-slate-400 px-1.5 py-0.5 rounded bg-slate-100">VS</span>
+                <div class="flex items-center gap-2">
+                  <BrandLogo name={brandB.name} logo={brandB.logo} accentColor={brandB.accentColor} size="sm" />
+                  <span class="font-bold text-slate-900">{brandB.name}</span>
+                </div>
+              </div>
+
+              <h2 class="text-lg font-bold text-slate-900 leading-snug">
+                <a href={`/compare/${cmp.slug}/`} class="hover:text-blue-700 transition-colors">
+                  {cmp.h1}
+                </a>
+              </h2>
+
+              <p class="text-xs sm:text-sm text-slate-600 leading-relaxed line-clamp-3">
+                {cmp.description}
+              </p>
+            </div>
+
+            <div class="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <a
+                href={`/compare/${cmp.slug}/`}
+                class="font-bold text-blue-700 hover:text-blue-900 hover:underline"
+              >
+                查看完整对决结论 →
+              </a>
+              <div class="flex items-center gap-3 font-mono text-slate-500">
+                <a href={`/reviews/${brandA.slug}/`} class="hover:text-slate-900">{brandA.name}评测</a>
+                <span>·</span>
+                <a href={`/reviews/${brandB.slug}/`} class="hover:text-slate-900">{brandB.name}评测</a>
+              </div>
+            </div>
+          </article>
+        );
+      })}
+    </div>
+  </div>
+</BaseLayout>

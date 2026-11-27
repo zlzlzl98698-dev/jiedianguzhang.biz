@@ -1,0 +1,3755 @@
+{
+  "generatedAt": "2026-11-27",
+  "note": "所有搜索量、展现量及难度指标未直接接入真实 GSC/Bing 前一律标注为 unverified / 待接入，绝不编造虚构搜索指数。",
+  "totalTracked": 90,
+  "publishedCount": 23,
+  "plannedCount": 67,
+  "items": [
+    {
+      "keyword": "机场推荐看哪些指标",
+      "primaryKeyword": "机场推荐评估指标",
+      "secondaryKeywords": [
+        "选机场看什么",
+        "IEPL专线重要性",
+        "晚高峰丢包判断"
+      ],
+      "longTailQuestions": [
+        "挑选机场应该优先看延迟、节点数量还是晚高峰稳定性？",
+        "自研客户端机场与第三方通用订阅应该怎么选？"
+      ],
+      "searchIntent": "Commercial Investigation",
+      "audience": "准备选购第一家或更换主力机场的务实消费者",
+      "contentType": "knowledge",
+      "parentTopic": "/recommend/",
+      "parentCluster": "recommend-decision",
+      "targetUrl": "/recommend/how-to-pick-indicators/",
+      "articleTitle": "机场推荐应该看哪些核心指标？IEPL 权重、晚高峰丢包与并发边界评估指南",
+      "contentOutline": [
+        "直接选型结论",
+        "四大硬核指标拆解表（IEPL/晚高峰/协议/透明度）",
+        "为何节点总数多不等于更好用",
+        "同价位品牌三步横向筛法",
+        "光速云与同梯队实证入口对照"
+      ],
+      "existingUrl": "",
+      "relatedArticles": [
+        "/recommend/stable/",
+        "/recommend/reliable/",
+        "/network/how-to-verify-iepl-traceroute/",
+        "/reviews/guangsuyun/"
+      ],
+      "relatedBrands": [
+        "guangsuyun",
+        "feimao",
+        "xingdaomeng",
+        "yifan"
+      ],
+      "conversionIntent": "assist-brand-evaluation",
+      "contentPriority": "P0",
+      "contentStatus": "published",
+      "sourceRequirements": [
+        "ALL_BRANDS 真实参数表",
+        "speedtest-manifest.json 实测时间口径"
+      ],
+      "lastReviewedAt": "2026-11-27"
+    },
+    {
+      "keyword": "自研客户端机场适合新手吗",
+      "primaryKeyword": "自研专属客户端机场适合新手吗",
+      "secondaryKeywords": [
+        "专属客户端机场利弊",
+        "自研客户端与Clash对比",
+        "小白选机场"
+      ],
+      "longTailQuestions": [
+        "不懂安装 Clash Verge 和配规则的新手该买自研专属客户端吗？",
+        "自研客户端机场以后想换家用第三方软件有什么限制？"
+      ],
+      "searchIntent": "Comparison",
+      "audience": "零技术基础入门小白与看重后续灵活性犹豫者",
+      "contentType": "comparison",
+      "parentTopic": "/recommend/beginners/",
+      "parentCluster": "recommend-decision",
+      "targetUrl": "/recommend/proprietary-vs-third-party-beginners/",
+      "articleTitle": "自研专属客户端机场适合新手吗？操作门槛与后期迁移锁死代价深度比较",
+      "contentOutline": [
+        "核心对比定论",
+        "三类客户端支持生态架构表",
+        "新手便利度 vs 软路由/高敏排障牺牲",
+        "适合与不适合人群边界",
+        "代表品牌独立评测导流"
+      ],
+      "existingUrl": "",
+      "relatedArticles": [
+        "/recommend/beginners/",
+        "/brands/clients/",
+        "/reviews/feimao/",
+        "/reviews/yinxingren/",
+        "/reviews/guangsuyun/"
+      ],
+      "relatedBrands": [
+        "feimao",
+        "yinxingren",
+        "guangsuyun",
+        "sogo"
+      ],
+      "conversionIntent": "commercial-comparison",
+      "contentPriority": "P0",
+      "contentStatus": "published",
+      "sourceRequirements": [
+        "ALL_BRANDS subscriptionSupport 真实分类",
+        "第三方与自研生态限制清单"
+      ],
+      "lastReviewedAt": "2026-11-27"
+    },
+    {
+      "keyword": "20元以内月付机场对比",
+      "primaryKeyword": "10到20元月付机场怎么选",
+      "secondaryKeywords": [
+        "便宜大流量 vs 专线对比",
+        "低预算机场选型",
+        "20元月付门槛"
+      ],
+      "longTailQuestions": [
+        "10 元到 20 元以内月付机场有哪些选择条件？",
+        "¥5 大流量超售与 ¥25 轻量专线晚高峰差距究竟多大？"
+      ],
+      "searchIntent": "Commercial Investigation",
+      "audience": "预算控制在 10–25 元/月区间求稳的消费者",
+      "contentType": "pricing",
+      "parentTopic": "/pricing/cheap/",
+      "parentCluster": "pricing-budget",
+      "targetUrl": "/pricing/budget-vs-iepl-peak-hour-comparison/",
+      "articleTitle": "10–25 元月付机场怎么选？低价大流量与轻量级专线晚高峰成本及体验实证拆解",
+      "contentOutline": [
+        "预算选型直答结论",
+        "真实底层 IDC 带宽成本阶梯账",
+        "10–27 元门槛代表套餐跨牌实算表",
+        "不同月耗流量人群怎么花钱最不亏",
+        "关联评测与在线计算工具直达"
+      ],
+      "existingUrl": "",
+      "relatedArticles": [
+        "/pricing/cheap/",
+        "/pricing/monthly/",
+        "/tools/monthly-cost/",
+        "/tools/cost-per-gb/",
+        "/reviews/guangsuyun/",
+        "/reviews/weifeng/"
+      ],
+      "relatedBrands": [
+        "guangsuyun",
+        "weifeng",
+        "ermao",
+        "lingmao",
+        "xingdaomeng"
+      ],
+      "conversionIntent": "high-intent-commercial",
+      "contentPriority": "P0",
+      "contentStatus": "published",
+      "sourceRequirements": [
+        "ALL_BRANDS 真实套餐与优惠码折算",
+        "data-conflicts.json C-001/C-007/C-008 口径差异"
+      ],
+      "lastReviewedAt": "2026-11-27"
+    },
+    {
+      "keyword": "机场流量重置日和倍率计算",
+      "primaryKeyword": "机场流量计算与重置规则",
+      "secondaryKeywords": [
+        "100GB流量够用多久",
+        "按自然月重置与按购买日循环",
+        "月付和不限时哪个划算"
+      ],
+      "longTailQuestions": [
+        "100GB 流量看 1080p 和日常 AI 编程够用多久？",
+        "机场按自然月 1 号重置还是按买单日 30 天重置，搭配倍率怎么算真实可用？"
+      ],
+      "searchIntent": "Informational",
+      "audience": "精算月度流量预算、纠结买 150GB 月付还是不限时包的购买者",
+      "contentType": "pricing",
+      "parentTopic": "/pricing/billing-cycle/",
+      "parentCluster": "pricing-budget",
+      "targetUrl": "/pricing/traffic-reset-date-rules/",
+      "articleTitle": "100GB、300GB 还是不限时流量包？自然月/购买日重置周期与节点倍率真实消耗核算",
+      "contentOutline": [
+        "快速测算直答",
+        "日常不同用途真实每小时吃流量均值表",
+        "自然月 1 号清零 vs 买单日循环 30 天隐形陷阱",
+        "1x 与 2x/3x 倍率叠加月费折算案例",
+        "不限时包适合阈值及推荐入口"
+      ],
+      "existingUrl": "",
+      "relatedArticles": [
+        "/pricing/billing-cycle/",
+        "/pricing/non-expiring/",
+        "/tools/traffic-calculator/",
+        "/tools/multiplier-calculator/",
+        "/reviews/xingdaomeng/"
+      ],
+      "relatedBrands": [
+        "guangsuyun",
+        "xingdaomeng",
+        "weitu",
+        "quanqiu"
+      ],
+      "conversionIntent": "assist-plan-selection",
+      "contentPriority": "P0",
+      "contentStatus": "published",
+      "sourceRequirements": [
+        "ALL_BRANDS 真实计费周期与永久流量包明细",
+        "站内流量与倍率计算规则"
+      ],
+      "lastReviewedAt": "2026-11-27"
+    },
+    {
+      "keyword": "判断机场官网真伪与冲突记录",
+      "primaryKeyword": "如何判断机场官网是否真实及运营时间核实",
+      "secondaryKeywords": [
+        "假冒机场官网识别",
+        "机场优惠码无效怎么办",
+        "品牌数据冲突解读"
+      ],
+      "longTailQuestions": [
+        "搜索出来的机场官网有好几个域名，如何核实哪一个才是正牌真网站？",
+        "同一家品牌不同页面优惠码不一样或者用不了怎么核实？"
+      ],
+      "searchIntent": "Commercial Investigation",
+      "audience": "准备注册付费前对网址真伪、推广链接异常和冲突口径心存疑虑的用户",
+      "contentType": "risk",
+      "parentTopic": "/brands/official-links/",
+      "parentCluster": "brands-audit",
+      "targetUrl": "/brands/verify-official-site-and-conflicts/",
+      "articleTitle": "如何判断机场官网真伪、核实运营时间并看懂 16 项品牌数据冲突（含优惠码验证实操）？",
+      "contentOutline": [
+        "验真直答核心五要素",
+        "真官网 vs 高仿钓鱼/格式异常链接对照",
+        "本站 16 项透明冲突记录（C-001 至 C-016）实证读法",
+        "优惠码无法使用三大高频实情及验证姿势",
+        "防失联永久保存与品牌库导流"
+      ],
+      "existingUrl": "",
+      "relatedArticles": [
+        "/brands/official-links/",
+        "/brands/fault-records/",
+        "/brands/coupons/",
+        "/risks/brand-history/",
+        "/brands/guangsuyun/"
+      ],
+      "relatedBrands": [
+        "guangsuyun",
+        "yunjiexian",
+        "huanqiuti",
+        "liulianyun",
+        "firefly"
+      ],
+      "conversionIntent": "safe-onboarding",
+      "contentPriority": "P0",
+      "contentStatus": "published",
+      "sourceRequirements": [
+        "data-conflicts.json 16 条真实冲突台账",
+        "ALL_BRANDS affiliateStatus 记录"
+      ],
+      "lastReviewedAt": "2026-11-27"
+    },
+    {
+      "keyword": "机场测速缺少或重复数据审计",
+      "primaryKeyword": "品牌资料缺少测速或测速冲突怎么看",
+      "secondaryKeywords": [
+        "如何看懂机场深度评测",
+        "10-19测速重复核查",
+        "截图日期推断说明"
+      ],
+      "longTailQuestions": [
+        "部分品牌资料缺少独立测速截图或出现与同行一模一样的测速数值可信吗？",
+        "如何阅读一篇不吹不黑的客观机场深度评测报告？"
+      ],
+      "searchIntent": "Informational",
+      "audience": "高警惕度决策用户与深入研究品牌技术评测方法的读者",
+      "contentType": "knowledge",
+      "parentTopic": "/brands/fault-records/",
+      "parentCluster": "brands-audit",
+      "targetUrl": "/brands/speedtest-anomaly-audit-2026/",
+      "articleTitle": "品牌资料缺少晚高峰测速或存在跨站重复数据怎么判读？2026 测速证据审校指南",
+      "contentOutline": [
+        "评测判读直答标准",
+        "四大证据可信度等级（measured / vendor / pending / historical）",
+        "2026-08-11 同批 16 品牌快照特征与 date-inferred 说明",
+        "C-003 跨品牌相同数值待复核审计实例",
+        "实测完整品牌与缺失品牌选型边界"
+      ],
+      "existingUrl": "",
+      "relatedArticles": [
+        "/brands/fault-records/",
+        "/brands/reviews/",
+        "/network/speedtest/",
+        "/reviews/guangsuyun/",
+        "/reviews/xiaoming/",
+        "/reviews/kexin/"
+      ],
+      "relatedBrands": [
+        "guangsuyun",
+        "xiaoming",
+        "kexin",
+        "jilian",
+        "sujie"
+      ],
+      "conversionIntent": "trust-and-evaluation",
+      "contentPriority": "P0",
+      "contentStatus": "published",
+      "sourceRequirements": [
+        "speedtest-manifest.json 完整字段",
+        "data-conflicts.json C-003 & C-016"
+      ],
+      "lastReviewedAt": "2026-11-27"
+    },
+    {
+      "keyword": "VPN协议与代理协议对比",
+      "primaryKeyword": "VPN 协议与代理协议区别对比",
+      "secondaryKeywords": [
+        "WireGuard 与 Shadowsocks 区别",
+        "OpenVPN 慢的原因",
+        "VLESS Reality 和 VPN"
+      ],
+      "longTailQuestions": [
+        "传统 WireGuard / OpenVPN 和现代代理常用 Shadowsocks / VLESS Reality / Hysteria 2 有什么核心差异？",
+        "为什么普通 VPN 协议在国内家用宽带非常容易被限速断连？"
+      ],
+      "searchIntent": "Informational",
+      "audience": "纠结购买欧美知名商业 VPN 还是使用现代分流代理机场的用户",
+      "contentType": "comparison",
+      "parentTopic": "/vpn/vpn-vs-proxy/",
+      "parentCluster": "vpn-tech",
+      "targetUrl": "/vpn/vpn-protocol-differences-guide/",
+      "articleTitle": "WireGuard、OpenVPN 还是 VLESS Reality / Shadowsocks？VPN 协议与现代代理协议全面区别解析",
+      "contentOutline": [
+        "核心选型与机理结论",
+        "五大协议底层握手、特征暴露与抗阻塞对照表",
+        "为何全局加密 VPN 在跨境直连环境下更易遭特征截断",
+        "多场景（内网组网 vs 跨境冲浪 vs 游戏）最优归属",
+        "客户端矩阵入口与推荐路径"
+      ],
+      "existingUrl": "",
+      "relatedArticles": [
+        "/vpn/vpn-vs-proxy/",
+        "/vpn/security-privacy/",
+        "/clients/",
+        "/guides/tun-mode/"
+      ],
+      "relatedBrands": [
+        "guangsuyun",
+        "yifan"
+      ],
+      "conversionIntent": "educate-and-route",
+      "contentPriority": "P0",
+      "contentStatus": "published",
+      "sourceRequirements": [
+        "WireGuard/OpenVPN vs AEAD/Reality/Hy2 客观协议原理"
+      ],
+      "lastReviewedAt": "2026-11-27"
+    },
+    {
+      "keyword": "VPN与游戏加速器能否同时运行",
+      "primaryKeyword": "VPN 代理客户端和游戏加速器能同时开吗",
+      "secondaryKeywords": [
+        "VPN 和游戏加速器区别",
+        "代理冲突导致断网",
+        "路由器互抢路由"
+      ],
+      "longTailQuestions": [
+        "开着代理软件同时再开 UU / 雷神等游戏加速器为什么电脑瞬间全断网？",
+        "打外服游戏到底需要买游戏加速器还是机场开 TUN 模式就够了？"
+      ],
+      "searchIntent": "Troubleshooting",
+      "audience": "既玩海外游戏又需要日常刷网页用 AI 的双栖 PC/主机玩家",
+      "contentType": "troubleshooting",
+      "parentTopic": "/vpn/game-accelerator/",
+      "parentCluster": "vpn-tech",
+      "targetUrl": "/vpn/vpn-and-game-accelerator-coexistence/",
+      "articleTitle": "VPN / 代理客户端与游戏加速器有何本质区别？两者为何不能随便同开与正确隔离切换方案",
+      "contentOutline": [
+        "直答：不能同时全开抢默认路由表",
+        "技术目标对比：UDP NAT 帧率优化 vs 多域名代理分流",
+        "同时启用引发系统代理与虚拟驱动死锁机制",
+        "双用玩家正确隔离切换与清理方法",
+        "关联排障入口"
+      ],
+      "existingUrl": "",
+      "relatedArticles": [
+        "/vpn/game-accelerator/",
+        "/troubleshooting/tun-mode-failed/",
+        "/troubleshooting/system-proxy-conflict/",
+        "/guides/tun-mode/"
+      ],
+      "relatedBrands": [
+        "guangsuyun"
+      ],
+      "conversionIntent": "troubleshoot-coexistence",
+      "contentPriority": "P0",
+      "contentStatus": "published",
+      "sourceRequirements": [
+        "Windows Wintun 与第三方驱动冲突模型"
+      ],
+      "lastReviewedAt": "2026-11-27"
+    },
+    {
+      "keyword": "Clash Verge Rev 安装配置与TUN教程",
+      "primaryKeyword": "Clash Verge Rev 安装导入订阅及 TUN 模式设置",
+      "secondaryKeywords": [
+        "Clash Verge Rev 怎么用",
+        "Clash Verge Service 模式",
+        "Clash Verge 新手设置"
+      ],
+      "longTailQuestions": [
+        "2026 年 Windows 和 macOS 安装正版 Clash Verge Rev 选哪个文件名下载？",
+        "Clash Verge Rev 导入机场订阅并开启 TUN 模式总弹报错怎么一步设对？"
+      ],
+      "searchIntent": "How-to",
+      "audience": "刚告别停更 CFW 或第一次在电脑装机的新老用户",
+      "contentType": "tutorial",
+      "parentTopic": "/clients/clash-verge-rev/",
+      "parentCluster": "clients-desktop",
+      "targetUrl": "/clients/clash-verge-rev-setup-and-tun/",
+      "articleTitle": "Clash Verge Rev 从零完整上手实操：官方 GitHub 下载核验、订阅导入与 TUN 服务模式精准配置",
+      "contentOutline": [
+        "适用系统与快速上手摘要",
+        "官方仓防骗下载文件名与架构对照表",
+        "4步完整安装、复制导入与开启系统代理实操",
+        "Service Mode 提权激活与开启 Mixed TUN 模式步骤",
+        "三大高频常见误区与失败排错互链"
+      ],
+      "existingUrl": "",
+      "relatedArticles": [
+        "/clients/clash-verge-rev/",
+        "/troubleshooting/clash-verge/",
+        "/troubleshooting/tun-mode-failed/",
+        "/guides/clash-config/"
+      ],
+      "relatedBrands": [
+        "guangsuyun",
+        "ermao",
+        "weifeng"
+      ],
+      "conversionIntent": "tutorial-enablement",
+      "contentPriority": "P0",
+      "contentStatus": "published",
+      "sourceRequirements": [
+        "ALL_CLIENTS clash-verge-rev 实测配置资料"
+      ],
+      "lastReviewedAt": "2026-11-27"
+    },
+    {
+      "keyword": "FlClash 与 Clash Verge Rev 区别",
+      "primaryKeyword": "FlClash 和 Clash Verge Rev 怎么选对比",
+      "secondaryKeywords": [
+        "FlClash 优缺点",
+        "桌面端轻量 Clash 对比",
+        "Flutter vs Tauri 客户端"
+      ],
+      "longTailQuestions": [
+        "FlClash 和 Clash Verge Rev 同用 Mihomo 核心，日常使用差在哪里？",
+        "精简版 Win 电脑缺 WebView2 白屏应该直接改用 FlClash 吗？"
+      ],
+      "searchIntent": "Comparison",
+      "audience": "在多款主流现代开源桌面与跨平台客户端间做选择的电脑手机用户",
+      "contentType": "comparison",
+      "parentTopic": "/clients/flclash/",
+      "parentCluster": "clients-desktop",
+      "targetUrl": "/clients/flclash-vs-clash-verge-comparison/",
+      "articleTitle": "FlClash 与 Clash Verge Rev 深度对比：框架渲染、WebView2 依赖、WebDAV 同步与脚本定制权衡",
+      "contentOutline": [
+        "核心对比一句话定论",
+        "核心架构与跨平台特性同口径对照表",
+        "高级覆写脚本 (`Global Script`) 与简洁同步各有千秋",
+        "什么人群建议挑 Verge Rev / 什么设备强烈首选 FlClash",
+        "两款官网指南入口"
+      ],
+      "existingUrl": "",
+      "relatedArticles": [
+        "/clients/flclash/",
+        "/clients/clash-verge-rev/",
+        "/troubleshooting/client-wont-start/",
+        "/guides/multi-device/"
+      ],
+      "relatedBrands": [
+        "guangsuyun",
+        "weitu",
+        "xingdaomeng"
+      ],
+      "conversionIntent": "client-selection",
+      "contentPriority": "P0",
+      "contentStatus": "published",
+      "sourceRequirements": [
+        "ALL_CLIENTS flclash 与 clash-verge-rev 实录参数"
+      ],
+      "lastReviewedAt": "2026-11-27"
+    },
+    {
+      "keyword": "ChatGPT 网页打不开但App可用",
+      "primaryKeyword": "ChatGPT 无法访问或提示地区不支持及网页端与App端差异",
+      "secondaryKeywords": [
+        "ChatGPT Access Denied 怎么解",
+        "ChatGPT 节点地区选择",
+        "OpenAI 封控机制"
+      ],
+      "longTailQuestions": [
+        "为什么同一个机场节点在手机 ChatGPT App 能对话，电脑网页端却一直报错 403 / Access Denied？",
+        "香港节点到底能不能稳定使用 ChatGPT 和 OpenAI 接口？"
+      ],
+      "searchIntent": "Troubleshooting",
+      "audience": "每天用 ChatGPT 却频繁撞到网页阻断或地区不支持提醒的 AI 用户",
+      "contentType": "troubleshooting",
+      "parentTopic": "/services/chatgpt/",
+      "parentCluster": "services-ai",
+      "targetUrl": "/services/chatgpt-web-vs-app-ip-policy/",
+      "articleTitle": "ChatGPT 提示地区不支持或 App 可用而网页端报错 Access Denied？IP 风控分层与节点切换实操",
+      "contentOutline": [
+        "问题核心直答",
+        "ChatGPT 网页端 Cloudflare WAF vs App 端 API 策略差异表",
+        "为何香港节点（仅极少数特配 app）在网页端长期受限（结合光速云 08-19 实测注解）",
+        "5步从浏览器清 Cache 到挑美/日/新纯净出口排障流",
+        "支持 AI 的规范品牌实测参考"
+      ],
+      "existingUrl": "",
+      "relatedArticles": [
+        "/services/chatgpt/",
+        "/services/chatgpt-network-error/",
+        "/services/claude/",
+        "/reviews/guangsuyun/"
+      ],
+      "relatedBrands": [
+        "guangsuyun",
+        "yifan",
+        "quanqiu",
+        "feimao"
+      ],
+      "conversionIntent": "solve-and-upgrade",
+      "contentPriority": "P0",
+      "contentStatus": "published",
+      "sourceRequirements": [
+        "guangsuyun 08-19 截图实测「仅APP(HK)」证据",
+        "OpenAI 官方支持区域规则"
+      ],
+      "lastReviewedAt": "2026-11-27"
+    },
+    {
+      "keyword": "Netflix 原创剧和地区非自制剧区别",
+      "primaryKeyword": "Netflix 解锁自制剧和全解锁地区内容差异排查",
+      "secondaryKeywords": [
+        "奈飞搜不到非自制片原因",
+        "Netflix 仅看自制剧",
+        "流媒体 DNS 解锁原理"
+      ],
+      "longTailQuestions": [
+        "连着机场打开 Netflix 能登录看《怪奇物语》但搜索不到热门日剧动漫或版权电影，是怎么回事？",
+        "Netflix 页面弹出 Error M7111-5059 检测到代理该如何切换验证？"
+      ],
+      "searchIntent": "Troubleshooting",
+      "audience": "发现流媒体内容残缺或弹出代理检测提示的观影用户",
+      "contentType": "troubleshooting",
+      "parentTopic": "/services/netflix/",
+      "parentCluster": "services-streaming",
+      "targetUrl": "/services/netflix-original-vs-regional-unlock/",
+      "articleTitle": "Netflix 只能看自制剧却搜不到地区热门版权片？两层封锁机理拆解与正确检验法",
+      "contentOutline": [
+        "直接原因定性",
+        "Netflix 三阶 IP 状态矩阵（自制兜底 vs 地区全解 vs 代理封杀）",
+        "5秒测试法：用代表性非自制片辨真伪（附地区账号边界条件）",
+        "切换稳定单编号静态区域节点防止跳 IP 触发账号封屏",
+        "流媒体可用性数据库入口"
+      ],
+      "existingUrl": "",
+      "relatedArticles": [
+        "/services/netflix/",
+        "/services/streaming-compatibility/",
+        "/services/disney-plus/",
+        "/network/native-ip/"
+      ],
+      "relatedBrands": [
+        "guangsuyun",
+        "quanqiu",
+        "weitu",
+        "xingdaomeng"
+      ],
+      "conversionIntent": "solve-and-evaluate",
+      "contentPriority": "P0",
+      "contentStatus": "published",
+      "sourceRequirements": [
+        "ServiceAvailability 条件披露规范",
+        "原生 IP 与双 ISP/DNS 落地差异"
+      ],
+      "lastReviewedAt": "2026-11-27"
+    },
+    {
+      "keyword": "IEPL与IPLC真实性判断",
+      "primaryKeyword": "如何验证机场是不是真 IEPL / IPLC 专线",
+      "secondaryKeywords": [
+        "IEPL 和 IPLC 区别",
+        "假专线识别方法",
+        "晚高峰 traceroute 验证"
+      ],
+      "longTailQuestions": [
+        "市面上 5 元 8 元都敢宣传“全 IEPL 专线”，普通用户不用专业设备怎么识别真假？",
+        "IEPL 和 IPLC 在民用机场实际延迟与晚高峰稳定性上究竟差多少？"
+      ],
+      "searchIntent": "Informational",
+      "audience": "不想交“伪专线贴牌”智商税、想学会自己甄别真线路成色的用户",
+      "contentType": "knowledge",
+      "parentTopic": "/network/iepl/",
+      "parentCluster": "network-lines",
+      "targetUrl": "/network/how-to-verify-iepl-traceroute/",
+      "articleTitle": "IEPL 与 IPLC 有何本质区别？一文教普通用户从晚高峰曲线、价格底线与路由特征辨别真伪专线",
+      "contentOutline": [
+        "清晰定义与核辨直答",
+        "IEPL vs IPLC vs BGP 中转 vs 直连 4维技术/成本基准表",
+        "四大低成本民间辨伪实操法（晚9点拉流/入口Ping方差/成本逻辑线/协议包头特征）",
+        "警惕不合商用底价的文字游戏案例",
+        "线路对比与专线代表品牌评测入口"
+      ],
+      "existingUrl": "",
+      "relatedArticles": [
+        "/network/iepl/",
+        "/network/iplc/",
+        "/troubleshooting/peak-hour-congestion/",
+        "/reviews/guangsuyun/"
+      ],
+      "relatedBrands": [
+        "guangsuyun",
+        "weifeng",
+        "ermao",
+        "lingmao"
+      ],
+      "conversionIntent": "quality-education",
+      "contentPriority": "P0",
+      "contentStatus": "published",
+      "sourceRequirements": [
+        "IEPL/IPLC 商用成本常识与站点线路分类定义"
+      ],
+      "lastReviewedAt": "2026-11-27"
+    },
+    {
+      "keyword": "软路由CPU加密性能瓶颈",
+      "primaryKeyword": "千兆宽带挂软路由代理只有几十兆怎么查 CPU 瓶颈",
+      "secondaryKeywords": [
+        "路由器性能跑不满代理速度",
+        "硬路由 vs X86 软路由跑满",
+        "AES/ChaCha20 加密开销"
+      ],
+      "longTailQuestions": [
+        "家里拉了 1000M 宽带，怎么把代理放进路由器里测速永远停在 50–90Mbps 且界面极卡？",
+        "家用软路由需要多强的 CPU 才能带起百兆甚至千兆现代加密协议？"
+      ],
+      "searchIntent": "Troubleshooting",
+      "audience": "全屋挂载 OpenClash/PassWall2 却遭遇莫名网速暴降发烫的家庭路由器玩家",
+      "contentType": "troubleshooting",
+      "parentTopic": "/network/speedtest/",
+      "parentCluster": "network-telemetry",
+      "targetUrl": "/network/router-cpu-throughput-bottleneck/",
+      "articleTitle": "千兆宽带挂路由器代理只剩 50Mbps？软硬路由 CPU 单核加密加解密瓶颈实测原理与化解方法",
+      "contentOutline": [
+        "一秒定位是否死在路由器 CPU",
+        "常见路由器芯片架构（MIPS / 弱ARM / 现代ARM AES硬件加速 / N100 X86）加密上限规律",
+        "为什么跑现代 VLESS/Reality/Hy2 比老 SS 更吃算力与内存",
+        "不花大钱换设备时的四步轻量化降载实操",
+        "OpenWrt 专项与终端直连解耦建议"
+      ],
+      "existingUrl": "",
+      "relatedArticles": [
+        "/clients/openwrt/",
+        "/troubleshooting/slow-speed/",
+        "/guides/mihomo-guide/",
+        "/guides/multi-device/"
+      ],
+      "relatedBrands": [
+        "guangsuyun"
+      ],
+      "conversionIntent": "technical-troubleshooting",
+      "contentPriority": "P0",
+      "contentStatus": "published",
+      "sourceRequirements": [
+        "AES-NI / ARMv8 Crypto 硬件指令与代理核心加密开销工程常识"
+      ],
+      "lastReviewedAt": "2026-11-27"
+    },
+    {
+      "keyword": "Fake-IP filter 完整配置",
+      "primaryKeyword": "Clash Fake-IP 国内网站或内网失联的 fake-ip-filter 最佳配置",
+      "secondaryKeywords": [
+        "Mihomo fake-ip-filter 列表",
+        "Fake-IP 导致微信银行卡顿",
+        "Fake-IP 内网 NAS"
+      ],
+      "longTailQuestions": [
+        "开 Clash Fake-IP 模式后家里 NAS、公司内网域、甚至部分国产软件老是连接不上怎么加例外名单？",
+        "一份精简高兼容的 `fake-ip-filter` 清单应该放哪些核心域名？"
+      ],
+      "searchIntent": "How-to",
+      "audience": "使用 Clash Verge Rev、FlClash、OpenClash 开启 TUN + Fake-IP 的进阶及办公用户",
+      "contentType": "tutorial",
+      "parentTopic": "/guides/mihomo-guide/",
+      "parentCluster": "guides-advanced",
+      "targetUrl": "/guides/fake-ip-filter-best-practices/",
+      "articleTitle": "Clash / Mihomo 开启 Fake-IP 后内网、微信与部分服务失效？权威 `fake-ip-filter` 必加清单与配置实操",
+      "contentOutline": [
+        "核心配置原理直答",
+        "Fake-IP 为什么会干扰网络连通探测/STUN/局域网机器",
+        "五大必加排除类别与可直接复制 YAML 片段实例",
+        "如何在 Clash Verge Rev 通过 Global Merge 无损叠加",
+        "验证生效方法与常见规则冲突排查"
+      ],
+      "existingUrl": "",
+      "relatedArticles": [
+        "/guides/mihomo-guide/",
+        "/guides/clash-config/",
+        "/troubleshooting/dns-error/",
+        "/guides/tun-mode/"
+      ],
+      "relatedBrands": [
+        "guangsuyun"
+      ],
+      "conversionIntent": "advanced-retention",
+      "contentPriority": "P0",
+      "contentStatus": "published",
+      "sourceRequirements": [
+        "MetaCubeX/mihomo 官方 fake-ip-filter 规范参数"
+      ],
+      "lastReviewedAt": "2026-11-27"
+    },
+    {
+      "keyword": "Clash Verge 双机场自动切换备用模板",
+      "primaryKeyword": "Clash 双机场备用自动故障转移 fallback YAML 教程",
+      "secondaryKeywords": [
+        "主副机场自动切换",
+        "Clash fallback 分组配置",
+        "防止主力机场半夜断网"
+      ],
+      "longTailQuestions": [
+        "买了主力专线机场加上一个不限时备用包，怎么在 Clash Verge Rev 里设置主力挂掉时自动秒切备用？",
+        "自动 `fallback` 组和手动切换分组有什么细节区别、会不会平白偷耗光备用包流量？"
+      ],
+      "searchIntent": "How-to",
+      "audience": "对不断网要求极高、同时配置了主用月付和备用不限时包的远程办公者",
+      "contentType": "tutorial",
+      "parentTopic": "/recommend/backup/",
+      "parentCluster": "guides-advanced",
+      "targetUrl": "/guides/clash-dual-airport-fallback-yaml/",
+      "articleTitle": "主副双机场不断网自动兜底：Clash Verge Rev 配置 `fallback` 自动故障转移完整安全模板（免三方转换）",
+      "contentOutline": [
+        "双机场防断网方案结论",
+        "为什么坚决不要拿两条付费链接去网上公共网站转换合并",
+        "利用本地内置规则覆写 / `proxy-providers` 汇聚主副安全架构",
+        "实测控制：如何设长间隔健康探针以防止误判切换烧光不限时备用包",
+        "推荐异构主副搭配指南"
+      ],
+      "existingUrl": "",
+      "relatedArticles": [
+        "/recommend/backup/",
+        "/risks/backup-selection/",
+        "/risks/subscription-leak/",
+        "/guides/clash-config/"
+      ],
+      "relatedBrands": [
+        "guangsuyun",
+        "xingdaomeng",
+        "ermao"
+      ],
+      "conversionIntent": "dual-airport-conversion",
+      "contentPriority": "P0",
+      "contentStatus": "published",
+      "sourceRequirements": [
+        "Mihomo proxy-providers & fallback 官方参数语法"
+      ],
+      "lastReviewedAt": "2026-11-27"
+    },
+    {
+      "keyword": "Clash Verge 连接故障",
+      "primaryKeyword": "Clash Verge 连接故障",
+      "secondaryKeywords": [
+        "Clash Verge Rev 不能用",
+        "Clash Verge 服务模式安装报错",
+        "Clash Verge 覆写报错"
+      ],
+      "longTailQuestions": [
+        "Clash Verge Rev 开了系统代理依然上不了谷歌怎么办？",
+        "Clash Verge Service 模式点安装报错或变红如何无损抢修？"
+      ],
+      "searchIntent": "Troubleshooting",
+      "audience": "Windows/macOS/Linux 使用 Clash Verge Rev 遭遇异常的桌面用户",
+      "contentType": "troubleshooting",
+      "parentTopic": "/clients/clash-verge-rev/",
+      "parentCluster": "troubleshooting-clients",
+      "targetUrl": "/troubleshooting/clash-verge/",
+      "articleTitle": "Clash Verge Rev 连接故障全解：系统代理 7897 端口错配、Service 模式失败与全局脚本崩坏处理",
+      "contentOutline": [
+        "直接排障总表",
+        "系统代理接管 vs TUN Service 两大核心分支定位",
+        "手改 Global Script 触发启动白屏/解析红框快速隔离救援",
+        "多软件抢端口/杀软隔离核目录标准解决法",
+        "关联底层排错导航"
+      ],
+      "existingUrl": "/troubleshooting/clash-verge/",
+      "relatedArticles": [
+        "/clients/clash-verge-rev/",
+        "/troubleshooting/tun-mode-failed/",
+        "/troubleshooting/system-proxy-conflict/",
+        "/troubleshooting/port-conflict/"
+      ],
+      "relatedBrands": [
+        "guangsuyun"
+      ],
+      "conversionIntent": "troubleshooting-support",
+      "contentPriority": "P0",
+      "contentStatus": "published",
+      "sourceRequirements": [
+        "src/content/troubleshooting/clash-verge.md 升级扩容"
+      ],
+      "lastReviewedAt": "2026-11-27"
+    },
+    {
+      "keyword": "节点超时",
+      "primaryKeyword": "节点超时",
+      "secondaryKeywords": [
+        "代理节点超时",
+        "Clash 节点 timeout",
+        "为什么单/多节点一直超时"
+      ],
+      "longTailQuestions": [
+        "节点测速超时和真正访问网页卡死超时有什么本质差异？",
+        "怎么用几分钟快速分辨节点超时出在本地路由器还是远端节点线路？"
+      ],
+      "searchIntent": "Troubleshooting",
+      "audience": "高频搜索“节点超时怎么办”试图区分是本地设置坏还是节点挂了的通用读者",
+      "contentType": "troubleshooting",
+      "parentTopic": "/troubleshooting/all-nodes-timeout/",
+      "parentCluster": "troubleshooting-connectivity",
+      "targetUrl": "/troubleshooting/node-timeout/",
+      "articleTitle": "节点超时（Node Timeout）全景排障指南：延迟测速超时、真实建联中断与三层边界切分",
+      "contentOutline": [
+        "超时现象一句话界定",
+        "三大常见超时阶段（本地出门前/跨省传输中/海外落地尾端）对照",
+        "3分钟跨端对照实测步进（手机热点 vs 命令行指定端口）",
+        "高频诱因对症调优（时钟、IPv6、QUIC阻断与冷门编号切换）",
+        "何时应考虑补充备用线路"
+      ],
+      "existingUrl": "/troubleshooting/node-timeout/",
+      "relatedArticles": [
+        "/troubleshooting/all-nodes-timeout/",
+        "/troubleshooting/single-node-timeout/",
+        "/troubleshooting/connection-timeout/",
+        "/diagnose/"
+      ],
+      "relatedBrands": [
+        "guangsuyun"
+      ],
+      "conversionIntent": "troubleshooting-assist",
+      "contentPriority": "P0",
+      "contentStatus": "published",
+      "sourceRequirements": [
+        "src/content/troubleshooting/node-timeout.md 升级扩容"
+      ],
+      "lastReviewedAt": "2026-11-27"
+    },
+    {
+      "keyword": "订阅返回 HTTP 200 但内容为空",
+      "primaryKeyword": "订阅返回 HTTP 200 但内容为零",
+      "secondaryKeywords": [
+        "更新订阅成功但没节点",
+        "订阅只有两行到期提示",
+        "Clash 解析 0 节点"
+      ],
+      "longTailQuestions": [
+        "点更新订阅明明提示成功返回 200 OK，打开节点列表为什么全是空的或只剩到期字样？",
+        "老旧 Clash for Windows 导入新版 Reality/Hy2 节点全变空怎么解决？"
+      ],
+      "searchIntent": "Troubleshooting",
+      "audience": "在订阅导入环节遇到成功返回空内容而摸不着头脑的用户",
+      "contentType": "troubleshooting",
+      "parentTopic": "/troubleshooting/subscription-empty/",
+      "parentCluster": "troubleshooting-subscription",
+      "targetUrl": "/troubleshooting/subscription-http-200-empty/",
+      "articleTitle": "订阅返回 HTTP 200 OK 但节点数为零怎么办？账号空状态、格式错位与老端静默弃节点全破",
+      "contentOutline": [
+        "200 空包直接结论",
+        "为什么服务端故意下发“仅含文字行的合法空 YAML”",
+        "格式张冠李戴（Base64 vs YAML vs JSON）检查对比",
+        "停更老客户端静默跳过 Hysteria 2/VLESS-Reality 的真实代码逻辑",
+        "三步无痕浏览器查包验证与对应解救"
+      ],
+      "existingUrl": "/troubleshooting/subscription-http-200-empty/",
+      "relatedArticles": [
+        "/troubleshooting/subscription-empty/",
+        "/troubleshooting/subscription-failed/",
+        "/guides/client-upgrade/",
+        "/guides/subscription-setup/"
+      ],
+      "relatedBrands": [
+        "guangsuyun",
+        "yifan"
+      ],
+      "conversionIntent": "troubleshooting-enablement",
+      "contentPriority": "P0",
+      "contentStatus": "published",
+      "sourceRequirements": [
+        "src/content/troubleshooting/subscription-http-200-empty.md 升级扩容"
+      ],
+      "lastReviewedAt": "2026-11-27"
+    },
+    {
+      "keyword": "Windows 11 时间不同步 节点超时",
+      "primaryKeyword": "Windows 11 休眠唤醒后时钟漂移导致节点全部超时修复",
+      "secondaryKeywords": [
+        "Win11 时钟差8小时节点连不上",
+        "双系统时间错位代理超时",
+        "w32tm 同步命令"
+      ],
+      "longTailQuestions": [
+        "电脑安装 Windows 和 Linux 双系统每次重启差 8 小时导致所有节点超时怎么永久根治？",
+        "为什么电脑只要慢了两分钟所有 VMess 和 TLS 节点就集体连不上？"
+      ],
+      "searchIntent": "Troubleshooting",
+      "audience": "遭遇系统时钟同步错误引发莫名全局超时的 Windows 10/11 桌面与双系统用户",
+      "contentType": "troubleshooting",
+      "parentTopic": "/troubleshooting/all-nodes-timeout/",
+      "parentCluster": "troubleshooting-connectivity",
+      "targetUrl": "/troubleshooting/win11-clock-sync-fix/",
+      "articleTitle": "Windows 11 休眠与双系统切换导致时钟错位全节点超时？±90 秒密码约束与永久同步修复实操",
+      "contentOutline": [
+        "核心直接修复方案",
+        "为什么 90 秒时间差会一刀斩断全部加密节点",
+        "Win11 一键强制对时 GUI 与 `w32tm` 管理员命令流",
+        "双系统彻底对齐 `RealTimeIsUniversal` 注册表设置（避免差 8 小时）",
+        "验证修复效果检查步骤"
+      ],
+      "existingUrl": "",
+      "relatedArticles": [
+        "/troubleshooting/all-nodes-timeout/",
+        "/troubleshooting/windows-network/",
+        "/troubleshooting/tls-handshake-failed/"
+      ],
+      "relatedBrands": [
+        "guangsuyun"
+      ],
+      "conversionIntent": "pure-troubleshooting",
+      "contentPriority": "P0",
+      "contentStatus": "published",
+      "sourceRequirements": [
+        "Windows w32tm 官方时间同步及 RealTimeIsUniversal 注册表规范"
+      ],
+      "lastReviewedAt": "2026-11-27"
+    },
+    {
+      "keyword": "校园网代理全部超时",
+      "primaryKeyword": "校园网 Dr.COM / 锐捷认证环境代理连接失败排查",
+      "secondaryKeywords": [
+        "宿舍校园网连不上机场",
+        "高校端口封锁 443 伪装",
+        "校园网 IPv6 免流异常"
+      ],
+      "longTailQuestions": [
+        "在学校宿舍连着校园网为什么手机 5G 能用而电脑端全节点超时？",
+        "校园网经常拦掉奇葩数字端口或者没过认证弹窗报证书错误怎么处理？"
+      ],
+      "searchIntent": "Troubleshooting",
+      "audience": "在高校宿舍或校园内网使用代理频频遭遇断连、门户劫持与端口拦截的在校学生",
+      "contentType": "troubleshooting",
+      "parentTopic": "/troubleshooting/all-nodes-timeout/",
+      "parentCluster": "troubleshooting-connectivity",
+      "targetUrl": "/troubleshooting/campus-network-bypass/",
+      "articleTitle": "校园网环境代理节点全部超时与连不上排查：未过 Captive 认证劫持、高位端口拦截及 443 线路挑选",
+      "contentOutline": [
+        "校园网特殊拦截直接定位",
+        "未认证时 Captive Portal 劫持引起证书报错怎么破",
+        "为什么校网严卡非常用端口与 UDP QoS：优先挑选 443 TLS/Reality 线",
+        "针对校园 IPv6 残缺双栈和多人合用小路由的稳定调校",
+        "合规使用边界提醒"
+      ],
+      "existingUrl": "",
+      "relatedArticles": [
+        "/troubleshooting/all-nodes-timeout/",
+        "/troubleshooting/certificate-error/",
+        "/troubleshooting/tls-handshake-failed/",
+        "/troubleshooting/ipv6-issues/"
+      ],
+      "relatedBrands": [
+        "guangsuyun",
+        "yifan"
+      ],
+      "conversionIntent": "scenario-troubleshooting",
+      "contentPriority": "P0",
+      "contentStatus": "published",
+      "sourceRequirements": [
+        "Captive Portal HTTP/HTTPS 检测流程与校园网常规端口隔离特征"
+      ],
+      "lastReviewedAt": "2026-11-27"
+    },
+    {
+      "keyword": "机场订阅泄露应急重置步骤",
+      "primaryKeyword": "发现订阅链接疑似泄露或被盗刷 5 分钟应急止损步骤",
+      "secondaryKeywords": [
+        "订阅泄露怎么重置",
+        "流量莫名暴跌掉线排查",
+        "防止被别人白嫖订阅"
+      ],
+      "longTailQuestions": [
+        "刚发现流量突然少了 50GB 并且老提示超过设备数断线，改了网站登录密码有用吗？",
+        "如何在完全不影响自己正常用的情况下把可能流到外网的旧订阅作废？"
+      ],
+      "searchIntent": "Troubleshooting",
+      "audience": "疑似订阅泄露、流量突减或曾在公共在线网站转换过配置的高风险担忧用户",
+      "contentType": "risk",
+      "parentTopic": "/risks/subscription-leak/",
+      "parentCluster": "risks-security",
+      "targetUrl": "/risks/subscription-token-emergency-reset/",
+      "articleTitle": "机场订阅地址怀疑外泄或流量莫名暴减？只改登录密码没用！5 分钟紧急重置 Token 与全端清理实操",
+      "contentOutline": [
+        "核心救命回答：必须重置订阅 Token 而非只改密码",
+        "高危泄露溯源与盗刷信号确认表",
+        "5步完整清场流程（停端 -> 重置订阅 -> 换强登录密 -> 清理老设备 -> 脱敏复检）",
+        "如何安全使用内置跨端同步而非微信转发或在线转换站",
+        "安全工具链接引导"
+      ],
+      "existingUrl": "",
+      "relatedArticles": [
+        "/risks/subscription-leak/",
+        "/tools/log-sanitizer/",
+        "/troubleshooting/subscription-404/",
+        "/troubleshooting/connection-reset/"
+      ],
+      "relatedBrands": [
+        "guangsuyun"
+      ],
+      "conversionIntent": "security-protection",
+      "contentPriority": "P0",
+      "contentStatus": "published",
+      "sourceRequirements": [
+        "V2Board / SSPanel 双层秘钥与 Token 重置逻辑"
+      ],
+      "lastReviewedAt": "2026-11-27"
+    },
+    {
+      "keyword": "山寨 Clash 下载网站识别与 SHA256 校验",
+      "primaryKeyword": "山寨 Clash / v2rayN 钓鱼中文下载站识别与 GitHub SHA256 校验教程",
+      "secondaryKeywords": [
+        "假 Clash 中文官网识别",
+        "PowerShell 验证 SHA256",
+        "开源客户端验毒防后门"
+      ],
+      "longTailQuestions": [
+        "百度和 Bing 搜出来的那些带中文官方大下载按钮的 Clash 下载站到底是不是真的？",
+        "Windows 怎么不用第三方软件十秒检验刚下载下来的代理客户端安装包有没有被人注入木马？"
+      ],
+      "searchIntent": "How-to",
+      "audience": "准备初次在 PC/Mac 上下载开源客户端、极度担心装上木马盗号版本的新老用户",
+      "contentType": "tutorial",
+      "parentTopic": "/risks/third-party-client-security/",
+      "parentCluster": "risks-security",
+      "targetUrl": "/risks/fake-client-download-verification/",
+      "articleTitle": "一眼识破百度/必应山寨假冒 Clash 中文官网：开源官方渠道核对与 Windows/Mac SHA-256 验真图文步进",
+      "contentOutline": [
+        "防骗结论与五大钓鱼信号特征",
+        "假冒下载页经典套路与真实 GitHub 发布页对比表",
+        "Windows PowerShell Get-FileHash 与 macOS shasum 原生一行校验演示",
+        "不幸中招安装疑似改版包后的彻底清理与账号护航步进",
+        "全站 18 款验证清白客户端列表"
+      ],
+      "existingUrl": "",
+      "relatedArticles": [
+        "/risks/third-party-client-security/",
+        "/guides/client-install/",
+        "/clients/",
+        "/troubleshooting/client-wont-start/"
+      ],
+      "relatedBrands": [
+        "guangsuyun"
+      ],
+      "conversionIntent": "client-safety",
+      "contentPriority": "P0",
+      "contentStatus": "published",
+      "sourceRequirements": [
+        "ALL_CLIENTS 18 款官方唯一 GitHub 仓列表",
+        "Get-FileHash / shasum -a 256 命令语法"
+      ],
+      "lastReviewedAt": "2026-11-27"
+    },
+    {
+      "keyword": "同价位机场怎么对比",
+      "primaryKeyword": "同价位机场怎么对比",
+      "secondaryKeywords": [
+        "同价位机场怎么对比攻略",
+        "同价位机场怎么对比详解"
+      ],
+      "longTailQuestions": [
+        "同价位两个机场应该怎么比较才不花冤枉钱？四步同口径参数算分法"
+      ],
+      "searchIntent": "Comparison",
+      "audience": "有精准长尾问题需求的跨境用网与排障用户",
+      "contentType": "pricing",
+      "parentTopic": "/recommend/ranking/",
+      "parentCluster": "recommend-longtail",
+      "targetUrl": "/recommend/ranking/planned/%E5%90%8C%E4%BB%B7%E4%BD%8D%E6%9C%BA%E5%9C%BA%E6%80%8E%E4%B9%88%E5%AF%B9%E6%AF%94/",
+      "articleTitle": "同价位两个机场应该怎么比较才不花冤枉钱？四步同口径参数算分法",
+      "contentOutline": [
+        "开篇核心直答",
+        "背景条件与边界",
+        "具体操作或对比表",
+        "验证或选型结论",
+        "FAQ 与关联专题入口"
+      ],
+      "existingUrl": "",
+      "relatedArticles": [
+        "/recommend/ranking/",
+        "/diagnose/"
+      ],
+      "relatedBrands": [
+        "guangsuyun"
+      ],
+      "conversionIntent": "plan-selection",
+      "contentPriority": "P1",
+      "contentStatus": "planned",
+      "sourceRequirements": [
+        "ALL_BRANDS / ALL_CLIENTS / 站内排查模型校验"
+      ],
+      "lastReviewedAt": "2026-11-27"
+    },
+    {
+      "keyword": "多设备用户怎么选机场",
+      "primaryKeyword": "多设备用户怎么选机场",
+      "secondaryKeywords": [
+        "多设备用户怎么选机场攻略",
+        "多设备用户怎么选机场详解"
+      ],
+      "longTailQuestions": [
+        "家庭 5 台及以上设备并线怎么买？限设备机场与不限设备机场实际差异"
+      ],
+      "searchIntent": "Commercial Investigation",
+      "audience": "有精准长尾问题需求的跨境用网与排障用户",
+      "contentType": "pricing",
+      "parentTopic": "/recommend/multi-device/",
+      "parentCluster": "recommend-longtail",
+      "targetUrl": "/recommend/multi-device/planned/%E5%A4%9A%E8%AE%BE%E5%A4%87%E7%94%A8%E6%88%B7%E6%80%8E%E4%B9%88%E9%80%89%E6%9C%BA%E5%9C%BA/",
+      "articleTitle": "家庭 5 台及以上设备并线怎么买？限设备机场与不限设备机场实际差异",
+      "contentOutline": [
+        "开篇核心直答",
+        "背景条件与边界",
+        "具体操作或对比表",
+        "验证或选型结论",
+        "FAQ 与关联专题入口"
+      ],
+      "existingUrl": "",
+      "relatedArticles": [
+        "/recommend/multi-device/",
+        "/diagnose/"
+      ],
+      "relatedBrands": [
+        "guangsuyun"
+      ],
+      "conversionIntent": "plan-selection",
+      "contentPriority": "P1",
+      "contentStatus": "planned",
+      "sourceRequirements": [
+        "ALL_BRANDS / ALL_CLIENTS / 站内排查模型校验"
+      ],
+      "lastReviewedAt": "2026-11-27"
+    },
+    {
+      "keyword": "新手第一次买月付还是年付",
+      "primaryKeyword": "新手第一次买月付还是年付",
+      "secondaryKeywords": [
+        "新手第一次买月付还是年付攻略",
+        "新手第一次买月付还是年付详解"
+      ],
+      "longTailQuestions": [
+        "初次使用买月付还是年付最理智？首次试跑 30 天检验法"
+      ],
+      "searchIntent": "Commercial Investigation",
+      "audience": "有精准长尾问题需求的跨境用网与排障用户",
+      "contentType": "risk",
+      "parentTopic": "/recommend/long-term/",
+      "parentCluster": "recommend-longtail",
+      "targetUrl": "/recommend/long-term/planned/%E6%96%B0%E6%89%8B%E7%AC%AC%E4%B8%80%E6%AC%A1%E4%B9%B0%E6%9C%88%E4%BB%98%E8%BF%98%E6%98%AF%E5%B9%B4%E4%BB%98/",
+      "articleTitle": "初次使用买月付还是年付最理智？首次试跑 30 天检验法",
+      "contentOutline": [
+        "开篇核心直答",
+        "背景条件与边界",
+        "具体操作或对比表",
+        "验证或选型结论",
+        "FAQ 与关联专题入口"
+      ],
+      "existingUrl": "",
+      "relatedArticles": [
+        "/recommend/long-term/",
+        "/diagnose/"
+      ],
+      "relatedBrands": [
+        "guangsuyun"
+      ],
+      "conversionIntent": "assist-decision",
+      "contentPriority": "P1",
+      "contentStatus": "planned",
+      "sourceRequirements": [
+        "ALL_BRANDS / ALL_CLIENTS / 站内排查模型校验"
+      ],
+      "lastReviewedAt": "2026-11-27"
+    },
+    {
+      "keyword": "机场节点数量越多越好吗",
+      "primaryKeyword": "机场节点数量越多越好吗",
+      "secondaryKeywords": [
+        "机场节点数量越多越好吗攻略",
+        "机场节点数量越多越好吗详解"
+      ],
+      "longTailQuestions": [
+        "机场节点数量写着 100 个一定比 30 个更稳定吗？冗余与超售真相"
+      ],
+      "searchIntent": "Informational",
+      "audience": "有精准长尾问题需求的跨境用网与排障用户",
+      "contentType": "knowledge",
+      "parentTopic": "/recommend/stable/",
+      "parentCluster": "recommend-longtail",
+      "targetUrl": "/recommend/stable/planned/%E6%9C%BA%E5%9C%BA%E8%8A%82%E7%82%B9%E6%95%B0%E9%87%8F%E8%B6%8A%E5%A4%9A%E8%B6%8A%E5%A5%BD%E5%90%97/",
+      "articleTitle": "机场节点数量写着 100 个一定比 30 个更稳定吗？冗余与超售真相",
+      "contentOutline": [
+        "开篇核心直答",
+        "背景条件与边界",
+        "具体操作或对比表",
+        "验证或选型结论",
+        "FAQ 与关联专题入口"
+      ],
+      "existingUrl": "",
+      "relatedArticles": [
+        "/recommend/stable/",
+        "/diagnose/"
+      ],
+      "relatedBrands": [
+        "guangsuyun"
+      ],
+      "conversionIntent": "assist-decision",
+      "contentPriority": "P1",
+      "contentStatus": "planned",
+      "sourceRequirements": [
+        "ALL_BRANDS / ALL_CLIENTS / 站内排查模型校验"
+      ],
+      "lastReviewedAt": "2026-11-27"
+    },
+    {
+      "keyword": "怎么判断机场晚高峰稳不稳",
+      "primaryKeyword": "怎么判断机场晚高峰稳不稳",
+      "secondaryKeywords": [
+        "怎么判断机场晚高峰稳不稳攻略",
+        "怎么判断机场晚高峰稳不稳详解"
+      ],
+      "longTailQuestions": [
+        "如何自己动手连续 3 天验证一家机场的真实晚高峰稳态丢包率？"
+      ],
+      "searchIntent": "How-to",
+      "audience": "有精准长尾问题需求的跨境用网与排障用户",
+      "contentType": "tutorial",
+      "parentTopic": "/recommend/stability-guide/",
+      "parentCluster": "recommend-longtail",
+      "targetUrl": "/recommend/stability-guide/planned/%E6%80%8E%E4%B9%88%E5%88%A4%E6%96%AD%E6%9C%BA%E5%9C%BA%E6%99%9A%E9%AB%98%E5%B3%B0%E7%A8%B3%E4%B8%8D%E7%A8%B3/",
+      "articleTitle": "如何自己动手连续 3 天验证一家机场的真实晚高峰稳态丢包率？",
+      "contentOutline": [
+        "开篇核心直答",
+        "背景条件与边界",
+        "具体操作或对比表",
+        "验证或选型结论",
+        "FAQ 与关联专题入口"
+      ],
+      "existingUrl": "",
+      "relatedArticles": [
+        "/recommend/stability-guide/",
+        "/diagnose/"
+      ],
+      "relatedBrands": [
+        "guangsuyun"
+      ],
+      "conversionIntent": "assist-decision",
+      "contentPriority": "P1",
+      "contentStatus": "planned",
+      "sourceRequirements": [
+        "ALL_BRANDS / ALL_CLIENTS / 站内排查模型校验"
+      ],
+      "lastReviewedAt": "2026-11-27"
+    },
+    {
+      "keyword": "开发者选机场硬条件",
+      "primaryKeyword": "开发者选机场硬条件",
+      "secondaryKeywords": [
+        "开发者选机场硬条件攻略",
+        "开发者选机场硬条件详解"
+      ],
+      "longTailQuestions": [
+        "工作与高频 AI 开发双需求，哪些选型硬条件不能降配退让？"
+      ],
+      "searchIntent": "Commercial Investigation",
+      "audience": "有精准长尾问题需求的跨境用网与排障用户",
+      "contentType": "knowledge",
+      "parentTopic": "/recommend/easy-to-use/",
+      "parentCluster": "recommend-longtail",
+      "targetUrl": "/recommend/easy-to-use/planned/%E5%BC%80%E5%8F%91%E8%80%85%E9%80%89%E6%9C%BA%E5%9C%BA%E7%A1%AC%E6%9D%A1%E4%BB%B6/",
+      "articleTitle": "工作与高频 AI 开发双需求，哪些选型硬条件不能降配退让？",
+      "contentOutline": [
+        "开篇核心直答",
+        "背景条件与边界",
+        "具体操作或对比表",
+        "验证或选型结论",
+        "FAQ 与关联专题入口"
+      ],
+      "existingUrl": "",
+      "relatedArticles": [
+        "/recommend/easy-to-use/",
+        "/diagnose/"
+      ],
+      "relatedBrands": [
+        "guangsuyun"
+      ],
+      "conversionIntent": "assist-decision",
+      "contentPriority": "P2",
+      "contentStatus": "planned",
+      "sourceRequirements": [
+        "ALL_BRANDS / ALL_CLIENTS / 站内排查模型校验"
+      ],
+      "lastReviewedAt": "2026-11-27"
+    },
+    {
+      "keyword": "一元机场适合长期用吗",
+      "primaryKeyword": "一元机场适合长期用吗",
+      "secondaryKeywords": [
+        "一元机场适合长期用吗攻略",
+        "一元机场适合长期用吗详解"
+      ],
+      "longTailQuestions": [
+        "一元机场适合长期当作主力使用吗？成本极限下的真实寿命与风险"
+      ],
+      "searchIntent": "Commercial Investigation",
+      "audience": "有精准长尾问题需求的跨境用网与排障用户",
+      "contentType": "risk",
+      "parentTopic": "/pricing/one-yuan/",
+      "parentCluster": "pricing-longtail",
+      "targetUrl": "/pricing/one-yuan/planned/%E4%B8%80%E5%85%83%E6%9C%BA%E5%9C%BA%E9%80%82%E5%90%88%E9%95%BF%E6%9C%9F%E7%94%A8%E5%90%97/",
+      "articleTitle": "一元机场适合长期当作主力使用吗？成本极限下的真实寿命与风险",
+      "contentOutline": [
+        "开篇核心直答",
+        "背景条件与边界",
+        "具体操作或对比表",
+        "验证或选型结论",
+        "FAQ 与关联专题入口"
+      ],
+      "existingUrl": "",
+      "relatedArticles": [
+        "/pricing/one-yuan/",
+        "/diagnose/"
+      ],
+      "relatedBrands": [
+        "guangsuyun"
+      ],
+      "conversionIntent": "assist-decision",
+      "contentPriority": "P1",
+      "contentStatus": "planned",
+      "sourceRequirements": [
+        "ALL_BRANDS / ALL_CLIENTS / 站内排查模型校验"
+      ],
+      "lastReviewedAt": "2026-11-27"
+    },
+    {
+      "keyword": "一分机场有哪些常见限制",
+      "primaryKeyword": "一分机场有哪些常见限制",
+      "secondaryKeywords": [
+        "一分机场有哪些常见限制攻略",
+        "一分机场有哪些常见限制详解"
+      ],
+      "longTailQuestions": [
+        "一分钱试用与 0.01 活动常见隐藏扣款、绑卡与引流坑点拆解"
+      ],
+      "searchIntent": "Risk",
+      "audience": "有精准长尾问题需求的跨境用网与排障用户",
+      "contentType": "risk",
+      "parentTopic": "/pricing/one-cent/",
+      "parentCluster": "pricing-longtail",
+      "targetUrl": "/pricing/one-cent/planned/%E4%B8%80%E5%88%86%E6%9C%BA%E5%9C%BA%E6%9C%89%E5%93%AA%E4%BA%9B%E5%B8%B8%E8%A7%81%E9%99%90%E5%88%B6/",
+      "articleTitle": "一分钱试用与 0.01 活动常见隐藏扣款、绑卡与引流坑点拆解",
+      "contentOutline": [
+        "开篇核心直答",
+        "背景条件与边界",
+        "具体操作或对比表",
+        "验证或选型结论",
+        "FAQ 与关联专题入口"
+      ],
+      "existingUrl": "",
+      "relatedArticles": [
+        "/pricing/one-cent/",
+        "/diagnose/"
+      ],
+      "relatedBrands": [
+        "guangsuyun"
+      ],
+      "conversionIntent": "assist-decision",
+      "contentPriority": "P1",
+      "contentStatus": "planned",
+      "sourceRequirements": [
+        "ALL_BRANDS / ALL_CLIENTS / 站内排查模型校验"
+      ],
+      "lastReviewedAt": "2026-11-27"
+    },
+    {
+      "keyword": "不限时流量包有哪些限制",
+      "primaryKeyword": "不限时流量包有哪些限制",
+      "secondaryKeywords": [
+        "不限时流量包有哪些限制攻略",
+        "不限时流量包有哪些限制详解"
+      ],
+      "longTailQuestions": [
+        "不限时永久流量包有没有过期回收条件？长期闲置保活注意事项"
+      ],
+      "searchIntent": "Informational",
+      "audience": "有精准长尾问题需求的跨境用网与排障用户",
+      "contentType": "pricing",
+      "parentTopic": "/pricing/non-expiring/",
+      "parentCluster": "pricing-longtail",
+      "targetUrl": "/pricing/non-expiring/planned/%E4%B8%8D%E9%99%90%E6%97%B6%E6%B5%81%E9%87%8F%E5%8C%85%E6%9C%89%E5%93%AA%E4%BA%9B%E9%99%90%E5%88%B6/",
+      "articleTitle": "不限时永久流量包有没有过期回收条件？长期闲置保活注意事项",
+      "contentOutline": [
+        "开篇核心直答",
+        "背景条件与边界",
+        "具体操作或对比表",
+        "验证或选型结论",
+        "FAQ 与关联专题入口"
+      ],
+      "existingUrl": "",
+      "relatedArticles": [
+        "/pricing/non-expiring/",
+        "/diagnose/"
+      ],
+      "relatedBrands": [
+        "guangsuyun"
+      ],
+      "conversionIntent": "plan-selection",
+      "contentPriority": "P1",
+      "contentStatus": "planned",
+      "sourceRequirements": [
+        "ALL_BRANDS / ALL_CLIENTS / 站内排查模型校验"
+      ],
+      "lastReviewedAt": "2026-11-27"
+    },
+    {
+      "keyword": "月付和不限时哪个更划算",
+      "primaryKeyword": "月付和不限时哪个更划算",
+      "secondaryKeywords": [
+        "月付和不限时哪个更划算攻略",
+        "月付和不限时哪个更划算详解"
+      ],
+      "longTailQuestions": [
+        "月付 20 元以内套餐 vs 年付 99 元轻量小包的真实流动性性价比比较"
+      ],
+      "searchIntent": "Comparison",
+      "audience": "有精准长尾问题需求的跨境用网与排障用户",
+      "contentType": "pricing",
+      "parentTopic": "/pricing/value/",
+      "parentCluster": "pricing-longtail",
+      "targetUrl": "/pricing/value/planned/%E6%9C%88%E4%BB%98%E5%92%8C%E4%B8%8D%E9%99%90%E6%97%B6%E5%93%AA%E4%B8%AA%E6%9B%B4%E5%88%92%E7%AE%97/",
+      "articleTitle": "月付 20 元以内套餐 vs 年付 99 元轻量小包的真实流动性性价比比较",
+      "contentOutline": [
+        "开篇核心直答",
+        "背景条件与边界",
+        "具体操作或对比表",
+        "验证或选型结论",
+        "FAQ 与关联专题入口"
+      ],
+      "existingUrl": "",
+      "relatedArticles": [
+        "/pricing/value/",
+        "/diagnose/"
+      ],
+      "relatedBrands": [
+        "guangsuyun"
+      ],
+      "conversionIntent": "plan-selection",
+      "contentPriority": "P1",
+      "contentStatus": "planned",
+      "sourceRequirements": [
+        "ALL_BRANDS / ALL_CLIENTS / 站内排查模型校验"
+      ],
+      "lastReviewedAt": "2026-11-27"
+    },
+    {
+      "keyword": "300GB和500GB怎么选",
+      "primaryKeyword": "300GB和500GB怎么选",
+      "secondaryKeywords": [
+        "300GB和500GB怎么选攻略",
+        "300GB和500GB怎么选详解"
+      ],
+      "longTailQuestions": [
+        "每月 300GB 与 500GB 大流量套餐适合哪些人群？警惕伪高流量高倍率"
+      ],
+      "searchIntent": "Pricing",
+      "audience": "有精准长尾问题需求的跨境用网与排障用户",
+      "contentType": "pricing",
+      "parentTopic": "/pricing/high-traffic-low-cost/",
+      "parentCluster": "pricing-longtail",
+      "targetUrl": "/pricing/high-traffic-low-cost/planned/300gb%E5%92%8C500gb%E6%80%8E%E4%B9%88%E9%80%89/",
+      "articleTitle": "每月 300GB 与 500GB 大流量套餐适合哪些人群？警惕伪高流量高倍率",
+      "contentOutline": [
+        "开篇核心直答",
+        "背景条件与边界",
+        "具体操作或对比表",
+        "验证或选型结论",
+        "FAQ 与关联专题入口"
+      ],
+      "existingUrl": "",
+      "relatedArticles": [
+        "/pricing/high-traffic-low-cost/",
+        "/diagnose/"
+      ],
+      "relatedBrands": [
+        "guangsuyun"
+      ],
+      "conversionIntent": "plan-selection",
+      "contentPriority": "P1",
+      "contentStatus": "planned",
+      "sourceRequirements": [
+        "ALL_BRANDS / ALL_CLIENTS / 站内排查模型校验"
+      ],
+      "lastReviewedAt": "2026-11-27"
+    },
+    {
+      "keyword": "流量倍率怎么影响实际费用",
+      "primaryKeyword": "流量倍率怎么影响实际费用",
+      "secondaryKeywords": [
+        "流量倍率怎么影响实际费用攻略",
+        "流量倍率怎么影响实际费用详解"
+      ],
+      "longTailQuestions": [
+        "节点 `0.2x` 到 `5x` 扣费倍率会怎么直接改变您的真实每 GB 单价？"
+      ],
+      "searchIntent": "Informational",
+      "audience": "有精准长尾问题需求的跨境用网与排障用户",
+      "contentType": "pricing",
+      "parentTopic": "/pricing/cost-comparison/",
+      "parentCluster": "pricing-longtail",
+      "targetUrl": "/pricing/cost-comparison/planned/%E6%B5%81%E9%87%8F%E5%80%8D%E7%8E%87%E6%80%8E%E4%B9%88%E5%BD%B1%E5%93%8D%E5%AE%9E%E9%99%85%E8%B4%B9%E7%94%A8/",
+      "articleTitle": "节点 `0.2x` 到 `5x` 扣费倍率会怎么直接改变您的真实每 GB 单价？",
+      "contentOutline": [
+        "开篇核心直答",
+        "背景条件与边界",
+        "具体操作或对比表",
+        "验证或选型结论",
+        "FAQ 与关联专题入口"
+      ],
+      "existingUrl": "",
+      "relatedArticles": [
+        "/pricing/cost-comparison/",
+        "/diagnose/"
+      ],
+      "relatedBrands": [
+        "guangsuyun"
+      ],
+      "conversionIntent": "plan-selection",
+      "contentPriority": "P2",
+      "contentStatus": "planned",
+      "sourceRequirements": [
+        "ALL_BRANDS / ALL_CLIENTS / 站内排查模型校验"
+      ],
+      "lastReviewedAt": "2026-11-27"
+    },
+    {
+      "keyword": "年付折算月价怎么算",
+      "primaryKeyword": "年付折算月价怎么算",
+      "secondaryKeywords": [
+        "年付折算月价怎么算攻略",
+        "年付折算月价怎么算详解"
+      ],
+      "longTailQuestions": [
+        "机场年付折算月价计算陷阱与“年付折扣优惠码不可叠加”规则"
+      ],
+      "searchIntent": "Informational",
+      "audience": "有精准长尾问题需求的跨境用网与排障用户",
+      "contentType": "pricing",
+      "parentTopic": "/pricing/annual/",
+      "parentCluster": "pricing-longtail",
+      "targetUrl": "/pricing/annual/planned/%E5%B9%B4%E4%BB%98%E6%8A%98%E7%AE%97%E6%9C%88%E4%BB%B7%E6%80%8E%E4%B9%88%E7%AE%97/",
+      "articleTitle": "机场年付折算月价计算陷阱与“年付折扣优惠码不可叠加”规则",
+      "contentOutline": [
+        "开篇核心直答",
+        "背景条件与边界",
+        "具体操作或对比表",
+        "验证或选型结论",
+        "FAQ 与关联专题入口"
+      ],
+      "existingUrl": "",
+      "relatedArticles": [
+        "/pricing/annual/",
+        "/diagnose/"
+      ],
+      "relatedBrands": [
+        "guangsuyun"
+      ],
+      "conversionIntent": "plan-selection",
+      "contentPriority": "P2",
+      "contentStatus": "planned",
+      "sourceRequirements": [
+        "ALL_BRANDS / ALL_CLIENTS / 站内排查模型校验"
+      ],
+      "lastReviewedAt": "2026-11-27"
+    },
+    {
+      "keyword": "如何阅读机场深度评测",
+      "primaryKeyword": "如何阅读机场深度评测",
+      "secondaryKeywords": [
+        "如何阅读机场深度评测攻略",
+        "如何阅读机场深度评测详解"
+      ],
+      "longTailQuestions": [
+        "独立评测页怎么看才不踩广告水文坑？核查数据来源、时段与冲突框五步法"
+      ],
+      "searchIntent": "Informational",
+      "audience": "有精准长尾问题需求的跨境用网与排障用户",
+      "contentType": "knowledge",
+      "parentTopic": "/brands/reviews/",
+      "parentCluster": "brands-longtail",
+      "targetUrl": "/brands/reviews/planned/%E5%A6%82%E4%BD%95%E9%98%85%E8%AF%BB%E6%9C%BA%E5%9C%BA%E6%B7%B1%E5%BA%A6%E8%AF%84%E6%B5%8B/",
+      "articleTitle": "独立评测页怎么看才不踩广告水文坑？核查数据来源、时段与冲突框五步法",
+      "contentOutline": [
+        "开篇核心直答",
+        "背景条件与边界",
+        "具体操作或对比表",
+        "验证或选型结论",
+        "FAQ 与关联专题入口"
+      ],
+      "existingUrl": "",
+      "relatedArticles": [
+        "/brands/reviews/",
+        "/diagnose/"
+      ],
+      "relatedBrands": [
+        "guangsuyun"
+      ],
+      "conversionIntent": "assist-decision",
+      "contentPriority": "P1",
+      "contentStatus": "planned",
+      "sourceRequirements": [
+        "ALL_BRANDS / ALL_CLIENTS / 站内排查模型校验"
+      ],
+      "lastReviewedAt": "2026-11-27"
+    },
+    {
+      "keyword": "机场品牌价格差异原因",
+      "primaryKeyword": "机场品牌价格差异原因",
+      "secondaryKeywords": [
+        "机场品牌价格差异原因攻略",
+        "机场品牌价格差异原因详解"
+      ],
+      "longTailQuestions": [
+        "同样标着月付 ¥25 的两家机场，背后价格差异究竟体现在哪里？"
+      ],
+      "searchIntent": "Informational",
+      "audience": "有精准长尾问题需求的跨境用网与排障用户",
+      "contentType": "knowledge",
+      "parentTopic": "/brands/pricing/",
+      "parentCluster": "brands-longtail",
+      "targetUrl": "/brands/pricing/planned/%E6%9C%BA%E5%9C%BA%E5%93%81%E7%89%8C%E4%BB%B7%E6%A0%BC%E5%B7%AE%E5%BC%82%E5%8E%9F%E5%9B%A0/",
+      "articleTitle": "同样标着月付 ¥25 的两家机场，背后价格差异究竟体现在哪里？",
+      "contentOutline": [
+        "开篇核心直答",
+        "背景条件与边界",
+        "具体操作或对比表",
+        "验证或选型结论",
+        "FAQ 与关联专题入口"
+      ],
+      "existingUrl": "",
+      "relatedArticles": [
+        "/brands/pricing/",
+        "/diagnose/"
+      ],
+      "relatedBrands": [
+        "guangsuyun"
+      ],
+      "conversionIntent": "assist-decision",
+      "contentPriority": "P1",
+      "contentStatus": "planned",
+      "sourceRequirements": [
+        "ALL_BRANDS / ALL_CLIENTS / 站内排查模型校验"
+      ],
+      "lastReviewedAt": "2026-11-27"
+    },
+    {
+      "keyword": "机场双优惠码怎么验证",
+      "primaryKeyword": "机场双优惠码怎么验证",
+      "secondaryKeywords": [
+        "机场双优惠码怎么验证攻略",
+        "机场双优惠码怎么验证详解"
+      ],
+      "longTailQuestions": [
+        "灵猫、暮光、SOGO、全球与一翻云等双优惠码口径冲突结账实测指北"
+      ],
+      "searchIntent": "How-to",
+      "audience": "有精准长尾问题需求的跨境用网与排障用户",
+      "contentType": "pricing",
+      "parentTopic": "/brands/coupons/",
+      "parentCluster": "brands-longtail",
+      "targetUrl": "/brands/coupons/planned/%E6%9C%BA%E5%9C%BA%E5%8F%8C%E4%BC%98%E6%83%A0%E7%A0%81%E6%80%8E%E4%B9%88%E9%AA%8C%E8%AF%81/",
+      "articleTitle": "灵猫、暮光、SOGO、全球与一翻云等双优惠码口径冲突结账实测指北",
+      "contentOutline": [
+        "开篇核心直答",
+        "背景条件与边界",
+        "具体操作或对比表",
+        "验证或选型结论",
+        "FAQ 与关联专题入口"
+      ],
+      "existingUrl": "",
+      "relatedArticles": [
+        "/brands/coupons/",
+        "/diagnose/"
+      ],
+      "relatedBrands": [
+        "guangsuyun"
+      ],
+      "conversionIntent": "plan-selection",
+      "contentPriority": "P1",
+      "contentStatus": "planned",
+      "sourceRequirements": [
+        "ALL_BRANDS / ALL_CLIENTS / 站内排查模型校验"
+      ],
+      "lastReviewedAt": "2026-11-27"
+    },
+    {
+      "keyword": "专属客户端还是第三方订阅好",
+      "primaryKeyword": "专属客户端还是第三方订阅好",
+      "secondaryKeywords": [
+        "专属客户端还是第三方订阅好攻略",
+        "专属客户端还是第三方订阅好详解"
+      ],
+      "longTailQuestions": [
+        "专属客户端 vs 第三方通用订阅机场日常运维便利与风险全面对比"
+      ],
+      "searchIntent": "Comparison",
+      "audience": "有精准长尾问题需求的跨境用网与排障用户",
+      "contentType": "comparison",
+      "parentTopic": "/brands/clients/",
+      "parentCluster": "brands-longtail",
+      "targetUrl": "/brands/clients/planned/%E4%B8%93%E5%B1%9E%E5%AE%A2%E6%88%B7%E7%AB%AF%E8%BF%98%E6%98%AF%E7%AC%AC%E4%B8%89%E6%96%B9%E8%AE%A2%E9%98%85%E5%A5%BD/",
+      "articleTitle": "专属客户端 vs 第三方通用订阅机场日常运维便利与风险全面对比",
+      "contentOutline": [
+        "开篇核心直答",
+        "背景条件与边界",
+        "具体操作或对比表",
+        "验证或选型结论",
+        "FAQ 与关联专题入口"
+      ],
+      "existingUrl": "",
+      "relatedArticles": [
+        "/brands/clients/",
+        "/diagnose/"
+      ],
+      "relatedBrands": [
+        "guangsuyun"
+      ],
+      "conversionIntent": "assist-decision",
+      "contentPriority": "P1",
+      "contentStatus": "planned",
+      "sourceRequirements": [
+        "ALL_BRANDS / ALL_CLIENTS / 站内排查模型校验"
+      ],
+      "lastReviewedAt": "2026-11-27"
+    },
+    {
+      "keyword": "同质化机场矩阵怎么识别",
+      "primaryKeyword": "同质化机场矩阵怎么识别",
+      "secondaryKeywords": [
+        "同质化机场矩阵怎么识别攻略",
+        "同质化机场矩阵怎么识别详解"
+      ],
+      "longTailQuestions": [
+        "如何识别同上游低价贴牌矩阵号（例如部分 5–6 元极相近同配置小站）？"
+      ],
+      "searchIntent": "Informational",
+      "audience": "有精准长尾问题需求的跨境用网与排障用户",
+      "contentType": "risk",
+      "parentTopic": "/brands/alternatives/",
+      "parentCluster": "brands-longtail",
+      "targetUrl": "/brands/alternatives/planned/%E5%90%8C%E8%B4%A8%E5%8C%96%E6%9C%BA%E5%9C%BA%E7%9F%A9%E9%98%B5%E6%80%8E%E4%B9%88%E8%AF%86%E5%88%AB/",
+      "articleTitle": "如何识别同上游低价贴牌矩阵号（例如部分 5–6 元极相近同配置小站）？",
+      "contentOutline": [
+        "开篇核心直答",
+        "背景条件与边界",
+        "具体操作或对比表",
+        "验证或选型结论",
+        "FAQ 与关联专题入口"
+      ],
+      "existingUrl": "",
+      "relatedArticles": [
+        "/brands/alternatives/",
+        "/diagnose/"
+      ],
+      "relatedBrands": [
+        "guangsuyun"
+      ],
+      "conversionIntent": "assist-decision",
+      "contentPriority": "P2",
+      "contentStatus": "planned",
+      "sourceRequirements": [
+        "ALL_BRANDS / ALL_CLIENTS / 站内排查模型校验"
+      ],
+      "lastReviewedAt": "2026-11-27"
+    },
+    {
+      "keyword": "光速云最新晚高峰复测",
+      "primaryKeyword": "光速云最新晚高峰复测",
+      "secondaryKeywords": [
+        "光速云最新晚高峰复测攻略",
+        "光速云最新晚高峰复测详解"
+      ],
+      "longTailQuestions": [
+        "光速云 2026-12 晚高峰复测与 59GB vs 69GB 官网实付款界面核查（待采样）"
+      ],
+      "searchIntent": "Informational",
+      "audience": "有精准长尾问题需求的跨境用网与排障用户",
+      "contentType": "knowledge",
+      "parentTopic": "/brands/database/",
+      "parentCluster": "brands-longtail",
+      "targetUrl": "/brands/database/planned/%E5%85%89%E9%80%9F%E4%BA%91%E6%9C%80%E6%96%B0%E6%99%9A%E9%AB%98%E5%B3%B0%E5%A4%8D%E6%B5%8B/",
+      "articleTitle": "光速云 2026-12 晚高峰复测与 59GB vs 69GB 官网实付款界面核查（待采样）",
+      "contentOutline": [
+        "开篇核心直答",
+        "背景条件与边界",
+        "具体操作或对比表",
+        "验证或选型结论",
+        "FAQ 与关联专题入口"
+      ],
+      "existingUrl": "",
+      "relatedArticles": [
+        "/brands/database/",
+        "/diagnose/"
+      ],
+      "relatedBrands": [
+        "guangsuyun"
+      ],
+      "conversionIntent": "assist-decision",
+      "contentPriority": "P0",
+      "contentStatus": "planned",
+      "sourceRequirements": [
+        "ALL_BRANDS / ALL_CLIENTS / 站内排查模型校验"
+      ],
+      "lastReviewedAt": "2026-11-27"
+    },
+    {
+      "keyword": "小明Cloud 测速复核追踪",
+      "primaryKeyword": "小明Cloud 测速复核追踪",
+      "secondaryKeywords": [
+        "小明Cloud 测速复核追踪攻略",
+        "小明Cloud 测速复核追踪详解"
+      ],
+      "longTailQuestions": [
+        "小明Cloud 独立测试截图补齐与 C-003 同数问题跟踪档案（待采样）"
+      ],
+      "searchIntent": "Informational",
+      "audience": "有精准长尾问题需求的跨境用网与排障用户",
+      "contentType": "risk",
+      "parentTopic": "/brands/fault-records/",
+      "parentCluster": "brands-longtail",
+      "targetUrl": "/brands/fault-records/planned/%E5%B0%8F%E6%98%8Ecloud-%E6%B5%8B%E9%80%9F%E5%A4%8D%E6%A0%B8%E8%BF%BD%E8%B8%AA/",
+      "articleTitle": "小明Cloud 独立测试截图补齐与 C-003 同数问题跟踪档案（待采样）",
+      "contentOutline": [
+        "开篇核心直答",
+        "背景条件与边界",
+        "具体操作或对比表",
+        "验证或选型结论",
+        "FAQ 与关联专题入口"
+      ],
+      "existingUrl": "",
+      "relatedArticles": [
+        "/brands/fault-records/",
+        "/diagnose/"
+      ],
+      "relatedBrands": [
+        "guangsuyun"
+      ],
+      "conversionIntent": "assist-decision",
+      "contentPriority": "P0",
+      "contentStatus": "planned",
+      "sourceRequirements": [
+        "ALL_BRANDS / ALL_CLIENTS / 站内排查模型校验"
+      ],
+      "lastReviewedAt": "2026-11-27"
+    },
+    {
+      "keyword": "免费VPN有哪些限制与风险",
+      "primaryKeyword": "免费VPN有哪些限制与风险",
+      "secondaryKeywords": [
+        "免费VPN有哪些限制与风险攻略",
+        "免费VPN有哪些限制与风险详解"
+      ],
+      "longTailQuestions": [
+        "免费 VPN 到底有哪些带宽、时长限制与潜藏隐私日志记录隐患？"
+      ],
+      "searchIntent": "Risk",
+      "audience": "有精准长尾问题需求的跨境用网与排障用户",
+      "contentType": "risk",
+      "parentTopic": "/vpn/free-vpn/",
+      "parentCluster": "vpn-longtail",
+      "targetUrl": "/vpn/free-vpn/planned/%E5%85%8D%E8%B4%B9vpn%E6%9C%89%E5%93%AA%E4%BA%9B%E9%99%90%E5%88%B6%E4%B8%8E%E9%A3%8E%E9%99%A9/",
+      "articleTitle": "免费 VPN 到底有哪些带宽、时长限制与潜藏隐私日志记录隐患？",
+      "contentOutline": [
+        "开篇核心直答",
+        "背景条件与边界",
+        "具体操作或对比表",
+        "验证或选型结论",
+        "FAQ 与关联专题入口"
+      ],
+      "existingUrl": "",
+      "relatedArticles": [
+        "/vpn/free-vpn/",
+        "/diagnose/"
+      ],
+      "relatedBrands": [
+        "guangsuyun"
+      ],
+      "conversionIntent": "assist-decision",
+      "contentPriority": "P1",
+      "contentStatus": "planned",
+      "sourceRequirements": [
+        "ALL_BRANDS / ALL_CLIENTS / 站内排查模型校验"
+      ],
+      "lastReviewedAt": "2026-11-27"
+    },
+    {
+      "keyword": "安卓怎么选VPN软件",
+      "primaryKeyword": "安卓怎么选VPN软件",
+      "secondaryKeywords": [
+        "安卓怎么选VPN软件攻略",
+        "安卓怎么选VPN软件详解"
+      ],
+      "longTailQuestions": [
+        "Android 安卓手机选开源代理端还是商业独立 VPN 软件更稳不掉后台？"
+      ],
+      "searchIntent": "Comparison",
+      "audience": "有精准长尾问题需求的跨境用网与排障用户",
+      "contentType": "comparison",
+      "parentTopic": "/vpn/android/",
+      "parentCluster": "vpn-longtail",
+      "targetUrl": "/vpn/android/planned/%E5%AE%89%E5%8D%93%E6%80%8E%E4%B9%88%E9%80%89vpn%E8%BD%AF%E4%BB%B6/",
+      "articleTitle": "Android 安卓手机选开源代理端还是商业独立 VPN 软件更稳不掉后台？",
+      "contentOutline": [
+        "开篇核心直答",
+        "背景条件与边界",
+        "具体操作或对比表",
+        "验证或选型结论",
+        "FAQ 与关联专题入口"
+      ],
+      "existingUrl": "",
+      "relatedArticles": [
+        "/vpn/android/",
+        "/diagnose/"
+      ],
+      "relatedBrands": [
+        "guangsuyun"
+      ],
+      "conversionIntent": "assist-decision",
+      "contentPriority": "P1",
+      "contentStatus": "planned",
+      "sourceRequirements": [
+        "ALL_BRANDS / ALL_CLIENTS / 站内排查模型校验"
+      ],
+      "lastReviewedAt": "2026-11-27"
+    },
+    {
+      "keyword": "Windows VPN连接失败怎么办",
+      "primaryKeyword": "Windows VPN连接失败怎么办",
+      "secondaryKeywords": [
+        "Windows VPN连接失败怎么办攻略",
+        "Windows VPN连接失败怎么办详解"
+      ],
+      "longTailQuestions": [
+        "Windows 商业 VPN 连接经常卡在 Connecting 转圈或驱动冲突排查法"
+      ],
+      "searchIntent": "Troubleshooting",
+      "audience": "有精准长尾问题需求的跨境用网与排障用户",
+      "contentType": "troubleshooting",
+      "parentTopic": "/vpn/windows/",
+      "parentCluster": "vpn-longtail",
+      "targetUrl": "/vpn/windows/planned/windows-vpn%E8%BF%9E%E6%8E%A5%E5%A4%B1%E8%B4%A5%E6%80%8E%E4%B9%88%E5%8A%9E/",
+      "articleTitle": "Windows 商业 VPN 连接经常卡在 Connecting 转圈或驱动冲突排查法",
+      "contentOutline": [
+        "开篇核心直答",
+        "背景条件与边界",
+        "具体操作或对比表",
+        "验证或选型结论",
+        "FAQ 与关联专题入口"
+      ],
+      "existingUrl": "",
+      "relatedArticles": [
+        "/vpn/windows/",
+        "/diagnose/"
+      ],
+      "relatedBrands": [
+        "guangsuyun"
+      ],
+      "conversionIntent": "assist-decision",
+      "contentPriority": "P1",
+      "contentStatus": "planned",
+      "sourceRequirements": [
+        "ALL_BRANDS / ALL_CLIENTS / 站内排查模型校验"
+      ],
+      "lastReviewedAt": "2026-11-27"
+    },
+    {
+      "keyword": "手机VPN为什么自动断开",
+      "primaryKeyword": "手机VPN为什么自动断开",
+      "secondaryKeywords": [
+        "手机VPN为什么自动断开攻略",
+        "手机VPN为什么自动断开详解"
+      ],
+      "longTailQuestions": [
+        "手机锁屏一会 VPN 小图标就熄灭断流的系统后台保活终极设置集"
+      ],
+      "searchIntent": "Troubleshooting",
+      "audience": "有精准长尾问题需求的跨境用网与排障用户",
+      "contentType": "troubleshooting",
+      "parentTopic": "/vpn/mobile/",
+      "parentCluster": "vpn-longtail",
+      "targetUrl": "/vpn/mobile/planned/%E6%89%8B%E6%9C%BAvpn%E4%B8%BA%E4%BB%80%E4%B9%88%E8%87%AA%E5%8A%A8%E6%96%AD%E5%BC%80/",
+      "articleTitle": "手机锁屏一会 VPN 小图标就熄灭断流的系统后台保活终极设置集",
+      "contentOutline": [
+        "开篇核心直答",
+        "背景条件与边界",
+        "具体操作或对比表",
+        "验证或选型结论",
+        "FAQ 与关联专题入口"
+      ],
+      "existingUrl": "",
+      "relatedArticles": [
+        "/vpn/mobile/",
+        "/diagnose/"
+      ],
+      "relatedBrands": [
+        "guangsuyun"
+      ],
+      "conversionIntent": "assist-decision",
+      "contentPriority": "P1",
+      "contentStatus": "planned",
+      "sourceRequirements": [
+        "ALL_BRANDS / ALL_CLIENTS / 站内排查模型校验"
+      ],
+      "lastReviewedAt": "2026-11-27"
+    },
+    {
+      "keyword": "VPN隐私政策怎么看",
+      "primaryKeyword": "VPN隐私政策怎么看",
+      "secondaryKeywords": [
+        "VPN隐私政策怎么看攻略",
+        "VPN隐私政策怎么看详解"
+      ],
+      "longTailQuestions": [
+        "怎么快速读懂商业 VPN 隐私政策里的“Zero-Logs”到底免除了哪些审计？"
+      ],
+      "searchIntent": "Informational",
+      "audience": "有精准长尾问题需求的跨境用网与排障用户",
+      "contentType": "knowledge",
+      "parentTopic": "/vpn/security-privacy/",
+      "parentCluster": "vpn-longtail",
+      "targetUrl": "/vpn/security-privacy/planned/vpn%E9%9A%90%E7%A7%81%E6%94%BF%E7%AD%96%E6%80%8E%E4%B9%88%E7%9C%8B/",
+      "articleTitle": "怎么快速读懂商业 VPN 隐私政策里的“Zero-Logs”到底免除了哪些审计？",
+      "contentOutline": [
+        "开篇核心直答",
+        "背景条件与边界",
+        "具体操作或对比表",
+        "验证或选型结论",
+        "FAQ 与关联专题入口"
+      ],
+      "existingUrl": "",
+      "relatedArticles": [
+        "/vpn/security-privacy/",
+        "/diagnose/"
+      ],
+      "relatedBrands": [
+        "guangsuyun"
+      ],
+      "conversionIntent": "assist-decision",
+      "contentPriority": "P2",
+      "contentStatus": "planned",
+      "sourceRequirements": [
+        "ALL_BRANDS / ALL_CLIENTS / 站内排查模型校验"
+      ],
+      "lastReviewedAt": "2026-11-27"
+    },
+    {
+      "keyword": "不同设备怎么选网络工具",
+      "primaryKeyword": "不同设备怎么选网络工具",
+      "secondaryKeywords": [
+        "不同设备怎么选网络工具攻略",
+        "不同设备怎么选网络工具详解"
+      ],
+      "longTailQuestions": [
+        "多设备家庭按 iOS/Win/Mac/OpenWrt 怎么混搭组合工具生态最顺？"
+      ],
+      "searchIntent": "How-to",
+      "audience": "有精准长尾问题需求的跨境用网与排障用户",
+      "contentType": "knowledge",
+      "parentTopic": "/vpn/recommend/",
+      "parentCluster": "vpn-longtail",
+      "targetUrl": "/vpn/recommend/planned/%E4%B8%8D%E5%90%8C%E8%AE%BE%E5%A4%87%E6%80%8E%E4%B9%88%E9%80%89%E7%BD%91%E7%BB%9C%E5%B7%A5%E5%85%B7/",
+      "articleTitle": "多设备家庭按 iOS/Win/Mac/OpenWrt 怎么混搭组合工具生态最顺？",
+      "contentOutline": [
+        "开篇核心直答",
+        "背景条件与边界",
+        "具体操作或对比表",
+        "验证或选型结论",
+        "FAQ 与关联专题入口"
+      ],
+      "existingUrl": "",
+      "relatedArticles": [
+        "/vpn/recommend/",
+        "/diagnose/"
+      ],
+      "relatedBrands": [
+        "guangsuyun"
+      ],
+      "conversionIntent": "assist-decision",
+      "contentPriority": "P2",
+      "contentStatus": "planned",
+      "sourceRequirements": [
+        "ALL_BRANDS / ALL_CLIENTS / 站内排查模型校验"
+      ],
+      "lastReviewedAt": "2026-11-27"
+    },
+    {
+      "keyword": "v2rayN 如何导入订阅与切核",
+      "primaryKeyword": "v2rayN 如何导入订阅与切核",
+      "secondaryKeywords": [
+        "v2rayN 如何导入订阅与切核攻略",
+        "v2rayN 如何导入订阅与切核详解"
+      ],
+      "longTailQuestions": [
+        "v2rayN 7.x 如何导入多协议机场订阅并切换 Xray 与 sing-box 双内核？"
+      ],
+      "searchIntent": "How-to",
+      "audience": "有精准长尾问题需求的跨境用网与排障用户",
+      "contentType": "tutorial",
+      "parentTopic": "/clients/v2rayn/",
+      "parentCluster": "clients-longtail",
+      "targetUrl": "/clients/v2rayn/planned/v2rayn-%E5%A6%82%E4%BD%95%E5%AF%BC%E5%85%A5%E8%AE%A2%E9%98%85%E4%B8%8E%E5%88%87%E6%A0%B8/",
+      "articleTitle": "v2rayN 7.x 如何导入多协议机场订阅并切换 Xray 与 sing-box 双内核？",
+      "contentOutline": [
+        "开篇核心直答",
+        "背景条件与边界",
+        "具体操作或对比表",
+        "验证或选型结论",
+        "FAQ 与关联专题入口"
+      ],
+      "existingUrl": "",
+      "relatedArticles": [
+        "/clients/v2rayn/",
+        "/diagnose/"
+      ],
+      "relatedBrands": [
+        "guangsuyun"
+      ],
+      "conversionIntent": "assist-decision",
+      "contentPriority": "P1",
+      "contentStatus": "planned",
+      "sourceRequirements": [
+        "ALL_BRANDS / ALL_CLIENTS / 站内排查模型校验"
+      ],
+      "lastReviewedAt": "2026-11-27"
+    },
+    {
+      "keyword": "v2rayNG 如何更新订阅与保活",
+      "primaryKeyword": "v2rayNG 如何更新订阅与保活",
+      "secondaryKeywords": [
+        "v2rayNG 如何更新订阅与保活攻略",
+        "v2rayNG 如何更新订阅与保活详解"
+      ],
+      "longTailQuestions": [
+        "安卓手机 v2rayNG 更新节点报错、开启绕过局域网及防系统杀进程图解"
+      ],
+      "searchIntent": "How-to",
+      "audience": "有精准长尾问题需求的跨境用网与排障用户",
+      "contentType": "tutorial",
+      "parentTopic": "/clients/v2rayng/",
+      "parentCluster": "clients-longtail",
+      "targetUrl": "/clients/v2rayng/planned/v2rayng-%E5%A6%82%E4%BD%95%E6%9B%B4%E6%96%B0%E8%AE%A2%E9%98%85%E4%B8%8E%E4%BF%9D%E6%B4%BB/",
+      "articleTitle": "安卓手机 v2rayNG 更新节点报错、开启绕过局域网及防系统杀进程图解",
+      "contentOutline": [
+        "开篇核心直答",
+        "背景条件与边界",
+        "具体操作或对比表",
+        "验证或选型结论",
+        "FAQ 与关联专题入口"
+      ],
+      "existingUrl": "",
+      "relatedArticles": [
+        "/clients/v2rayng/",
+        "/diagnose/"
+      ],
+      "relatedBrands": [
+        "guangsuyun"
+      ],
+      "conversionIntent": "assist-decision",
+      "contentPriority": "P1",
+      "contentStatus": "planned",
+      "sourceRequirements": [
+        "ALL_BRANDS / ALL_CLIENTS / 站内排查模型校验"
+      ],
+      "lastReviewedAt": "2026-11-27"
+    },
+    {
+      "keyword": "Shadowrocket 怎么加订阅",
+      "primaryKeyword": "Shadowrocket 怎么加订阅",
+      "secondaryKeywords": [
+        "Shadowrocket 怎么加订阅攻略",
+        "Shadowrocket 怎么加订阅详解"
+      ],
+      "longTailQuestions": [
+        "Shadowrocket 小火箭扫码与链接添加订阅及测试延迟改成 HTTP 204 教程"
+      ],
+      "searchIntent": "How-to",
+      "audience": "有精准长尾问题需求的跨境用网与排障用户",
+      "contentType": "tutorial",
+      "parentTopic": "/clients/shadowrocket/",
+      "parentCluster": "clients-longtail",
+      "targetUrl": "/clients/shadowrocket/planned/shadowrocket-%E6%80%8E%E4%B9%88%E5%8A%A0%E8%AE%A2%E9%98%85/",
+      "articleTitle": "Shadowrocket 小火箭扫码与链接添加订阅及测试延迟改成 HTTP 204 教程",
+      "contentOutline": [
+        "开篇核心直答",
+        "背景条件与边界",
+        "具体操作或对比表",
+        "验证或选型结论",
+        "FAQ 与关联专题入口"
+      ],
+      "existingUrl": "",
+      "relatedArticles": [
+        "/clients/shadowrocket/",
+        "/diagnose/"
+      ],
+      "relatedBrands": [
+        "guangsuyun"
+      ],
+      "conversionIntent": "assist-decision",
+      "contentPriority": "P1",
+      "contentStatus": "planned",
+      "sourceRequirements": [
+        "ALL_BRANDS / ALL_CLIENTS / 站内排查模型校验"
+      ],
+      "lastReviewedAt": "2026-11-27"
+    },
+    {
+      "keyword": "Mihomo 和 Clash 什么关系",
+      "primaryKeyword": "Mihomo 和 Clash 什么关系",
+      "secondaryKeywords": [
+        "Mihomo 和 Clash 什么关系攻略",
+        "Mihomo 和 Clash 什么关系详解"
+      ],
+      "longTailQuestions": [
+        "Mihomo 内核跟旧版 Clash Meta 及停止维护的 Clash 究竟什么关系？"
+      ],
+      "searchIntent": "Informational",
+      "audience": "有精准长尾问题需求的跨境用网与排障用户",
+      "contentType": "knowledge",
+      "parentTopic": "/clients/mihomo/",
+      "parentCluster": "clients-longtail",
+      "targetUrl": "/clients/mihomo/planned/mihomo-%E5%92%8C-clash-%E4%BB%80%E4%B9%88%E5%85%B3%E7%B3%BB/",
+      "articleTitle": "Mihomo 内核跟旧版 Clash Meta 及停止维护的 Clash 究竟什么关系？",
+      "contentOutline": [
+        "开篇核心直答",
+        "背景条件与边界",
+        "具体操作或对比表",
+        "验证或选型结论",
+        "FAQ 与关联专题入口"
+      ],
+      "existingUrl": "",
+      "relatedArticles": [
+        "/clients/mihomo/",
+        "/diagnose/"
+      ],
+      "relatedBrands": [
+        "guangsuyun"
+      ],
+      "conversionIntent": "assist-decision",
+      "contentPriority": "P1",
+      "contentStatus": "planned",
+      "sourceRequirements": [
+        "ALL_BRANDS / ALL_CLIENTS / 站内排查模型校验"
+      ],
+      "lastReviewedAt": "2026-11-27"
+    },
+    {
+      "keyword": "sing-box 配置文件怎么看",
+      "primaryKeyword": "sing-box 配置文件怎么看",
+      "secondaryKeywords": [
+        "sing-box 配置文件怎么看攻略",
+        "sing-box 配置文件怎么看详解"
+      ],
+      "longTailQuestions": [
+        "看懂 sing-box 1.11+ JSON 核心配置中的 inbounds、outbounds 与 route 字段"
+      ],
+      "searchIntent": "Informational",
+      "audience": "有精准长尾问题需求的跨境用网与排障用户",
+      "contentType": "knowledge",
+      "parentTopic": "/clients/sing-box/",
+      "parentCluster": "clients-longtail",
+      "targetUrl": "/clients/sing-box/planned/sing-box-%E9%85%8D%E7%BD%AE%E6%96%87%E4%BB%B6%E6%80%8E%E4%B9%88%E7%9C%8B/",
+      "articleTitle": "看懂 sing-box 1.11+ JSON 核心配置中的 inbounds、outbounds 与 route 字段",
+      "contentOutline": [
+        "开篇核心直答",
+        "背景条件与边界",
+        "具体操作或对比表",
+        "验证或选型结论",
+        "FAQ 与关联专题入口"
+      ],
+      "existingUrl": "",
+      "relatedArticles": [
+        "/clients/sing-box/",
+        "/diagnose/"
+      ],
+      "relatedBrands": [
+        "guangsuyun"
+      ],
+      "conversionIntent": "assist-decision",
+      "contentPriority": "P1",
+      "contentStatus": "planned",
+      "sourceRequirements": [
+        "ALL_BRANDS / ALL_CLIENTS / 站内排查模型校验"
+      ],
+      "lastReviewedAt": "2026-11-27"
+    },
+    {
+      "keyword": "OpenClash 内存优化实战",
+      "primaryKeyword": "OpenClash 内存优化实战",
+      "secondaryKeywords": [
+        "OpenClash 内存优化实战攻略",
+        "OpenClash 内存优化实战详解"
+      ],
+      "longTailQuestions": [
+        "OpenClash 在 X86 与 ARM 软路由上的内存与 `.mrs` 二进制规则集降载调优"
+      ],
+      "searchIntent": "How-to",
+      "audience": "有精准长尾问题需求的跨境用网与排障用户",
+      "contentType": "tutorial",
+      "parentTopic": "/clients/openwrt/",
+      "parentCluster": "clients-longtail",
+      "targetUrl": "/clients/openwrt/planned/openclash-%E5%86%85%E5%AD%98%E4%BC%98%E5%8C%96%E5%AE%9E%E6%88%98/",
+      "articleTitle": "OpenClash 在 X86 与 ARM 软路由上的内存与 `.mrs` 二进制规则集降载调优",
+      "contentOutline": [
+        "开篇核心直答",
+        "背景条件与边界",
+        "具体操作或对比表",
+        "验证或选型结论",
+        "FAQ 与关联专题入口"
+      ],
+      "existingUrl": "",
+      "relatedArticles": [
+        "/clients/openwrt/",
+        "/diagnose/"
+      ],
+      "relatedBrands": [
+        "guangsuyun"
+      ],
+      "conversionIntent": "assist-decision",
+      "contentPriority": "P1",
+      "contentStatus": "planned",
+      "sourceRequirements": [
+        "ALL_BRANDS / ALL_CLIENTS / 站内排查模型校验"
+      ],
+      "lastReviewedAt": "2026-11-27"
+    },
+    {
+      "keyword": "Karing 使用及配置导入方法",
+      "primaryKeyword": "Karing 使用及配置导入方法",
+      "secondaryKeywords": [
+        "Karing 使用及配置导入方法攻略",
+        "Karing 使用及配置导入方法详解"
+      ],
+      "longTailQuestions": [
+        "Karing 外区免费全协议客户端在 iOS 与桌面端无缝导出配置迁移指北"
+      ],
+      "searchIntent": "How-to",
+      "audience": "有精准长尾问题需求的跨境用网与排障用户",
+      "contentType": "tutorial",
+      "parentTopic": "/clients/karing/",
+      "parentCluster": "clients-longtail",
+      "targetUrl": "/clients/karing/planned/karing-%E4%BD%BF%E7%94%A8%E5%8F%8A%E9%85%8D%E7%BD%AE%E5%AF%BC%E5%85%A5%E6%96%B9%E6%B3%95/",
+      "articleTitle": "Karing 外区免费全协议客户端在 iOS 与桌面端无缝导出配置迁移指北",
+      "contentOutline": [
+        "开篇核心直答",
+        "背景条件与边界",
+        "具体操作或对比表",
+        "验证或选型结论",
+        "FAQ 与关联专题入口"
+      ],
+      "existingUrl": "",
+      "relatedArticles": [
+        "/clients/karing/",
+        "/diagnose/"
+      ],
+      "relatedBrands": [
+        "guangsuyun"
+      ],
+      "conversionIntent": "assist-decision",
+      "contentPriority": "P2",
+      "contentStatus": "planned",
+      "sourceRequirements": [
+        "ALL_BRANDS / ALL_CLIENTS / 站内排查模型校验"
+      ],
+      "lastReviewedAt": "2026-11-27"
+    },
+    {
+      "keyword": "Stash 和 Shadowrocket 区别",
+      "primaryKeyword": "Stash 和 Shadowrocket 区别",
+      "secondaryKeywords": [
+        "Stash 和 Shadowrocket 区别攻略",
+        "Stash 和 Shadowrocket 区别详解"
+      ],
+      "longTailQuestions": [
+        "苹果 Stash vs Surge vs Shadowrocket 三者功能、费用与日常适用深度比对"
+      ],
+      "searchIntent": "Comparison",
+      "audience": "有精准长尾问题需求的跨境用网与排障用户",
+      "contentType": "comparison",
+      "parentTopic": "/clients/stash/",
+      "parentCluster": "clients-longtail",
+      "targetUrl": "/clients/stash/planned/stash-%E5%92%8C-shadowrocket-%E5%8C%BA%E5%88%AB/",
+      "articleTitle": "苹果 Stash vs Surge vs Shadowrocket 三者功能、费用与日常适用深度比对",
+      "contentOutline": [
+        "开篇核心直答",
+        "背景条件与边界",
+        "具体操作或对比表",
+        "验证或选型结论",
+        "FAQ 与关联专题入口"
+      ],
+      "existingUrl": "",
+      "relatedArticles": [
+        "/clients/stash/",
+        "/diagnose/"
+      ],
+      "relatedBrands": [
+        "guangsuyun"
+      ],
+      "conversionIntent": "assist-decision",
+      "contentPriority": "P2",
+      "contentStatus": "planned",
+      "sourceRequirements": [
+        "ALL_BRANDS / ALL_CLIENTS / 站内排查模型校验"
+      ],
+      "lastReviewedAt": "2026-11-27"
+    },
+    {
+      "keyword": "Claude 连接失败与防风控",
+      "primaryKeyword": "Claude 连接失败与防风控",
+      "secondaryKeywords": [
+        "Claude 连接失败与防风控攻略",
+        "Claude 连接失败与防风控详解"
+      ],
+      "longTailQuestions": [
+        "Claude 登录访问频现 403 / 账号风控预警？纯净美日静态入口防关联要点"
+      ],
+      "searchIntent": "Troubleshooting",
+      "audience": "有精准长尾问题需求的跨境用网与排障用户",
+      "contentType": "troubleshooting",
+      "parentTopic": "/services/claude/",
+      "parentCluster": "services-longtail",
+      "targetUrl": "/services/claude/planned/claude-%E8%BF%9E%E6%8E%A5%E5%A4%B1%E8%B4%A5%E4%B8%8E%E9%98%B2%E9%A3%8E%E6%8E%A7/",
+      "articleTitle": "Claude 登录访问频现 403 / 账号风控预警？纯净美日静态入口防关联要点",
+      "contentOutline": [
+        "开篇核心直答",
+        "背景条件与边界",
+        "具体操作或对比表",
+        "验证或选型结论",
+        "FAQ 与关联专题入口"
+      ],
+      "existingUrl": "",
+      "relatedArticles": [
+        "/services/claude/",
+        "/diagnose/"
+      ],
+      "relatedBrands": [
+        "guangsuyun"
+      ],
+      "conversionIntent": "assist-decision",
+      "contentPriority": "P1",
+      "contentStatus": "planned",
+      "sourceRequirements": [
+        "ALL_BRANDS / ALL_CLIENTS / 站内排查模型校验"
+      ],
+      "lastReviewedAt": "2026-11-27"
+    },
+    {
+      "keyword": "Gemini Something went wrong 怎么办",
+      "primaryKeyword": "Gemini Something went wrong 怎么办",
+      "secondaryKeywords": [
+        "Gemini Something went wrong 怎么办攻略",
+        "Gemini Something went wrong 怎么办详解"
+      ],
+      "longTailQuestions": [
+        "Gemini 反复弹出 Something went wrong 或 HK 区域不可用排查清单"
+      ],
+      "searchIntent": "Troubleshooting",
+      "audience": "有精准长尾问题需求的跨境用网与排障用户",
+      "contentType": "troubleshooting",
+      "parentTopic": "/services/gemini/",
+      "parentCluster": "services-longtail",
+      "targetUrl": "/services/gemini/planned/gemini-something-went-wrong-%E6%80%8E%E4%B9%88%E5%8A%9E/",
+      "articleTitle": "Gemini 反复弹出 Something went wrong 或 HK 区域不可用排查清单",
+      "contentOutline": [
+        "开篇核心直答",
+        "背景条件与边界",
+        "具体操作或对比表",
+        "验证或选型结论",
+        "FAQ 与关联专题入口"
+      ],
+      "existingUrl": "",
+      "relatedArticles": [
+        "/services/gemini/",
+        "/diagnose/"
+      ],
+      "relatedBrands": [
+        "guangsuyun"
+      ],
+      "conversionIntent": "assist-decision",
+      "contentPriority": "P1",
+      "contentStatus": "planned",
+      "sourceRequirements": [
+        "ALL_BRANDS / ALL_CLIENTS / 站内排查模型校验"
+      ],
+      "lastReviewedAt": "2026-11-27"
+    },
+    {
+      "keyword": "AI工具对IP地区有什么要求",
+      "primaryKeyword": "AI工具对IP地区有什么要求",
+      "secondaryKeywords": [
+        "AI工具对IP地区有什么要求攻略",
+        "AI工具对IP地区有什么要求详解"
+      ],
+      "longTailQuestions": [
+        "主流 AI（OpenAI / Anthropic / Google AI）各自的地理禁令与 IP 类型要求汇总"
+      ],
+      "searchIntent": "Informational",
+      "audience": "有精准长尾问题需求的跨境用网与排障用户",
+      "contentType": "knowledge",
+      "parentTopic": "/services/ai-requirements/",
+      "parentCluster": "services-longtail",
+      "targetUrl": "/services/ai-requirements/planned/ai%E5%B7%A5%E5%85%B7%E5%AF%B9ip%E5%9C%B0%E5%8C%BA%E6%9C%89%E4%BB%80%E4%B9%88%E8%A6%81%E6%B1%82/",
+      "articleTitle": "主流 AI（OpenAI / Anthropic / Google AI）各自的地理禁令与 IP 类型要求汇总",
+      "contentOutline": [
+        "开篇核心直答",
+        "背景条件与边界",
+        "具体操作或对比表",
+        "验证或选型结论",
+        "FAQ 与关联专题入口"
+      ],
+      "existingUrl": "",
+      "relatedArticles": [
+        "/services/ai-requirements/",
+        "/diagnose/"
+      ],
+      "relatedBrands": [
+        "guangsuyun"
+      ],
+      "conversionIntent": "assist-decision",
+      "contentPriority": "P1",
+      "contentStatus": "planned",
+      "sourceRequirements": [
+        "ALL_BRANDS / ALL_CLIENTS / 站内排查模型校验"
+      ],
+      "lastReviewedAt": "2026-11-27"
+    },
+    {
+      "keyword": "YouTube 速度慢卡顿排查",
+      "primaryKeyword": "YouTube 速度慢卡顿排查",
+      "secondaryKeywords": [
+        "YouTube 速度慢卡顿排查攻略",
+        "YouTube 速度慢卡顿排查详解"
+      ],
+      "longTailQuestions": [
+        "YouTube 看 4K 视频一直卡在缓冲圈？看懂 Stats for nerds 单线程指标治卡顿"
+      ],
+      "searchIntent": "Troubleshooting",
+      "audience": "有精准长尾问题需求的跨境用网与排障用户",
+      "contentType": "troubleshooting",
+      "parentTopic": "/services/youtube/",
+      "parentCluster": "services-longtail",
+      "targetUrl": "/services/youtube/planned/youtube-%E9%80%9F%E5%BA%A6%E6%85%A2%E5%8D%A1%E9%A1%BF%E6%8E%92%E6%9F%A5/",
+      "articleTitle": "YouTube 看 4K 视频一直卡在缓冲圈？看懂 Stats for nerds 单线程指标治卡顿",
+      "contentOutline": [
+        "开篇核心直答",
+        "背景条件与边界",
+        "具体操作或对比表",
+        "验证或选型结论",
+        "FAQ 与关联专题入口"
+      ],
+      "existingUrl": "",
+      "relatedArticles": [
+        "/services/youtube/",
+        "/diagnose/"
+      ],
+      "relatedBrands": [
+        "guangsuyun"
+      ],
+      "conversionIntent": "assist-decision",
+      "contentPriority": "P1",
+      "contentStatus": "planned",
+      "sourceRequirements": [
+        "ALL_BRANDS / ALL_CLIENTS / 站内排查模型校验"
+      ],
+      "lastReviewedAt": "2026-11-27"
+    },
+    {
+      "keyword": "为什么不同节点解锁结果不同",
+      "primaryKeyword": "为什么不同节点解锁结果不同",
+      "secondaryKeywords": [
+        "为什么不同节点解锁结果不同攻略",
+        "为什么不同节点解锁结果不同详解"
+      ],
+      "longTailQuestions": [
+        "同一机场不同地区编号的节点为何 AI 与流媒体解锁表现截然不同？"
+      ],
+      "searchIntent": "Informational",
+      "audience": "有精准长尾问题需求的跨境用网与排障用户",
+      "contentType": "knowledge",
+      "parentTopic": "/services/streaming-compatibility/",
+      "parentCluster": "services-longtail",
+      "targetUrl": "/services/streaming-compatibility/planned/%E4%B8%BA%E4%BB%80%E4%B9%88%E4%B8%8D%E5%90%8C%E8%8A%82%E7%82%B9%E8%A7%A3%E9%94%81%E7%BB%93%E6%9E%9C%E4%B8%8D%E5%90%8C/",
+      "articleTitle": "同一机场不同地区编号的节点为何 AI 与流媒体解锁表现截然不同？",
+      "contentOutline": [
+        "开篇核心直答",
+        "背景条件与边界",
+        "具体操作或对比表",
+        "验证或选型结论",
+        "FAQ 与关联专题入口"
+      ],
+      "existingUrl": "",
+      "relatedArticles": [
+        "/services/streaming-compatibility/",
+        "/diagnose/"
+      ],
+      "relatedBrands": [
+        "guangsuyun"
+      ],
+      "conversionIntent": "assist-decision",
+      "contentPriority": "P1",
+      "contentStatus": "planned",
+      "sourceRequirements": [
+        "ALL_BRANDS / ALL_CLIENTS / 站内排查模型校验"
+      ],
+      "lastReviewedAt": "2026-11-27"
+    },
+    {
+      "keyword": "TikTok 提示无网络连接原理",
+      "primaryKeyword": "TikTok 提示无网络连接原理",
+      "secondaryKeywords": [
+        "TikTok 提示无网络连接原理攻略",
+        "TikTok 提示无网络连接原理详解"
+      ],
+      "longTailQuestions": [
+        "TikTok 安卓及 iOS 提示无网络连接（SIM 卡归属与 GPS 权限隔离）原理梳理"
+      ],
+      "searchIntent": "Troubleshooting",
+      "audience": "有精准长尾问题需求的跨境用网与排障用户",
+      "contentType": "troubleshooting",
+      "parentTopic": "/services/tiktok/",
+      "parentCluster": "services-longtail",
+      "targetUrl": "/services/tiktok/planned/tiktok-%E6%8F%90%E7%A4%BA%E6%97%A0%E7%BD%91%E7%BB%9C%E8%BF%9E%E6%8E%A5%E5%8E%9F%E7%90%86/",
+      "articleTitle": "TikTok 安卓及 iOS 提示无网络连接（SIM 卡归属与 GPS 权限隔离）原理梳理",
+      "contentOutline": [
+        "开篇核心直答",
+        "背景条件与边界",
+        "具体操作或对比表",
+        "验证或选型结论",
+        "FAQ 与关联专题入口"
+      ],
+      "existingUrl": "",
+      "relatedArticles": [
+        "/services/tiktok/",
+        "/diagnose/"
+      ],
+      "relatedBrands": [
+        "guangsuyun"
+      ],
+      "conversionIntent": "assist-decision",
+      "contentPriority": "P1",
+      "contentStatus": "planned",
+      "sourceRequirements": [
+        "ALL_BRANDS / ALL_CLIENTS / 站内排查模型校验"
+      ],
+      "lastReviewedAt": "2026-11-27"
+    },
+    {
+      "keyword": "Disney+ 代理报错解决",
+      "primaryKeyword": "Disney+ 代理报错解决",
+      "secondaryKeywords": [
+        "Disney+ 代理报错解决攻略",
+        "Disney+ 代理报错解决详解"
+      ],
+      "longTailQuestions": [
+        "Disney+ 提示 Error 83 或地区内容差异（需搭配地区账户支付条件说明）"
+      ],
+      "searchIntent": "Troubleshooting",
+      "audience": "有精准长尾问题需求的跨境用网与排障用户",
+      "contentType": "troubleshooting",
+      "parentTopic": "/services/disney-plus/",
+      "parentCluster": "services-longtail",
+      "targetUrl": "/services/disney-plus/planned/disney-%E4%BB%A3%E7%90%86%E6%8A%A5%E9%94%99%E8%A7%A3%E5%86%B3/",
+      "articleTitle": "Disney+ 提示 Error 83 或地区内容差异（需搭配地区账户支付条件说明）",
+      "contentOutline": [
+        "开篇核心直答",
+        "背景条件与边界",
+        "具体操作或对比表",
+        "验证或选型结论",
+        "FAQ 与关联专题入口"
+      ],
+      "existingUrl": "",
+      "relatedArticles": [
+        "/services/disney-plus/",
+        "/diagnose/"
+      ],
+      "relatedBrands": [
+        "guangsuyun"
+      ],
+      "conversionIntent": "assist-decision",
+      "contentPriority": "P2",
+      "contentStatus": "planned",
+      "sourceRequirements": [
+        "ALL_BRANDS / ALL_CLIENTS / 站内排查模型校验"
+      ],
+      "lastReviewedAt": "2026-11-27"
+    },
+    {
+      "keyword": "香港节点延迟多少算正常",
+      "primaryKeyword": "香港节点延迟多少算正常",
+      "secondaryKeywords": [
+        "香港节点延迟多少算正常攻略",
+        "香港节点延迟多少算正常详解"
+      ],
+      "longTailQuestions": [
+        "香港节点正常延迟在多少毫秒以内算优质？三网（电信/联通/移动）延迟基准线"
+      ],
+      "searchIntent": "Informational",
+      "audience": "有精准长尾问题需求的跨境用网与排障用户",
+      "contentType": "knowledge",
+      "parentTopic": "/network/hong-kong/",
+      "parentCluster": "network-longtail",
+      "targetUrl": "/network/hong-kong/planned/%E9%A6%99%E6%B8%AF%E8%8A%82%E7%82%B9%E5%BB%B6%E8%BF%9F%E5%A4%9A%E5%B0%91%E7%AE%97%E6%AD%A3%E5%B8%B8/",
+      "articleTitle": "香港节点正常延迟在多少毫秒以内算优质？三网（电信/联通/移动）延迟基准线",
+      "contentOutline": [
+        "开篇核心直答",
+        "背景条件与边界",
+        "具体操作或对比表",
+        "验证或选型结论",
+        "FAQ 与关联专题入口"
+      ],
+      "existingUrl": "",
+      "relatedArticles": [
+        "/network/hong-kong/",
+        "/diagnose/"
+      ],
+      "relatedBrands": [
+        "guangsuyun"
+      ],
+      "conversionIntent": "assist-decision",
+      "contentPriority": "P1",
+      "contentStatus": "planned",
+      "sourceRequirements": [
+        "ALL_BRANDS / ALL_CLIENTS / 站内排查模型校验"
+      ],
+      "lastReviewedAt": "2026-11-27"
+    },
+    {
+      "keyword": "日本节点和香港节点怎么选",
+      "primaryKeyword": "日本节点和香港节点怎么选",
+      "secondaryKeywords": [
+        "日本节点和香港节点怎么选攻略",
+        "日本节点和香港节点怎么选详解"
+      ],
+      "longTailQuestions": [
+        "日本节点 vs 香港节点全维度抉择：距离延迟、晚高峰与 AI 合规权限权衡"
+      ],
+      "searchIntent": "Comparison",
+      "audience": "有精准长尾问题需求的跨境用网与排障用户",
+      "contentType": "comparison",
+      "parentTopic": "/network/low-latency/",
+      "parentCluster": "network-longtail",
+      "targetUrl": "/network/low-latency/planned/%E6%97%A5%E6%9C%AC%E8%8A%82%E7%82%B9%E5%92%8C%E9%A6%99%E6%B8%AF%E8%8A%82%E7%82%B9%E6%80%8E%E4%B9%88%E9%80%89/",
+      "articleTitle": "日本节点 vs 香港节点全维度抉择：距离延迟、晚高峰与 AI 合规权限权衡",
+      "contentOutline": [
+        "开篇核心直答",
+        "背景条件与边界",
+        "具体操作或对比表",
+        "验证或选型结论",
+        "FAQ 与关联专题入口"
+      ],
+      "existingUrl": "",
+      "relatedArticles": [
+        "/network/low-latency/",
+        "/diagnose/"
+      ],
+      "relatedBrands": [
+        "guangsuyun"
+      ],
+      "conversionIntent": "assist-decision",
+      "contentPriority": "P1",
+      "contentStatus": "planned",
+      "sourceRequirements": [
+        "ALL_BRANDS / ALL_CLIENTS / 站内排查模型校验"
+      ],
+      "lastReviewedAt": "2026-11-27"
+    },
+    {
+      "keyword": "延迟低代表网速快吗",
+      "primaryKeyword": "延迟低代表网速快吗",
+      "secondaryKeywords": [
+        "延迟低代表网速快吗攻略",
+        "延迟低代表网速快吗详解"
+      ],
+      "longTailQuestions": [
+        "为什么节点测试只有 25ms 低延迟但实际下载东西却死慢？单线程与带宽延迟积解析"
+      ],
+      "searchIntent": "Informational",
+      "audience": "有精准长尾问题需求的跨境用网与排障用户",
+      "contentType": "knowledge",
+      "parentTopic": "/network/speedtest/",
+      "parentCluster": "network-longtail",
+      "targetUrl": "/network/speedtest/planned/%E5%BB%B6%E8%BF%9F%E4%BD%8E%E4%BB%A3%E8%A1%A8%E7%BD%91%E9%80%9F%E5%BF%AB%E5%90%97/",
+      "articleTitle": "为什么节点测试只有 25ms 低延迟但实际下载东西却死慢？单线程与带宽延迟积解析",
+      "contentOutline": [
+        "开篇核心直答",
+        "背景条件与边界",
+        "具体操作或对比表",
+        "验证或选型结论",
+        "FAQ 与关联专题入口"
+      ],
+      "existingUrl": "",
+      "relatedArticles": [
+        "/network/speedtest/",
+        "/diagnose/"
+      ],
+      "relatedBrands": [
+        "guangsuyun"
+      ],
+      "conversionIntent": "assist-decision",
+      "contentPriority": "P1",
+      "contentStatus": "planned",
+      "sourceRequirements": [
+        "ALL_BRANDS / ALL_CLIENTS / 站内排查模型校验"
+      ],
+      "lastReviewedAt": "2026-11-27"
+    },
+    {
+      "keyword": "节点线路倍率怎么计算",
+      "primaryKeyword": "节点线路倍率怎么计算",
+      "secondaryKeywords": [
+        "节点线路倍率怎么计算攻略",
+        "节点线路倍率怎么计算详解"
+      ],
+      "longTailQuestions": [
+        "机场节点 `[0.2x] / [1x] / [3x]` 流量倍率实际后台扣费逻辑及成本对比例子"
+      ],
+      "searchIntent": "Informational",
+      "audience": "有精准长尾问题需求的跨境用网与排障用户",
+      "contentType": "pricing",
+      "parentTopic": "/network/multiplier/",
+      "parentCluster": "network-longtail",
+      "targetUrl": "/network/multiplier/planned/%E8%8A%82%E7%82%B9%E7%BA%BF%E8%B7%AF%E5%80%8D%E7%8E%87%E6%80%8E%E4%B9%88%E8%AE%A1%E7%AE%97/",
+      "articleTitle": "机场节点 `[0.2x] / [1x] / [3x]` 流量倍率实际后台扣费逻辑及成本对比例子",
+      "contentOutline": [
+        "开篇核心直答",
+        "背景条件与边界",
+        "具体操作或对比表",
+        "验证或选型结论",
+        "FAQ 与关联专题入口"
+      ],
+      "existingUrl": "",
+      "relatedArticles": [
+        "/network/multiplier/",
+        "/diagnose/"
+      ],
+      "relatedBrands": [
+        "guangsuyun"
+      ],
+      "conversionIntent": "plan-selection",
+      "contentPriority": "P1",
+      "contentStatus": "planned",
+      "sourceRequirements": [
+        "ALL_BRANDS / ALL_CLIENTS / 站内排查模型校验"
+      ],
+      "lastReviewedAt": "2026-11-27"
+    },
+    {
+      "keyword": "原生IP和机房IP有什么区别",
+      "primaryKeyword": "原生IP和机房IP有什么区别",
+      "secondaryKeywords": [
+        "原生IP和机房IP有什么区别攻略",
+        "原生IP和机房IP有什么区别详解"
+      ],
+      "longTailQuestions": [
+        "原生 ISP 家宽 IP、常规双 ISP 与便宜机房广播 IP 的本质差异及检测盲区"
+      ],
+      "searchIntent": "Informational",
+      "audience": "有精准长尾问题需求的跨境用网与排障用户",
+      "contentType": "knowledge",
+      "parentTopic": "/network/native-ip/",
+      "parentCluster": "network-longtail",
+      "targetUrl": "/network/native-ip/planned/%E5%8E%9F%E7%94%9Fip%E5%92%8C%E6%9C%BA%E6%88%BFip%E6%9C%89%E4%BB%80%E4%B9%88%E5%8C%BA%E5%88%AB/",
+      "articleTitle": "原生 ISP 家宽 IP、常规双 ISP 与便宜机房广播 IP 的本质差异及检测盲区",
+      "contentOutline": [
+        "开篇核心直答",
+        "背景条件与边界",
+        "具体操作或对比表",
+        "验证或选型结论",
+        "FAQ 与关联专题入口"
+      ],
+      "existingUrl": "",
+      "relatedArticles": [
+        "/network/native-ip/",
+        "/diagnose/"
+      ],
+      "relatedBrands": [
+        "guangsuyun"
+      ],
+      "conversionIntent": "assist-decision",
+      "contentPriority": "P1",
+      "contentStatus": "planned",
+      "sourceRequirements": [
+        "ALL_BRANDS / ALL_CLIENTS / 站内排查模型校验"
+      ],
+      "lastReviewedAt": "2026-11-27"
+    },
+    {
+      "keyword": "节点丢包率怎么准确测试",
+      "primaryKeyword": "节点丢包率怎么准确测试",
+      "secondaryKeywords": [
+        "节点丢包率怎么准确测试攻略",
+        "节点丢包率怎么准确测试详解"
+      ],
+      "longTailQuestions": [
+        "普通用户如何使用 Cloudflare Speedtest 与持续下载稳定观测节点真实丢包率？"
+      ],
+      "searchIntent": "How-to",
+      "audience": "有精准长尾问题需求的跨境用网与排障用户",
+      "contentType": "tutorial",
+      "parentTopic": "/network/packet-loss/",
+      "parentCluster": "network-longtail",
+      "targetUrl": "/network/packet-loss/planned/%E8%8A%82%E7%82%B9%E4%B8%A2%E5%8C%85%E7%8E%87%E6%80%8E%E4%B9%88%E5%87%86%E7%A1%AE%E6%B5%8B%E8%AF%95/",
+      "articleTitle": "普通用户如何使用 Cloudflare Speedtest 与持续下载稳定观测节点真实丢包率？",
+      "contentOutline": [
+        "开篇核心直答",
+        "背景条件与边界",
+        "具体操作或对比表",
+        "验证或选型结论",
+        "FAQ 与关联专题入口"
+      ],
+      "existingUrl": "",
+      "relatedArticles": [
+        "/network/packet-loss/",
+        "/diagnose/"
+      ],
+      "relatedBrands": [
+        "guangsuyun"
+      ],
+      "conversionIntent": "assist-decision",
+      "contentPriority": "P2",
+      "contentStatus": "planned",
+      "sourceRequirements": [
+        "ALL_BRANDS / ALL_CLIENTS / 站内排查模型校验"
+      ],
+      "lastReviewedAt": "2026-11-27"
+    },
+    {
+      "keyword": "美国节点适用的真实场景",
+      "primaryKeyword": "美国节点适用的真实场景",
+      "secondaryKeywords": [
+        "美国节点适用的真实场景攻略",
+        "美国节点适用的真实场景详解"
+      ],
+      "longTailQuestions": [
+        "美国西海岸节点延迟 140–175ms 下为什么适合主力跑高敏 AI 工具而不必强求看极限 8K？"
+      ],
+      "searchIntent": "Informational",
+      "audience": "有精准长尾问题需求的跨境用网与排障用户",
+      "contentType": "knowledge",
+      "parentTopic": "/network/united-states/",
+      "parentCluster": "network-longtail",
+      "targetUrl": "/network/united-states/planned/%E7%BE%8E%E5%9B%BD%E8%8A%82%E7%82%B9%E9%80%82%E7%94%A8%E7%9A%84%E7%9C%9F%E5%AE%9E%E5%9C%BA%E6%99%AF/",
+      "articleTitle": "美国西海岸节点延迟 140–175ms 下为什么适合主力跑高敏 AI 工具而不必强求看极限 8K？",
+      "contentOutline": [
+        "开篇核心直答",
+        "背景条件与边界",
+        "具体操作或对比表",
+        "验证或选型结论",
+        "FAQ 与关联专题入口"
+      ],
+      "existingUrl": "",
+      "relatedArticles": [
+        "/network/united-states/",
+        "/diagnose/"
+      ],
+      "relatedBrands": [
+        "guangsuyun"
+      ],
+      "conversionIntent": "assist-decision",
+      "contentPriority": "P2",
+      "contentStatus": "planned",
+      "sourceRequirements": [
+        "ALL_BRANDS / ALL_CLIENTS / 站内排查模型校验"
+      ],
+      "lastReviewedAt": "2026-11-27"
+    },
+    {
+      "keyword": "Clash 规则和全局模式区别",
+      "primaryKeyword": "Clash 规则和全局模式区别",
+      "secondaryKeywords": [
+        "Clash 规则和全局模式区别攻略",
+        "Clash 规则和全局模式区别详解"
+      ],
+      "longTailQuestions": [
+        "Clash 规则模式 (Rule) vs 全局模式 (Global) vs 直连模式 (Direct) 全面对比与误开危机"
+      ],
+      "searchIntent": "Comparison",
+      "audience": "有精准长尾问题需求的跨境用网与排障用户",
+      "contentType": "knowledge",
+      "parentTopic": "/guides/routing-rules/",
+      "parentCluster": "guides-longtail",
+      "targetUrl": "/guides/routing-rules/planned/clash-%E8%A7%84%E5%88%99%E5%92%8C%E5%85%A8%E5%B1%80%E6%A8%A1%E5%BC%8F%E5%8C%BA%E5%88%AB/",
+      "articleTitle": "Clash 规则模式 (Rule) vs 全局模式 (Global) vs 直连模式 (Direct) 全面对比与误开危机",
+      "contentOutline": [
+        "开篇核心直答",
+        "背景条件与边界",
+        "具体操作或对比表",
+        "验证或选型结论",
+        "FAQ 与关联专题入口"
+      ],
+      "existingUrl": "",
+      "relatedArticles": [
+        "/guides/routing-rules/",
+        "/diagnose/"
+      ],
+      "relatedBrands": [
+        "guangsuyun"
+      ],
+      "conversionIntent": "assist-decision",
+      "contentPriority": "P1",
+      "contentStatus": "planned",
+      "sourceRequirements": [
+        "ALL_BRANDS / ALL_CLIENTS / 站内排查模型校验"
+      ],
+      "lastReviewedAt": "2026-11-27"
+    },
+    {
+      "keyword": "机场订阅怎么正确导入",
+      "primaryKeyword": "机场订阅怎么正确导入",
+      "secondaryKeywords": [
+        "机场订阅怎么正确导入攻略",
+        "机场订阅怎么正确导入详解"
+      ],
+      "longTailQuestions": [
+        "机场订阅链接全平台通用拿法与禁止“把整段链粘贴进微信或公网转换器”铁律"
+      ],
+      "searchIntent": "How-to",
+      "audience": "有精准长尾问题需求的跨境用网与排障用户",
+      "contentType": "tutorial",
+      "parentTopic": "/guides/subscription-setup/",
+      "parentCluster": "guides-longtail",
+      "targetUrl": "/guides/subscription-setup/planned/%E6%9C%BA%E5%9C%BA%E8%AE%A2%E9%98%85%E6%80%8E%E4%B9%88%E6%AD%A3%E7%A1%AE%E5%AF%BC%E5%85%A5/",
+      "articleTitle": "机场订阅链接全平台通用拿法与禁止“把整段链粘贴进微信或公网转换器”铁律",
+      "contentOutline": [
+        "开篇核心直答",
+        "背景条件与边界",
+        "具体操作或对比表",
+        "验证或选型结论",
+        "FAQ 与关联专题入口"
+      ],
+      "existingUrl": "",
+      "relatedArticles": [
+        "/guides/subscription-setup/",
+        "/diagnose/"
+      ],
+      "relatedBrands": [
+        "guangsuyun"
+      ],
+      "conversionIntent": "assist-decision",
+      "contentPriority": "P1",
+      "contentStatus": "planned",
+      "sourceRequirements": [
+        "ALL_BRANDS / ALL_CLIENTS / 站内排查模型校验"
+      ],
+      "lastReviewedAt": "2026-11-27"
+    },
+    {
+      "keyword": "TUN 模式什么时候需要开",
+      "primaryKeyword": "TUN 模式什么时候需要开",
+      "secondaryKeywords": [
+        "TUN 模式什么时候需要开攻略",
+        "TUN 模式什么时候需要开详解"
+      ],
+      "longTailQuestions": [
+        "究竟什么时候必须开 TUN 模式、什么时候老老实实开常规系统代理更省电更快？"
+      ],
+      "searchIntent": "Informational",
+      "audience": "有精准长尾问题需求的跨境用网与排障用户",
+      "contentType": "knowledge",
+      "parentTopic": "/guides/tun-mode/",
+      "parentCluster": "guides-longtail",
+      "targetUrl": "/guides/tun-mode/planned/tun-%E6%A8%A1%E5%BC%8F%E4%BB%80%E4%B9%88%E6%97%B6%E5%80%99%E9%9C%80%E8%A6%81%E5%BC%80/",
+      "articleTitle": "究竟什么时候必须开 TUN 模式、什么时候老老实实开常规系统代理更省电更快？",
+      "contentOutline": [
+        "开篇核心直答",
+        "背景条件与边界",
+        "具体操作或对比表",
+        "验证或选型结论",
+        "FAQ 与关联专题入口"
+      ],
+      "existingUrl": "",
+      "relatedArticles": [
+        "/guides/tun-mode/",
+        "/diagnose/"
+      ],
+      "relatedBrands": [
+        "guangsuyun"
+      ],
+      "conversionIntent": "assist-decision",
+      "contentPriority": "P1",
+      "contentStatus": "planned",
+      "sourceRequirements": [
+        "ALL_BRANDS / ALL_CLIENTS / 站内排查模型校验"
+      ],
+      "lastReviewedAt": "2026-11-27"
+    },
+    {
+      "keyword": "不同设备能否共用同一订阅",
+      "primaryKeyword": "不同设备能否共用同一订阅",
+      "secondaryKeywords": [
+        "不同设备能否共用同一订阅攻略",
+        "不同设备能否共用同一订阅详解"
+      ],
+      "longTailQuestions": [
+        "一套机场订阅能不能同时在手机、Mac 和家里电脑使用？IP 并发数超限审计计算法"
+      ],
+      "searchIntent": "Informational",
+      "audience": "有精准长尾问题需求的跨境用网与排障用户",
+      "contentType": "knowledge",
+      "parentTopic": "/guides/multi-device/",
+      "parentCluster": "guides-longtail",
+      "targetUrl": "/guides/multi-device/planned/%E4%B8%8D%E5%90%8C%E8%AE%BE%E5%A4%87%E8%83%BD%E5%90%A6%E5%85%B1%E7%94%A8%E5%90%8C%E4%B8%80%E8%AE%A2%E9%98%85/",
+      "articleTitle": "一套机场订阅能不能同时在手机、Mac 和家里电脑使用？IP 并发数超限审计计算法",
+      "contentOutline": [
+        "开篇核心直答",
+        "背景条件与边界",
+        "具体操作或对比表",
+        "验证或选型结论",
+        "FAQ 与关联专题入口"
+      ],
+      "existingUrl": "",
+      "relatedArticles": [
+        "/guides/multi-device/",
+        "/diagnose/"
+      ],
+      "relatedBrands": [
+        "guangsuyun"
+      ],
+      "conversionIntent": "assist-decision",
+      "contentPriority": "P1",
+      "contentStatus": "planned",
+      "sourceRequirements": [
+        "ALL_BRANDS / ALL_CLIENTS / 站内排查模型校验"
+      ],
+      "lastReviewedAt": "2026-11-27"
+    },
+    {
+      "keyword": "如何确认代理设置真正生效",
+      "primaryKeyword": "如何确认代理设置真正生效",
+      "secondaryKeywords": [
+        "如何确认代理设置真正生效攻略",
+        "如何确认代理设置真正生效详解"
+      ],
+      "longTailQuestions": [
+        "不靠复杂代码怎么三分钟验证自己电脑上的代理分流配置已切实生效不泄密？"
+      ],
+      "searchIntent": "How-to",
+      "audience": "有精准长尾问题需求的跨境用网与排障用户",
+      "contentType": "tutorial",
+      "parentTopic": "/guides/network-diagnostics/",
+      "parentCluster": "guides-longtail",
+      "targetUrl": "/guides/network-diagnostics/planned/%E5%A6%82%E4%BD%95%E7%A1%AE%E8%AE%A4%E4%BB%A3%E7%90%86%E8%AE%BE%E7%BD%AE%E7%9C%9F%E6%AD%A3%E7%94%9F%E6%95%88/",
+      "articleTitle": "不靠复杂代码怎么三分钟验证自己电脑上的代理分流配置已切实生效不泄密？",
+      "contentOutline": [
+        "开篇核心直答",
+        "背景条件与边界",
+        "具体操作或对比表",
+        "验证或选型结论",
+        "FAQ 与关联专题入口"
+      ],
+      "existingUrl": "",
+      "relatedArticles": [
+        "/guides/network-diagnostics/",
+        "/diagnose/"
+      ],
+      "relatedBrands": [
+        "guangsuyun"
+      ],
+      "conversionIntent": "assist-decision",
+      "contentPriority": "P1",
+      "contentStatus": "planned",
+      "sourceRequirements": [
+        "ALL_BRANDS / ALL_CLIENTS / 站内排查模型校验"
+      ],
+      "lastReviewedAt": "2026-11-27"
+    },
+    {
+      "keyword": "CFW迁移Clash Verge完整版",
+      "primaryKeyword": "CFW迁移Clash Verge完整版",
+      "secondaryKeywords": [
+        "CFW迁移Clash Verge完整版攻略",
+        "CFW迁移Clash Verge完整版详解"
+      ],
+      "longTailQuestions": [
+        "从原版 Clash for Windows 无损迁移规则与分流剧本至现代 Clash Verge Rev 详细对照"
+      ],
+      "searchIntent": "How-to",
+      "audience": "有精准长尾问题需求的跨境用网与排障用户",
+      "contentType": "tutorial",
+      "parentTopic": "/guides/client-upgrade/",
+      "parentCluster": "guides-longtail",
+      "targetUrl": "/guides/client-upgrade/planned/cfw%E8%BF%81%E7%A7%BBclash-verge%E5%AE%8C%E6%95%B4%E7%89%88/",
+      "articleTitle": "从原版 Clash for Windows 无损迁移规则与分流剧本至现代 Clash Verge Rev 详细对照",
+      "contentOutline": [
+        "开篇核心直答",
+        "背景条件与边界",
+        "具体操作或对比表",
+        "验证或选型结论",
+        "FAQ 与关联专题入口"
+      ],
+      "existingUrl": "",
+      "relatedArticles": [
+        "/guides/client-upgrade/",
+        "/diagnose/"
+      ],
+      "relatedBrands": [
+        "guangsuyun"
+      ],
+      "conversionIntent": "assist-decision",
+      "contentPriority": "P2",
+      "contentStatus": "planned",
+      "sourceRequirements": [
+        "ALL_BRANDS / ALL_CLIENTS / 站内排查模型校验"
+      ],
+      "lastReviewedAt": "2026-11-27"
+    },
+    {
+      "keyword": "怎么用日志抓偷跑流量的应用",
+      "primaryKeyword": "怎么用日志抓偷跑流量的应用",
+      "secondaryKeywords": [
+        "怎么用日志抓偷跑流量的应用攻略",
+        "怎么用日志抓偷跑流量的应用详解"
+      ],
+      "longTailQuestions": [
+        "如何借助客户端日志窗口 30 秒抓出在后台偷偷狂跑偷烧流量的大胃口软件"
+      ],
+      "searchIntent": "How-to",
+      "audience": "有精准长尾问题需求的跨境用网与排障用户",
+      "contentType": "tutorial",
+      "parentTopic": "/guides/log-analysis/",
+      "parentCluster": "guides-longtail",
+      "targetUrl": "/guides/log-analysis/planned/%E6%80%8E%E4%B9%88%E7%94%A8%E6%97%A5%E5%BF%97%E6%8A%93%E5%81%B7%E8%B7%91%E6%B5%81%E9%87%8F%E7%9A%84%E5%BA%94%E7%94%A8/",
+      "articleTitle": "如何借助客户端日志窗口 30 秒抓出在后台偷偷狂跑偷烧流量的大胃口软件",
+      "contentOutline": [
+        "开篇核心直答",
+        "背景条件与边界",
+        "具体操作或对比表",
+        "验证或选型结论",
+        "FAQ 与关联专题入口"
+      ],
+      "existingUrl": "",
+      "relatedArticles": [
+        "/guides/log-analysis/",
+        "/diagnose/"
+      ],
+      "relatedBrands": [
+        "guangsuyun"
+      ],
+      "conversionIntent": "assist-decision",
+      "contentPriority": "P2",
+      "contentStatus": "planned",
+      "sourceRequirements": [
+        "ALL_BRANDS / ALL_CLIENTS / 站内排查模型校验"
+      ],
+      "lastReviewedAt": "2026-11-27"
+    },
+    {
+      "keyword": "SwitchyOmega 冲突怎么解决",
+      "primaryKeyword": "SwitchyOmega 冲突怎么解决",
+      "secondaryKeywords": [
+        "SwitchyOmega 冲突怎么解决攻略",
+        "SwitchyOmega 冲突怎么解决详解"
+      ],
+      "longTailQuestions": [
+        "浏览器曾经装过的旧版 SwitchyOmega 代理插件怎么彻底导致新版 Clash 全部打不开网页？"
+      ],
+      "searchIntent": "Troubleshooting",
+      "audience": "有精准长尾问题需求的跨境用网与排障用户",
+      "contentType": "troubleshooting",
+      "parentTopic": "/troubleshooting/system-proxy-conflict/",
+      "parentCluster": "troubleshooting-longtail",
+      "targetUrl": "/troubleshooting/system-proxy-conflict/planned/switchyomega-%E5%86%B2%E7%AA%81%E6%80%8E%E4%B9%88%E8%A7%A3%E5%86%B3/",
+      "articleTitle": "浏览器曾经装过的旧版 SwitchyOmega 代理插件怎么彻底导致新版 Clash 全部打不开网页？",
+      "contentOutline": [
+        "开篇核心直答",
+        "背景条件与边界",
+        "具体操作或对比表",
+        "验证或选型结论",
+        "FAQ 与关联专题入口"
+      ],
+      "existingUrl": "",
+      "relatedArticles": [
+        "/troubleshooting/system-proxy-conflict/",
+        "/diagnose/"
+      ],
+      "relatedBrands": [
+        "guangsuyun"
+      ],
+      "conversionIntent": "assist-decision",
+      "contentPriority": "P1",
+      "contentStatus": "planned",
+      "sourceRequirements": [
+        "ALL_BRANDS / ALL_CLIENTS / 站内排查模型校验"
+      ],
+      "lastReviewedAt": "2026-11-27"
+    },
+    {
+      "keyword": "Wintun 驱动权限与公用网拦截",
+      "primaryKeyword": "Wintun 驱动权限与公用网拦截",
+      "secondaryKeywords": [
+        "Wintun 驱动权限与公用网拦截攻略",
+        "Wintun 驱动权限与公用网拦截详解"
+      ],
+      "longTailQuestions": [
+        "Windows 防火墙把 Wintun 虚拟网卡标记为高危公用网络致局域网回包断流修复"
+      ],
+      "searchIntent": "Troubleshooting",
+      "audience": "有精准长尾问题需求的跨境用网与排障用户",
+      "contentType": "troubleshooting",
+      "parentTopic": "/troubleshooting/tun-mode-failed/",
+      "parentCluster": "troubleshooting-longtail",
+      "targetUrl": "/troubleshooting/tun-mode-failed/planned/wintun-%E9%A9%B1%E5%8A%A8%E6%9D%83%E9%99%90%E4%B8%8E%E5%85%AC%E7%94%A8%E7%BD%91%E6%8B%A6%E6%88%AA/",
+      "articleTitle": "Windows 防火墙把 Wintun 虚拟网卡标记为高危公用网络致局域网回包断流修复",
+      "contentOutline": [
+        "开篇核心直答",
+        "背景条件与边界",
+        "具体操作或对比表",
+        "验证或选型结论",
+        "FAQ 与关联专题入口"
+      ],
+      "existingUrl": "",
+      "relatedArticles": [
+        "/troubleshooting/tun-mode-failed/",
+        "/diagnose/"
+      ],
+      "relatedBrands": [
+        "guangsuyun"
+      ],
+      "conversionIntent": "assist-decision",
+      "contentPriority": "P1",
+      "contentStatus": "planned",
+      "sourceRequirements": [
+        "ALL_BRANDS / ALL_CLIENTS / 站内排查模型校验"
+      ],
+      "lastReviewedAt": "2026-11-27"
+    },
+    {
+      "keyword": "macOS TUN 局域网不可达",
+      "primaryKeyword": "macOS TUN 局域网不可达",
+      "secondaryKeywords": [
+        "macOS TUN 局域网不可达攻略",
+        "macOS TUN 局域网不可达详解"
+      ],
+      "longTailQuestions": [
+        "macOS 苹果电脑开启 TUN 后导致 AirDrop 隔空投送及本地 NAS SMB 连不上怎么排除？"
+      ],
+      "searchIntent": "Troubleshooting",
+      "audience": "有精准长尾问题需求的跨境用网与排障用户",
+      "contentType": "troubleshooting",
+      "parentTopic": "/troubleshooting/macos-network/",
+      "parentCluster": "troubleshooting-longtail",
+      "targetUrl": "/troubleshooting/macos-network/planned/macos-tun-%E5%B1%80%E5%9F%9F%E7%BD%91%E4%B8%8D%E5%8F%AF%E8%BE%BE/",
+      "articleTitle": "macOS 苹果电脑开启 TUN 后导致 AirDrop 隔空投送及本地 NAS SMB 连不上怎么排除？",
+      "contentOutline": [
+        "开篇核心直答",
+        "背景条件与边界",
+        "具体操作或对比表",
+        "验证或选型结论",
+        "FAQ 与关联专题入口"
+      ],
+      "existingUrl": "",
+      "relatedArticles": [
+        "/troubleshooting/macos-network/",
+        "/diagnose/"
+      ],
+      "relatedBrands": [
+        "guangsuyun"
+      ],
+      "conversionIntent": "assist-decision",
+      "contentPriority": "P1",
+      "contentStatus": "planned",
+      "sourceRequirements": [
+        "ALL_BRANDS / ALL_CLIENTS / 站内排查模型校验"
+      ],
+      "lastReviewedAt": "2026-11-27"
+    },
+    {
+      "keyword": "电脑能连但手机连不上怎么查",
+      "primaryKeyword": "电脑能连但手机连不上怎么查",
+      "secondaryKeywords": [
+        "电脑能连但手机连不上怎么查攻略",
+        "电脑能连但手机连不上怎么查详解"
+      ],
+      "longTailQuestions": [
+        "电脑开代理时好好的，为什么一换到手机端同一账号却怎么都连不上？跨端隔离查证"
+      ],
+      "searchIntent": "Troubleshooting",
+      "audience": "有精准长尾问题需求的跨境用网与排障用户",
+      "contentType": "troubleshooting",
+      "parentTopic": "/troubleshooting/windows-network/",
+      "parentCluster": "troubleshooting-longtail",
+      "targetUrl": "/troubleshooting/windows-network/planned/%E7%94%B5%E8%84%91%E8%83%BD%E8%BF%9E%E4%BD%86%E6%89%8B%E6%9C%BA%E8%BF%9E%E4%B8%8D%E4%B8%8A%E6%80%8E%E4%B9%88%E6%9F%A5/",
+      "articleTitle": "电脑开代理时好好的，为什么一换到手机端同一账号却怎么都连不上？跨端隔离查证",
+      "contentOutline": [
+        "开篇核心直答",
+        "背景条件与边界",
+        "具体操作或对比表",
+        "验证或选型结论",
+        "FAQ 与关联专题入口"
+      ],
+      "existingUrl": "",
+      "relatedArticles": [
+        "/troubleshooting/windows-network/",
+        "/diagnose/"
+      ],
+      "relatedBrands": [
+        "guangsuyun"
+      ],
+      "conversionIntent": "assist-decision",
+      "contentPriority": "P1",
+      "contentStatus": "planned",
+      "sourceRequirements": [
+        "ALL_BRANDS / ALL_CLIENTS / 站内排查模型校验"
+      ],
+      "lastReviewedAt": "2026-11-27"
+    },
+    {
+      "keyword": "Wi-Fi连不上节点但流量可以",
+      "primaryKeyword": "Wi-Fi连不上节点但流量可以",
+      "secondaryKeywords": [
+        "Wi-Fi连不上节点但流量可以攻略",
+        "Wi-Fi连不上节点但流量可以详解"
+      ],
+      "longTailQuestions": [
+        "家里 Wi-Fi 打不开所有节点而切手机 5G 秒开，如何通过改光猫/禁用坏 IPv6 自救？"
+      ],
+      "searchIntent": "Troubleshooting",
+      "audience": "有精准长尾问题需求的跨境用网与排障用户",
+      "contentType": "troubleshooting",
+      "parentTopic": "/troubleshooting/connection-failed/",
+      "parentCluster": "troubleshooting-longtail",
+      "targetUrl": "/troubleshooting/connection-failed/planned/wi-fi%E8%BF%9E%E4%B8%8D%E4%B8%8A%E8%8A%82%E7%82%B9%E4%BD%86%E6%B5%81%E9%87%8F%E5%8F%AF%E4%BB%A5/",
+      "articleTitle": "家里 Wi-Fi 打不开所有节点而切手机 5G 秒开，如何通过改光猫/禁用坏 IPv6 自救？",
+      "contentOutline": [
+        "开篇核心直答",
+        "背景条件与边界",
+        "具体操作或对比表",
+        "验证或选型结论",
+        "FAQ 与关联专题入口"
+      ],
+      "existingUrl": "",
+      "relatedArticles": [
+        "/troubleshooting/connection-failed/",
+        "/diagnose/"
+      ],
+      "relatedBrands": [
+        "guangsuyun"
+      ],
+      "conversionIntent": "assist-decision",
+      "contentPriority": "P1",
+      "contentStatus": "planned",
+      "sourceRequirements": [
+        "ALL_BRANDS / ALL_CLIENTS / 站内排查模型校验"
+      ],
+      "lastReviewedAt": "2026-11-27"
+    },
+    {
+      "keyword": "BT下载与大并发触发Reset断流",
+      "primaryKeyword": "BT下载与大并发触发Reset断流",
+      "secondaryKeywords": [
+        "BT下载与大并发触发Reset断流攻略",
+        "BT下载与大并发触发Reset断流详解"
+      ],
+      "longTailQuestions": [
+        "运行 Git/Docker 或 BT 误跑节点导致高频触发节点 Reset 断线甚至账号预警屏蔽防踩规"
+      ],
+      "searchIntent": "Troubleshooting",
+      "audience": "有精准长尾问题需求的跨境用网与排障用户",
+      "contentType": "troubleshooting",
+      "parentTopic": "/troubleshooting/connection-reset/",
+      "parentCluster": "troubleshooting-longtail",
+      "targetUrl": "/troubleshooting/connection-reset/planned/bt%E4%B8%8B%E8%BD%BD%E4%B8%8E%E5%A4%A7%E5%B9%B6%E5%8F%91%E8%A7%A6%E5%8F%91reset%E6%96%AD%E6%B5%81/",
+      "articleTitle": "运行 Git/Docker 或 BT 误跑节点导致高频触发节点 Reset 断线甚至账号预警屏蔽防踩规",
+      "contentOutline": [
+        "开篇核心直答",
+        "背景条件与边界",
+        "具体操作或对比表",
+        "验证或选型结论",
+        "FAQ 与关联专题入口"
+      ],
+      "existingUrl": "",
+      "relatedArticles": [
+        "/troubleshooting/connection-reset/",
+        "/diagnose/"
+      ],
+      "relatedBrands": [
+        "guangsuyun"
+      ],
+      "conversionIntent": "assist-decision",
+      "contentPriority": "P2",
+      "contentStatus": "planned",
+      "sourceRequirements": [
+        "ALL_BRANDS / ALL_CLIENTS / 站内排查模型校验"
+      ],
+      "lastReviewedAt": "2026-11-27"
+    },
+    {
+      "keyword": "iOS 小火箭按需连接断流排查",
+      "primaryKeyword": "iOS 小火箭按需连接断流排查",
+      "secondaryKeywords": [
+        "iOS 小火箭按需连接断流排查攻略",
+        "iOS 小火箭按需连接断流排查详解"
+      ],
+      "longTailQuestions": [
+        "iPhone 小火箭一进地铁断流恢复后变砖以及系统“按需连接”多端互相抢槽彻底整修"
+      ],
+      "searchIntent": "Troubleshooting",
+      "audience": "有精准长尾问题需求的跨境用网与排障用户",
+      "contentType": "troubleshooting",
+      "parentTopic": "/troubleshooting/ios-network/",
+      "parentCluster": "troubleshooting-longtail",
+      "targetUrl": "/troubleshooting/ios-network/planned/ios-%E5%B0%8F%E7%81%AB%E7%AE%AD%E6%8C%89%E9%9C%80%E8%BF%9E%E6%8E%A5%E6%96%AD%E6%B5%81%E6%8E%92%E6%9F%A5/",
+      "articleTitle": "iPhone 小火箭一进地铁断流恢复后变砖以及系统“按需连接”多端互相抢槽彻底整修",
+      "contentOutline": [
+        "开篇核心直答",
+        "背景条件与边界",
+        "具体操作或对比表",
+        "验证或选型结论",
+        "FAQ 与关联专题入口"
+      ],
+      "existingUrl": "",
+      "relatedArticles": [
+        "/troubleshooting/ios-network/",
+        "/diagnose/"
+      ],
+      "relatedBrands": [
+        "guangsuyun"
+      ],
+      "conversionIntent": "assist-decision",
+      "contentPriority": "P2",
+      "contentStatus": "planned",
+      "sourceRequirements": [
+        "ALL_BRANDS / ALL_CLIENTS / 站内排查模型校验"
+      ],
+      "lastReviewedAt": "2026-11-27"
+    },
+    {
+      "keyword": "怎么确认机场是否停止运营",
+      "primaryKeyword": "怎么确认机场是否停止运营",
+      "secondaryKeywords": [
+        "怎么确认机场是否停止运营攻略",
+        "怎么确认机场是否停止运营详解"
+      ],
+      "longTailQuestions": [
+        "手头机场突然全面断联：怎么在 72 小时窗口期内科学区分暂时维护还是真停止运营？"
+      ],
+      "searchIntent": "Risk",
+      "audience": "有精准长尾问题需求的跨境用网与排障用户",
+      "contentType": "risk",
+      "parentTopic": "/risks/outage-vs-shutdown/",
+      "parentCluster": "risks-longtail",
+      "targetUrl": "/risks/outage-vs-shutdown/planned/%E6%80%8E%E4%B9%88%E7%A1%AE%E8%AE%A4%E6%9C%BA%E5%9C%BA%E6%98%AF%E5%90%A6%E5%81%9C%E6%AD%A2%E8%BF%90%E8%90%A5/",
+      "articleTitle": "手头机场突然全面断联：怎么在 72 小时窗口期内科学区分暂时维护还是真停止运营？",
+      "contentOutline": [
+        "开篇核心直答",
+        "背景条件与边界",
+        "具体操作或对比表",
+        "验证或选型结论",
+        "FAQ 与关联专题入口"
+      ],
+      "existingUrl": "",
+      "relatedArticles": [
+        "/risks/outage-vs-shutdown/",
+        "/diagnose/"
+      ],
+      "relatedBrands": [
+        "guangsuyun"
+      ],
+      "conversionIntent": "assist-decision",
+      "contentPriority": "P1",
+      "contentStatus": "planned",
+      "sourceRequirements": [
+        "ALL_BRANDS / ALL_CLIENTS / 站内排查模型校验"
+      ],
+      "lastReviewedAt": "2026-11-27"
+    },
+    {
+      "keyword": "长期预付机场套餐风险解析",
+      "primaryKeyword": "长期预付机场套餐风险解析",
+      "secondaryKeywords": [
+        "长期预付机场套餐风险解析攻略",
+        "长期预付机场套餐风险解析详解"
+      ],
+      "longTailQuestions": [
+        "两年付、三年付和“终身永久会员”预付套餐背后潜伏的违约与中期劣化高额隐形风险"
+      ],
+      "searchIntent": "Risk",
+      "audience": "有精准长尾问题需求的跨境用网与排障用户",
+      "contentType": "risk",
+      "parentTopic": "/risks/long-term-plan-risk/",
+      "parentCluster": "risks-longtail",
+      "targetUrl": "/risks/long-term-plan-risk/planned/%E9%95%BF%E6%9C%9F%E9%A2%84%E4%BB%98%E6%9C%BA%E5%9C%BA%E5%A5%97%E9%A4%90%E9%A3%8E%E9%99%A9%E8%A7%A3%E6%9E%90/",
+      "articleTitle": "两年付、三年付和“终身永久会员”预付套餐背后潜伏的违约与中期劣化高额隐形风险",
+      "contentOutline": [
+        "开篇核心直答",
+        "背景条件与边界",
+        "具体操作或对比表",
+        "验证或选型结论",
+        "FAQ 与关联专题入口"
+      ],
+      "existingUrl": "",
+      "relatedArticles": [
+        "/risks/long-term-plan-risk/",
+        "/diagnose/"
+      ],
+      "relatedBrands": [
+        "guangsuyun"
+      ],
+      "conversionIntent": "assist-decision",
+      "contentPriority": "P1",
+      "contentStatus": "planned",
+      "sourceRequirements": [
+        "ALL_BRANDS / ALL_CLIENTS / 站内排查模型校验"
+      ],
+      "lastReviewedAt": "2026-11-27"
+    },
+    {
+      "keyword": "机场不退款怎么最大化止损",
+      "primaryKeyword": "机场不退款怎么最大化止损",
+      "secondaryKeywords": [
+        "机场不退款怎么最大化止损攻略",
+        "机场不退款怎么最大化止损详解"
+      ],
+      "longTailQuestions": [
+        "跨境代理拒不退款怎么办？买前看懂“站内余额退还”与试错控制敞口务实法则"
+      ],
+      "searchIntent": "Risk",
+      "audience": "有精准长尾问题需求的跨境用网与排障用户",
+      "contentType": "risk",
+      "parentTopic": "/risks/refund-policy/",
+      "parentCluster": "risks-longtail",
+      "targetUrl": "/risks/refund-policy/planned/%E6%9C%BA%E5%9C%BA%E4%B8%8D%E9%80%80%E6%AC%BE%E6%80%8E%E4%B9%88%E6%9C%80%E5%A4%A7%E5%8C%96%E6%AD%A2%E6%8D%9F/",
+      "articleTitle": "跨境代理拒不退款怎么办？买前看懂“站内余额退还”与试错控制敞口务实法则",
+      "contentOutline": [
+        "开篇核心直答",
+        "背景条件与边界",
+        "具体操作或对比表",
+        "验证或选型结论",
+        "FAQ 与关联专题入口"
+      ],
+      "existingUrl": "",
+      "relatedArticles": [
+        "/risks/refund-policy/",
+        "/diagnose/"
+      ],
+      "relatedBrands": [
+        "guangsuyun"
+      ],
+      "conversionIntent": "assist-decision",
+      "contentPriority": "P1",
+      "contentStatus": "planned",
+      "sourceRequirements": [
+        "ALL_BRANDS / ALL_CLIENTS / 站内排查模型校验"
+      ],
+      "lastReviewedAt": "2026-11-27"
+    },
+    {
+      "keyword": "如何安全留存购买凭证防丢号",
+      "primaryKeyword": "如何安全留存购买凭证防丢号",
+      "secondaryKeywords": [
+        "如何安全留存购买凭证防丢号攻略",
+        "如何安全留存购买凭证防丢号详解"
+      ],
+      "longTailQuestions": [
+        "买机场保留账单流水与官网防失联凭证的三大实用习惯（不泄露隐私也能自证权益）"
+      ],
+      "searchIntent": "How-to",
+      "audience": "有精准长尾问题需求的跨境用网与排障用户",
+      "contentType": "risk",
+      "parentTopic": "/risks/avoid-pitfalls/",
+      "parentCluster": "risks-longtail",
+      "targetUrl": "/risks/avoid-pitfalls/planned/%E5%A6%82%E4%BD%95%E5%AE%89%E5%85%A8%E7%95%99%E5%AD%98%E8%B4%AD%E4%B9%B0%E5%87%AD%E8%AF%81%E9%98%B2%E4%B8%A2%E5%8F%B7/",
+      "articleTitle": "买机场保留账单流水与官网防失联凭证的三大实用习惯（不泄露隐私也能自证权益）",
+      "contentOutline": [
+        "开篇核心直答",
+        "背景条件与边界",
+        "具体操作或对比表",
+        "验证或选型结论",
+        "FAQ 与关联专题入口"
+      ],
+      "existingUrl": "",
+      "relatedArticles": [
+        "/risks/avoid-pitfalls/",
+        "/diagnose/"
+      ],
+      "relatedBrands": [
+        "guangsuyun"
+      ],
+      "conversionIntent": "assist-decision",
+      "contentPriority": "P2",
+      "contentStatus": "planned",
+      "sourceRequirements": [
+        "ALL_BRANDS / ALL_CLIENTS / 站内排查模型校验"
+      ],
+      "lastReviewedAt": "2026-11-27"
+    },
+    {
+      "keyword": "换替代机场前应检查什么",
+      "primaryKeyword": "换替代机场前应检查什么",
+      "secondaryKeywords": [
+        "换替代机场前应检查什么攻略",
+        "换替代机场前应检查什么详解"
+      ],
+      "longTailQuestions": [
+        "主力机场宣布停服或全面变慢降质：搬家找平替品牌前必先查对的 5 项兼容与底账清单"
+      ],
+      "searchIntent": "Commercial Investigation",
+      "audience": "有精准长尾问题需求的跨境用网与排障用户",
+      "contentType": "risk",
+      "parentTopic": "/risks/alternatives/",
+      "parentCluster": "risks-longtail",
+      "targetUrl": "/risks/alternatives/planned/%E6%8D%A2%E6%9B%BF%E4%BB%A3%E6%9C%BA%E5%9C%BA%E5%89%8D%E5%BA%94%E6%A3%80%E6%9F%A5%E4%BB%80%E4%B9%88/",
+      "articleTitle": "主力机场宣布停服或全面变慢降质：搬家找平替品牌前必先查对的 5 项兼容与底账清单",
+      "contentOutline": [
+        "开篇核心直答",
+        "背景条件与边界",
+        "具体操作或对比表",
+        "验证或选型结论",
+        "FAQ 与关联专题入口"
+      ],
+      "existingUrl": "",
+      "relatedArticles": [
+        "/risks/alternatives/",
+        "/diagnose/"
+      ],
+      "relatedBrands": [
+        "guangsuyun"
+      ],
+      "conversionIntent": "assist-decision",
+      "contentPriority": "P2",
+      "contentStatus": "planned",
+      "sourceRequirements": [
+        "ALL_BRANDS / ALL_CLIENTS / 站内排查模型校验"
+      ],
+      "lastReviewedAt": "2026-11-27"
+    }
+  ]
+}

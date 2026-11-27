@@ -1,0 +1,20 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumb from '@/components/seo/Breadcrumb.astro';
+---
+
+<BaseLayout title="评测方法与测试条件说明" description="说明节点故障（jiedianguzhang.biz）测速批次、截图保存规则、AI/流媒体可用性验证边界及数据状态定义。">
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-10 prose-article">
+    <Breadcrumb items={[{ name: '评测方法', href: '/methodology/' }]} />
+    <h1 class="text-3xl font-bold text-slate-900 mb-4">评测方法与测试条件说明</h1>
+    <p>网络测速与服务可用性高度依赖测试时间、本地运营商、测试线程与协议参数。本站严格遵守以下方法论边界：</p>
+    <h2>1. 原始测速截图管理规范</h2>
+    <ul>
+      <li><strong>只读留存：</strong>来自 2026-08-11 批次（1122×1402 PNG）及 2026-08-19 光速云 MiaoKo 图集的原始图片保持原貌，绝不裁掉时间戳、协议字段或异常 0B/KB 级节点结果。</li>
+      <li><strong>单次快照局限：</strong>非晚高峰（如白天或凌晨）的测速截图不能直接等同于晚高峰（20:00–23:00）稳定表现。</li>
+      <li><strong>禁止跨批次排名：</strong>不同测试工具（MAI-TEST-BOT vs MiaoKo）、不同并发（32线程 vs 6线程 vs 单线程）和不同时间点的结果不直接用于严格横向排行榜。</li>
+    </ul>
+    <h2>2. AI 与流媒体可用性口径</h2>
+    <p>只有具备独立流媒体/AI 测试截图（如 MiaoKo 自定义流媒体列）的项目才标为 <code>Measured</code>；仅来自品牌说明书的宣称标为 <code>Vendor Data</code>；缺乏测试的一律标为 <code>Not Tested</code>。目标平台（OpenAI、Anthropic、Google、Netflix、Disney+）的风控政策与地区限制随时可能变化，本站不作「永久可用」承诺。</p>
+  </div>
+</BaseLayout>

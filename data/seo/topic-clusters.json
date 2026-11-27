@@ -1,0 +1,60 @@
+{
+  "generatedAt": "2026-11-26",
+  "clusters": [
+    {
+      "id": "troubleshooting-core",
+      "pillarUrl": "/troubleshooting/",
+      "intent": "故障诊断与解决",
+      "childUrls": [
+        "/troubleshooting/all-nodes-timeout/",
+        "/troubleshooting/node-timeout/",
+        "/troubleshooting/subscription-failed/",
+        "/troubleshooting/dns-error/",
+        "/troubleshooting/clash-verge/",
+        "/troubleshooting/tun-mode-failed/",
+        "/troubleshooting/latency-ok-no-traffic/"
+      ]
+    },
+    {
+      "id": "clients-ecosystem",
+      "pillarUrl": "/clients/",
+      "intent": "代理客户端安装、内核与排障",
+      "childUrls": [
+        "/clients/windows/",
+        "/clients/android/",
+        "/clients/ios/",
+        "/clients/macos/",
+        "/clients/linux/",
+        "/clients/openwrt/",
+        "/clients/clash-verge-rev/",
+        "/clients/v2rayn/",
+        "/clients/shadowrocket/"
+      ]
+    },
+    {
+      "id": "brands-database",
+      "pillarUrl": "/brands/",
+      "intent": "机场品牌档案、实测证据与对比",
+      "childUrls": [
+        "/brands/guangsuyun/",
+        "/brands/guangsuyun/pricing/",
+        "/brands/muguang/",
+        "/brands/feimao/",
+        "/brands/weifeng/",
+        "/brands/xiaoming/"
+      ]
+    },
+    {
+      "id": "commercial-decision",
+      "pillarUrl": "/recommend/",
+      "intent": "故障后的稳定服务与备用方案选型",
+      "childUrls": [
+        "/recommend/stable/",
+        "/recommend/backup/",
+        "/pricing/cheap/",
+        "/pricing/non-expiring/",
+        "/risks/outage-vs-shutdown/"
+      ]
+    }
+  ]
+}

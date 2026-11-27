@@ -1,0 +1,75 @@
+---
+import type { BrandEntity } from '@/data/brands/types';
+
+interface Props {
+  brand: BrandEntity;
+}
+
+const { brand } = Astro.props;
+const lineSummary = brand.lineTypes.join(' / ');
+const protoSummary = brand.protocols.join(' · ');
+const regionSummary = brand.nodeRegions.slice(0, 6).join(' · ');
+---
+
+<section class="my-6 observatory-card observatory-grid rounded-2xl p-5 sm:p-6">
+  <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-5 border-b border-slate-800">
+    <div>
+      <span class="text-[11px] font-mono uppercase tracking-wider text-slate-400 block mb-1">Network Path Observatory · 技术概念示意</span>
+      <h2 class="text-lg sm:text-xl font-bold text-white">{brand.name} 传输链路概念拓扑图</h2>
+    </div>
+    <span class="px-2.5 py-1 rounded bg-slate-800 text-amber-300 border border-slate-700 text-xs font-mono">
+      Concept Diagram · 非真实机房探测拓扑
+    </span>
+  </div>
+
+  <!-- Responsive Conceptual Path Nodes -->
+  <div class="grid grid-cols-1 lg:grid-cols-4 gap-3 items-stretch">
+    <div class="rounded-xl bg-slate-900 border border-slate-700 p-4 flex flex-col justify-between">
+      <div>
+        <div class="text-[10px] font-mono text-slate-400 uppercase mb-1">01. Client Endpoint</div>
+        <div class="text-sm font-bold text-white mb-1.5">用户终端与客户端</div>
+        <p class="text-xs text-slate-400">{brand.clientSupport.join(' / ')}</p>
+      </div>
+      <div class="mt-3 pt-2 border-t border-slate-800 text-[11px] font-mono text-sky-400">
+        协议：{protoSummary}
+      </div>
+    </div>
+
+    <div class="rounded-xl bg-slate-900 border border-slate-700 p-4 flex flex-col justify-between">
+      <div>
+        <div class="text-[10px] font-mono text-slate-400 uppercase mb-1">02. Domestic Ingress</div>
+        <div class="text-sm font-bold text-white mb-1.5">本地运营商至接入入口</div>
+        <p class="text-xs text-slate-400">本地宽带经 DNS/分流规则进入加密隧道，避免直连公网高丢包路由。</p>
+      </div>
+      <div class="mt-3 pt-2 border-t border-slate-800 text-[11px] font-mono text-slate-300">
+        接入方式：{brand.subscriptionSupport === 'proprietary-only' ? '专属客户端封装' : '订阅/客户端接入'}
+      </div>
+    </div>
+
+    <div class="rounded-xl bg-slate-900 p-4 flex flex-col justify-between border-2" style={`border-color: ${brand.accentColor}`}>
+      <div>
+        <div class="text-[10px] font-mono uppercase mb-1" style={`color: ${brand.accentColor}`}>03. Cross-Border Transport</div>
+        <div class="text-sm font-bold text-white mb-1.5">跨境传输链路（资料标注）</div>
+        <p class="text-xs text-slate-300">{lineSummary}</p>
+      </div>
+      <div class="mt-3 pt-2 border-t border-slate-800 text-[11px] font-mono text-emerald-400">
+        设备限制：{brand.deviceLimit}
+      </div>
+    </div>
+
+    <div class="rounded-xl bg-slate-900 border border-slate-700 p-4 flex flex-col justify-between">
+      <div>
+        <div class="text-[10px] font-mono text-slate-400 uppercase mb-1">04. Overseas Egress</div>
+        <div class="text-sm font-bold text-white mb-1.5">海外落地节点与目标服务</div>
+        <p class="text-xs text-slate-400">{regionSummary}</p>
+      </div>
+      <div class="mt-3 pt-2 border-t border-slate-800 text-[11px] font-mono text-amber-300">
+        说明：落地 IP 纯净度受上游供应商动态调整
+      </div>
+    </div>
+  </div>
+
+  <p class="mt-4 text-xs text-slate-400">
+    重要边界说明：由于机场服务商不开放底层物理机房 BGP/ASN 路由表审计，本图依据品牌公开资料绘制为「技术概念示意」，用以帮助排查节点连接故障阶段定位，不代表对该品牌真实物理传输架构的独立验真。
+  </p>
+</section>

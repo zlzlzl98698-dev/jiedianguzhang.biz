@@ -1,0 +1,107 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumb from '@/components/seo/Breadcrumb.astro';
+import CalculatorWidget from '@/components/tools/CalculatorWidget';
+import LookupWidget from '@/components/tools/LookupWidget';
+import BrandCompareTool from '@/components/tools/BrandCompareTool';
+import RelatedArticles from '@/components/RelatedArticles.astro';
+import { TOOLS_LIST, type ToolDefinition } from '@/data/tools';
+import { renderInlineMarkdown, stripInlineMarkdown } from '@/utils/inlineMarkdown';
+import { SITE } from '@/data/site';
+
+export function getStaticPaths() {
+  return TOOLS_LIST.map((tool) => ({
+    params: { slug: tool.slug },
+    props: { tool },
+  }));
+}
+
+interface Props {
+  tool: ToolDefinition;
+}
+
+const { tool } = Astro.props;
+
+const schemas = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: tool.shortTitle,
+    url: `${SITE.url}/tools/${tool.slug}/`,
+    applicationCategory: 'UtilitiesApplication',
+    operatingSystem: 'Any (Web Browser)',
+    description: tool.description,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: tool.faq.map((f) => ({
+      '@type': 'Question',
+      name: stripInlineMarkdown(f.q),
+      acceptedAnswer: { '@type': 'Answer', text: stripInlineMarkdown(f.a) },
+    })),
+  },
+];
+---
+
+<BaseLayout title={tool.title} description={tool.description} structuredData={schemas}>
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-8">
+    <Breadcrumb
+      items={[
+        { name: '诊断工具', href: '/tools/' },
+        { name: tool.shortTitle, href: `/tools/${tool.slug}/` },
+      ]}
+    />
+
+    <header class="space-y-3">
+      <span class="inline-block text-xs font-mono px-2.5 py-1 rounded bg-blue-50 text-blue-800 border border-blue-200">{tool.category} · 本地静态工具</span>
+      <h1 class="text-2xl sm:text-4xl font-bold text-slate-900">{tool.shortTitle}</h1>
+      <p class="text-base text-slate-600 leading-relaxed">{tool.description}</p>
+    </header>
+
+    {tool.widgetKind === 'calc' && (
+      <CalculatorWidget client:load mode={tool.widgetMode as 'traffic' | 'monthly-cost' | 'cost-per-gb' | 'multiplier' | 'bandwidth'} />
+    )}
+    {tool.widgetKind === 'lookup' && (
+      <LookupWidget client:load mode={tool.widgetMode as 'http-status' | 'error-codes' | 'client-compat' | 'checklist' | 'log-sanitizer'} />
+    )}
+    {tool.widgetKind === 'compare' && <BrandCompareTool client:load />}
+
+    <!-- Static Documentation: How to use, Methodology, Examples, FAQ -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <section class="rounded-xl border border-slate-200 bg-white p-5 space-y-2.5">
+        <h2 class="text-lg font-bold text-slate-900">使用方法</h2>
+        <ol class="list-decimal pl-5 text-sm text-slate-700 space-y-1.5">
+          {tool.howToUse.map((step) => <li set:html={renderInlineMarkdown(step)} />)}
+        </ol>
+      </section>
+
+      <section class="rounded-xl border border-slate-200 bg-white p-5 space-y-2.5">
+        <h2 class="text-lg font-bold text-slate-900">计算与判断依据</h2>
+        <p class="text-sm text-slate-700 leading-relaxed" set:html={renderInlineMarkdown(tool.basis)} />
+      </section>
+    </div>
+
+    <section class="rounded-xl border border-slate-200 bg-slate-50 p-5 space-y-2">
+      <h2 class="text-lg font-bold text-slate-900">真实应用示例</h2>
+      <p class="text-sm text-slate-700 leading-relaxed" set:html={renderInlineMarkdown(tool.example)} />
+    </section>
+
+    <section class="rounded-xl border border-slate-200 bg-white p-6 space-y-4">
+      <h2 class="text-xl font-bold text-slate-900">常见问题（FAQ）</h2>
+      <div class="space-y-3">
+        {tool.faq.map((f) => (
+          <details open class="group rounded-xl bg-slate-50 border border-slate-200 p-4">
+            <summary class="cursor-pointer list-none flex items-start justify-between gap-2 select-none">
+              <h3 class="text-base font-semibold text-slate-900 !m-0 leading-snug" set:html={renderInlineMarkdown(f.q)} />
+              <span class="text-xs font-mono text-slate-400 shrink-0 mt-0.5 group-open:rotate-180 transition-transform">▼</span>
+            </summary>
+            <p class="text-sm text-slate-600 mt-2 leading-relaxed" set:html={renderInlineMarkdown(f.a)} />
+          </details>
+        ))}
+      </div>
+    </section>
+
+    <RelatedArticles heading="关联工具与排查文章" items={tool.relatedLinks} />
+  </div>
+</BaseLayout>

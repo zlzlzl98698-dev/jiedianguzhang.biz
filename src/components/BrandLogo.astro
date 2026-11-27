@@ -1,0 +1,37 @@
+---
+interface Props {
+  name: string;
+  logo: string | null;
+  accentColor: string;
+  size?: 'sm' | 'md' | 'lg';
+}
+
+const { name, logo, accentColor, size = 'md' } = Astro.props;
+
+const sizeClasses = {
+  sm: 'w-9 h-9 text-sm',
+  md: 'w-12 h-12 text-base',
+  lg: 'w-16 h-16 text-xl',
+}[size];
+
+const initial = name.replace(/[^\u4e00-\u9fa5A-Za-z0-9]/g, '').slice(0, 2);
+---
+
+{logo ? (
+  <img
+    src={logo}
+    alt={`${name} 品牌标志`}
+    width="64"
+    height="64"
+    loading="lazy"
+    class={`${sizeClasses} rounded-xl object-cover border border-slate-200 bg-white shrink-0`}
+  />
+) : (
+  <div
+    class={`${sizeClasses} rounded-xl flex items-center justify-center font-bold text-white shrink-0 border border-white/20 shadow-xs`}
+    style={`background-color: ${accentColor}`}
+    aria-label={`${name} 品牌标识`}
+  >
+    {initial}
+  </div>
+)}

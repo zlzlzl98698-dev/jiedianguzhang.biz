@@ -1,0 +1,447 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumb from '@/components/seo/Breadcrumb.astro';
+import AnswerSummary from '@/components/AnswerSummary.astro';
+import BrandLogo from '@/components/BrandLogo.astro';
+import PlanTable from '@/components/PlanTable.astro';
+import AffiliateDisclosure from '@/components/AffiliateDisclosure.astro';
+import SourceNote from '@/components/SourceNote.astro';
+import RelatedArticles from '@/components/RelatedArticles.astro';
+import SpeedChart from '@/components/charts/SpeedChart.astro';
+import ServiceMatrix from '@/components/charts/ServiceMatrix.astro';
+import NetworkTopology from '@/components/charts/NetworkTopology.astro';
+import PlanPriceChart from '@/components/charts/PlanPriceChart.astro';
+import { PRIMARY_BRAND, ALL_BRANDS } from '@/data/brands';
+import { SITE } from '@/data/site';
+
+const brand = PRIMARY_BRAND;
+const similarBrands = ALL_BRANDS.filter((b) => ['muguang', 'feimao', 'weifeng', 'xingdaomeng', 'xiaoming', 'yifan'].includes(b.slug));
+
+const extendedFaq = [
+  ...brand.faq,
+  {
+    q: '光速云 2026-08-19 截图里出现的 AnyTLS 节点在 Clash 里看不到怎么办？',
+    a: '在 2026-08-19 的珠海联通 9Gbps 70 节点测试图中，第 61–70 号「电信-HK/TW/JP/SG/US」节点标注协议为 AnyTLS。该协议较新，老旧版 Clash 内核或未升级的客户端在解析订阅时会将其忽略或报错。将客户端升级至最新版 Clash Verge Rev（内置最新 Mihomo 内核）、最新版 Shadowrocket 或 Hiddify/sing-box 核心即可正常识别。',
+  },
+  {
+    q: '致敬斯诺克 147 永久套餐和普通月付/年付有什么本质区别？',
+    a: '致敬斯诺克 147 套餐为 ¥147 一次性付费获取 247GB 不过期流量，每 GB 成本约 ¥0.60/GB，适合每月仅临时应急消耗 10–15GB 的备用场景；若您日常每月使用超过 50GB，选择 ¥99/年轻量版（每月重置 69GB）或 ¥25/月极速版（168GB/月，合 ¥0.15/GB）单价会低得多。',
+  },
+  {
+    q: '光速云新用户优惠码 AMM 为什么有时在轻量版输入无效？',
+    a: '根据《光速云品牌信息》明细记录，致敬斯诺克 147 永久套餐与 ¥99/年轻量版均明确标注「不打折」；新人优惠码 AMM 的具体适用范围与折后幅度需以结账页实时校验为准。',
+  },
+];
+
+const schemas = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: '光速云商业档案：7 档套餐定价、优惠码 AMM 适用规则与官方注册入口',
+    description: brand.summary,
+    datePublished: '2026-11-26T00:00:00+08:00',
+    dateModified: `${brand.updatedAt}T00:00:00+08:00`,
+    author: { '@type': 'Organization', name: SITE.author },
+    publisher: { '@type': 'Organization', name: SITE.name },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: extendedFaq.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title="光速云官网入口、套餐价格与优惠码 AMM 商业档案 — 7 档价格拆解"
+  description="光速云商业与套餐直达档案：汇总 7 档套餐费用、永久 147 流量包与年付轻量版折算成本、优惠码 AMM 适用规则、官方注册通道及独立深度评测链接。"
+  ogType="article"
+  publishDate="2026-11-26"
+  modifiedDate={brand.updatedAt}
+  structuredData={schemas}
+>
+  <div class="max-w-[1400px] mx-auto px-4 sm:px-6 py-8 sm:py-10">
+    <Breadcrumb
+      items={[
+        { name: '机场品牌库', href: '/brands/' },
+        { name: '光速云商业档案', href: '/brands/guangsuyun/' },
+      ]}
+    />
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <article class="lg:col-span-9 bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 lg:p-10 space-y-6">
+        <!-- Header -->
+        <header class="pb-6 border-b border-slate-100 space-y-4">
+          <div class="flex flex-wrap items-center gap-3">
+            <BrandLogo name={brand.name} logo={brand.logo} accentColor={brand.accentColor} size="lg" />
+            <div>
+              <div class="flex flex-wrap items-center gap-2 mb-1">
+                <span class="px-2.5 py-0.5 rounded bg-blue-700 text-white text-xs font-bold">第一主推旗舰品牌</span>
+                <span class="px-2.5 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 font-mono text-xs">Measured Data · 含多批次实测截图</span>
+              </div>
+              <h1 class="text-2xl sm:text-4xl font-bold text-slate-900 tracking-tight leading-tight">
+                光速云商业档案：7 档套餐定价、优惠码 AMM 适用规则与官方注册入口
+              </h1>
+            </div>
+          </div>
+          <div class="rounded-xl bg-blue-50 border border-blue-200 px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm text-blue-900">
+            <span>想先看无滤镜实测结论、5 组 MiaoKo 图集解读及同行对比？</span>
+            <div class="flex flex-wrap gap-2">
+              <a href="/reviews/guangsuyun/" class="font-bold text-blue-700 underline hover:text-blue-900">查看《光速云独立深度评测》→</a>
+              <a href="/compare/guangsuyun-vs-feimao/" class="font-semibold text-slate-700 underline hover:text-slate-900">光速云 vs 飞猫云 →</a>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs font-mono pt-2">
+            <div class="rounded-lg bg-slate-50 border border-slate-200 p-3">
+              <div class="text-slate-500">资料标注开业</div>
+              <div class="font-bold text-slate-900 mt-0.5">{brand.launchYear}</div>
+            </div>
+            <div class="rounded-lg bg-slate-50 border border-slate-200 p-3">
+              <div class="text-slate-500">入门 / 主力价</div>
+              <div class="font-bold text-slate-900 mt-0.5">¥99/年 · ¥25/月起</div>
+            </div>
+            <div class="rounded-lg bg-slate-50 border border-slate-200 p-3">
+              <div class="text-slate-500">优惠码（待核范围）</div>
+              <div class="font-bold text-blue-700 mt-0.5">{brand.couponCode}</div>
+            </div>
+            <div class="rounded-lg bg-slate-50 border border-slate-200 p-3">
+              <div class="text-slate-500">客户端支持</div>
+              <div class="font-bold text-slate-900 mt-0.5">自研 + 第三方订阅</div>
+            </div>
+          </div>
+        </header>
+
+        <AnswerSummary
+          title="核心结论（Answer-First）"
+          tag="2020年运营 · 综合型"
+          answer="光速云在项目档案中属于 2020 年起运营的老牌综合型服务商，既不是单纯拼极限低价的走量型机场，也没有走「纯闭源专属客户端」路线。其最大工程价值在于同时保留自研客户端与 Clash/Shadowrocket 等第三方订阅导入能力，并提供从 ¥99/年轻量版、¥147 永久流量包到 ¥680/月独享定制的 7 档完整梯次；结合 2026-08-19 电信/移动/联通三网 MiaoKo 实测图，香港/新加坡/日本节点带宽表现充裕，但香港专线节点在 OpenAI（仅APP）与 Gemini（失败）及部分 VLESS 节点 YouTube 送中(CN) 上存在明确地区分化，使用 AI 服务时应通过规则固定分流至新加坡、日本或美国节点。"
+          conditions={[
+            '「约 8 元/月」属于 ¥99/年轻量版折算月均成本，并非普通单月月付价格；单月购买起步为极速版 ¥25/月（168GB/月）。',
+            '特殊虚拟商品通常不支持无理由退款，强烈建议先买月付或小额档位在本地宽带晚高峰实测后再考虑长期周期。',
+          ]}
+        />
+
+        <AffiliateDisclosure brandId="guangsuyun" brandName="光速云" ctaLabel="前往光速云注册入口" ctaPos="guangsuyun-top" />
+
+        <div class="prose-article">
+          <h2 id="profile">一、品牌基础档案、定位与资料可追溯性</h2>
+          <p>
+            根据本项目归档的《光速云品牌信息》与《33家机场品牌清单》，光速云标注自 2020 年起运营，面向注重晚高峰连通性、日常 AI 生产力工具与流媒体兼顾的用户群体。在支付与终端支持方面，资料记录其支持支付宝、微信与 USDT 支付，且账号不限同时在线设备数量。在节点规模与地域分布上，光速云公开清单列出涵盖香港×20、台湾×5、日本×10、新加坡×10、美国×10、马来西亚×2 以及英国、法国、德国、土耳其、泰国、巴西等 11 个以上国家与地区。
+          </p>
+          <p>
+            从技术故障排查与评测可信度两个维度审视，光速云在本站 32 家品牌库中最突出的特征是<strong>证据链较为丰富且允许自主排障</strong>。一方面，它不像部分仅提供闭源 App 的服务商那样切断用户查看日志的通道，而是保留了完整第三方订阅导入能力；另一方面，本地资料库同时留存了两套不同测试日期、不同后端环境的原始实测截图：
+          </p>
+          <ul>
+            <li><strong>2026-08-11 14:32:56 CST 测速快照：</strong>基于 MAI-TEST-BOT 2.0.0-dev（珠海联通 5Gbps 后端、32 线程、Ping 5 次）的 Shadowsocks 协议原始测速截图（1122×1402 PNG）。</li>
+            <li><strong>2026-08-19 三网 2Gbps + 9Gbps 单线程实测图集（共 5 张）：</strong>涵盖长沙电信（2Gbps 6线程）、广西移动（2Gbps 6线程）、河北联通（2Gbps 6线程）对 62 个 Shadowsocks 节点的测速与基础 AI/流媒体检测，以及珠海联通 9Gbps 单线程环境下 70 个 VLESS/AnyTLS 节点的订阅速度与多平台解锁矩阵。</li>
+          </ul>
+
+          <h2 id="conflicts">二、资料冲突透明核查：59GB vs 69GB、IEPL vs IPLC 与跨品牌重复测速</h2>
+          <p>
+            按照本站《编辑规范》，当同一品牌在不同资料段落出现描述差异或与外部文档重合时，绝不静默删改某一方，而是公开列出冲突来源与本站采信边界。针对光速云全部现有资料，我们核查出以下四项关键差异：
+          </p>
+          <ul>
+            <li><strong>1. 轻量版月流量冲突（59GB vs 69GB）：</strong>《光速云品牌信息》第 8 行摘要写为「入门套餐：年付折合约 8 元/月，59GB」，而同一份文档第 26 行的「轻量版」套餐明细以及《33家机场品牌清单》第 23 行均明确记录为「99元/年，69GB/月」。二者差额为每月 10GB。本站套餐表格按明细 69GB/月列示，同时在摘要备注与冲突库中保留 59GB 写法，建议购买轻量版时在结账页再次确认实际配额。</li>
+            <li><strong>2. 线路架构表述按套餐分化：</strong>品牌综述写「IEPL 专线、企业级内网专线」，而「极速版」写为「全球 IPLC」，「定制版」写为「全 IPLC 专线」，「轻量版」写为「原生稳定节点」，《33家机场品牌清单》综述段则概括为「IPLC 专线和隧道中转结合」。这从侧面反映出不同价位档位在底层专线权重与路由分配上可能存在分层，低价年付小包不宜无条件等同于高价独享定制专线。</li>
+            <li><strong>3. 传输协议与实际截图协议并存：</strong>品牌文本介绍标注协议类型为 <code>VLESS</code>，但在 2026-08-11 截图与 2026-08-19 前三张电信/移动/联通截图中，所测 62 个节点均显示为 <code>Shadowsocks</code>；而在 2026-08-19 后两张 70 节点截图中，又显示为 60 个 <code>Vless</code> 节点加 10 个 <code>AnyTLS</code> 节点。说明光速云服务端可能同时维护或分期切换多协议节点池，使用第三方客户端时务必采用支持多协议的现代内核。</li>
+            <li><strong>4. 2026-10-19 摘要测速表跨品牌重合：</strong>《33家机场品牌清单》中光速云与小明Cloud 项下记录的 2026-10-19 非晚高峰 5 地区测速表（香港 22ms/529Mbps、台湾 41ms/114Mbps、新加坡 46ms/387Mbps、日本 57ms/135Mbps、美国 143ms/18Mbps）完全一字不差。本站已将这组 10-19 摘要数值标记为 <code>pending-verification</code>（待复核），并在评测结论中主要采信 08-11 与 08-19 原始测试图片。</li>
+          </ul>
+
+          <h2 id="plans-analysis">三、7 档套餐结构、每 GB 成本与周期折扣深度拆解</h2>
+          <p>
+            光速云的价格跨度从 ¥99/年一直延伸至 ¥680/月，实际覆盖了轻度备用、常规主力月付、高流量影音以及企业级独享 IP 四类截然不同的用户预算。下面结合套餐表与实际成本口径逐档拆解：
+          </p>
+          <ul>
+            <li><strong>致敬斯诺克 147 永久套餐（¥147 / 247GB 一次性不过期）：</strong>合 ¥0.60/GB，标注不打折、单节点最高 2.5Gbps、不限设备数。与市面上常见的 ¥100/100GB（¥1.00/GB）一次性包相比，单位流量成本降低了 40%。它的最佳定位是「低频主力」或「双机场架构中的灾备副卡」——如果您每月仅偶尔查资料消耗 10–15GB，这份永久包足以支撑一年半载而无需反复续费；但如果您每月习惯观看大量 1080P/4K 视频，不限时包的单价明显高于月付重置套餐。</li>
+            <li><strong>轻量版（¥99/年 / 每月 69GB）：</strong>按 12 个月折合月均仅 ¥8.25/月，全年理论可用流量总额为 69GB×12=828GB（若按全部用满核算，单 GB 成本低至 ¥0.12/GB）。需要注意的是，虽然换算后月均约 8 元，但下单时需一次性支付 ¥99，且明确不参加折扣活动。适合日常网页浏览、收发邮件、文字 AI 对话且对视频吞吐需求克制的用户。</li>
+            <li><strong>极速版（¥25/月 / 168GB）与流光版（¥34/月 / 268GB）：</strong>这是绝大多数个人用户的最佳试水与日常主力档。极速版标明「全节点 ×1 倍率」「全球 IPLC」「7×24 运维」，每 GB 成本约 ¥0.15/GB，且支持半年 9 折、年付 8 折、两年 75 折、三年 7 折。如果预算每月多加 9 元升级到流光版（268GB），流量直接增加 100GB，单价进一步降至 ¥0.13/GB。</li>
+            <li><strong>量子版（¥68/月 / 568GB）与无界版（¥138/月 / 900GB）：</strong>面向每日长时间观看 4K 视频、同步大型代码仓库/镜像或小团队多终端共享场景。其中量子版单位成本 ¥0.12/GB 为月付周期档最低。</li>
+            <li><strong>定制套餐（¥680/月 / 500GB）：</strong>属于企业或高风控商业场景（如跨境电商独立环境、社媒矩阵或内网办公）专用方案，资料标注采用线下确认需求按需独立部署、全 IPLC 专线接入，并「为每位用户分配专属原生 IP 与独立带宽」。因为包含独享原生 IP 与独立带宽资源，单价 ¥1.36/GB 远高于共享节点套餐，普通个人用户完全无需选择此档。</li>
+          </ul>
+        </div>
+
+        <!-- Plans & Price Chart -->
+        <PlanTable
+          brandName="光速云"
+          plans={brand.plans}
+          note="注：光速云极速版至定制版支持半年 9 折 / 年付 8 折 / 两年 75 折 / 三年 7 折（致敬斯诺克147与轻量版不打折）；优惠码 AMM 具体适用范围请以结账页实时校验为准。详见「光速云套餐价格专页」。"
+        />
+
+        <div class="flex flex-wrap gap-3">
+          <a href="/brands/guangsuyun/pricing/" class="px-4 py-2 rounded-lg bg-slate-900 text-white text-xs sm:text-sm font-semibold hover:bg-slate-800">
+            查看光速云 7 档套餐折扣与成本专页 →
+          </a>
+          <a href="/tools/monthly-cost/" class="px-4 py-2 rounded-lg bg-slate-100 border border-slate-200 text-slate-800 text-xs sm:text-sm font-medium hover:bg-slate-200">
+            用成本计算器试算折后月均价
+          </a>
+        </div>
+
+        <PlanPriceChart brand={brand} />
+
+        <div class="prose-article">
+          <h2 id="architecture">四、线路架构、协议兼容与客户端排障特性</h2>
+          <p>
+            对于经常需要处理代理故障的技术用户而言，光速云保留<strong>「自研客户端 + 第三方通用订阅导入」</strong>双轨机制是一个决定性的加分项。当遇到特定软件升级冲突或操作系统网络接管异常时，您既可以先切换到官网自研端应急，也可以保留在 <a href="/clients/clash-verge-rev/">Clash Verge Rev</a>、<a href="/clients/shadowrocket/">Shadowrocket</a> 或 <a href="/clients/flclash/">FlClash</a> 中，利用连接监控（Connections）与 Debug 日志精准排查问题层。
+          </p>
+          <p>
+            在实际使用光速云第三方订阅时，最值得关注的两项兼容性细节如下：
+          </p>
+          <ol>
+            <li><strong>多协议混合池要求现代内核：</strong>实测截图同时出现 Shadowsocks、VLESS 与 AnyTLS 节点。如果您仍在运行早已停更的原版 Clash for Windows 或较老的 Shadowrocket/v2rayNG 版本，极可能无法识别新协议节点或出现部分节点缺失。请务必使用基于 Mihomo 或 sing-box/Xray 最新内核的客户端。</li>
+            <li><strong>全节点 ×1 倍率的优势与验证：</strong>品牌明细标注极速版全节点 ×1 倍率，这意味着无论切到香港、新加坡还是美国节点都按 1:1 扣除流量。不过实际导入后仍建议检查节点名称末尾有无新增倍率标签，以面板实时统计为准。</li>
+          </ol>
+        </div>
+
+        <NetworkTopology brand={brand} />
+
+        <!-- Speedtest Observatory & Raw Evidence -->
+        <SpeedChart brand={brand} />
+
+        <div class="prose-article">
+          <h2 id="evidence-analysis">五、2026-08-19 三网（电信 / 移动 / 联通）实测图集节点级拆解</h2>
+          <p>
+            下方的五张原始 MiaoKo 实测截图真实记录了光速云在不同运营商宽带与不同测试线程下的性能及解锁分布。为了便于您跨地区做判断，我们将截图内清晰可见的节点分组、ASN 运营商、延迟区间、IP 风险等级（IPrisk）以及 AI/流媒体表现汇总为节点级实证表（请注意：前三张为 6 线程 2Gbps 测试，后两张为单线程 9Gbps 测试，且非晚高峰固定多日对照）：
+          </p>
+        </div>
+
+        <div class="overflow-x-auto rounded-xl border border-slate-200">
+          <table class="w-full text-left text-xs sm:text-sm border-collapse">
+            <thead>
+              <tr class="bg-slate-900 text-white whitespace-nowrap">
+                <th class="py-2.5 px-3">节点分组（截图可见）</th>
+                <th class="py-2.5 px-3">ASN / IP类型</th>
+                <th class="py-2.5 px-3 font-mono">TLS RTT (62节点SS)</th>
+                <th class="py-2.5 px-3 font-mono">OpenAI / Gemini (SS批次)</th>
+                <th class="py-2.5 px-3 font-mono">流媒体实测观察 (两批次综合)</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200 bg-white">
+              <tr>
+                <td class="py-2.5 px-3 font-semibold whitespace-nowrap">香港专线 01–20</td>
+                <td class="py-2.5 px-3 font-mono text-xs">AS32167 (HK-LSHIY) / MEDIUM(30)</td>
+                <td class="py-2.5 px-3 font-mono">电信 20–31ms / 移动 22–32ms</td>
+                <td class="py-2.5 px-3">OpenAI <strong>仅APP(HK)</strong> · Gemini <strong>失败</strong></td>
+                <td class="py-2.5 px-3 text-slate-600">Disney+ / Netflix / YouTube 多解锁；VLESS 批次部分 HK 节点 TikTok 失败或显示 ALISG</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-3 font-semibold whitespace-nowrap">新加坡 01–10</td>
+                <td class="py-2.5 px-3 font-mono text-xs">AS401243 (KOMI-NET) / MEDIUM(30)</td>
+                <td class="py-2.5 px-3 font-mono">电信 58–65ms / 移动 59–69ms</td>
+                <td class="py-2.5 px-3 text-emerald-700 font-semibold">OpenAI 解锁(SG) · Gemini 解锁(SG)</td>
+                <td class="py-2.5 px-3 text-slate-600">SS 批次全绿解锁；但 08-19 VLESS 批次 10 个新加坡节点 YouTube 均显示 <strong>送中(CN)</strong></td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-3 font-semibold whitespace-nowrap">日本 01–10</td>
+                <td class="py-2.5 px-3 font-mono text-xs">AS401243 (KOMI-NET) / LOW(9)</td>
+                <td class="py-2.5 px-3 font-mono">电信 71–86ms / 移动 71–80ms</td>
+                <td class="py-2.5 px-3">OpenAI 解锁(JP) · Gemini <strong>失败</strong></td>
+                <td class="py-2.5 px-3 text-slate-600">IP 风险极低 LOW(9)，Disney+ / Netflix / YouTube 稳定解锁，适合日常日区办公</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-3 font-semibold whitespace-nowrap">台湾 01–05</td>
+                <td class="py-2.5 px-3 font-mono text-xs">AS398993 (Peg Tech) / MEDIUM(30)</td>
+                <td class="py-2.5 px-3 font-mono">电信 81–124ms / 移动 69–80ms</td>
+                <td class="py-2.5 px-3">OpenAI 解锁(US) · Gemini <strong>失败</strong></td>
+                <td class="py-2.5 px-3 text-slate-600">SS 批次 Disney+ 失败、Netflix 解锁(TW)；VLESS 批次 YT 送中且 NF/D+ 识别为 GB</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-3 font-semibold whitespace-nowrap">美国 01–10</td>
+                <td class="py-2.5 px-3 font-mono text-xs">AS138415 (Yancy) / LOW(1)</td>
+                <td class="py-2.5 px-3 font-mono">电信 205–219ms / 移动 204–221ms</td>
+                <td class="py-2.5 px-3">OpenAI 解锁(US) · Gemini <strong>失败</strong></td>
+                <td class="py-2.5 px-3 text-slate-600">IPrisk 最低 LOW(1)，NF/D+/YT 解锁完整；9Gbps VLESS 单线程下「美国02」曾现 16KB 异常</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-3 font-semibold whitespace-nowrap">冷门区 (马/土/英/法/德/泰)</td>
+                <td class="py-2.5 px-3 font-mono text-xs">AS139923 / AS206991 / AS136258</td>
+                <td class="py-2.5 px-3 font-mono">马来 70–76ms / 欧洲 207–249ms</td>
+                <td class="py-2.5 px-3">马来/土耳其双解 Gemini · 欧泰 Gemini 失败</td>
+                <td class="py-2.5 px-3 text-slate-600">英国/法国/土耳其具备 FullCone UDP；德国01在广西移动 2Gbps 批次出现 43KB 低速异常</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="space-y-5">
+          {brand.evidenceImages.map((img, index) => (
+            <figure class="observatory-card rounded-2xl p-4 sm:p-5 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-mono border-b border-slate-800 pb-2.5">
+                <span class="text-sky-400 font-semibold">实测证据 #{index + 1} · {img.title}</span>
+                <span class="text-slate-400">{img.environment}</span>
+              </div>
+              <div class="overflow-hidden rounded-xl border border-slate-800 bg-slate-950">
+                <img
+                  src={img.file}
+                  alt={`光速云 ${img.title}（${img.protocol}）原始测试截图`}
+                  width="1200"
+                  height="900"
+                  loading="lazy"
+                  class="w-full h-auto block"
+                />
+              </div>
+              <figcaption class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                <strong class="text-white">测试时间与协议：</strong>{img.testedAt} · {img.protocol}。<br />
+                <strong class="text-white">观察要点：</strong>{img.summary}
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+
+        <ServiceMatrix brand={brand} />
+
+        <div class="prose-article">
+          <h2 id="ai-streaming">六、光速云专属客户端配置与分流排障实战指南</h2>
+          <p>
+            结合上述节点级实测规律，很多用户在光速云上遇到「网页版 ChatGPT 报错」或「Gemini 提示 Something went wrong」，并不是节点断网，而是客户端默认选中了延迟最低的香港专线节点。建议在使用 <a href="/clients/clash-verge-rev/">Clash Verge Rev</a> 或 <a href="/clients/shadowrocket/">Shadowrocket</a> 时，按以下策略分工：
+          </p>
+          <ol>
+            <li><strong>日常网页与 GitHub / YouTube 4K：</strong>主代理组选用 <code>香港专线</code>（20–32ms 极低延迟，移动/电信/联通平均速率普遍可达 35–52MB/s）或 <code>日本</code> 节点（IP 风险值仅 LOW(9)，且 VLESS 批次 YouTube 不送中）。</li>
+            <li><strong>Google Gemini 专用规则：</strong>务必建立独立策略组并手动锁定 <code>新加坡01–10</code>（实测 SS 批次全组稳定解锁 Gemini 与 OpenAI），切勿指向香港、日本或美国节点。</li>
+            <li><strong>ChatGPT / Claude / 美区服务：</strong>可固定选用 <code>新加坡</code>、<code>日本</code> 或低风控的 <code>美国</code>（LOW(1)）节点；若出现单节点突发超时或如 VLESS 批次「美国02」那样的个别低速异常，直接向后切一个编号即可。</li>
+          </ol>
+
+          <p>如果您使用 Clash Verge Rev 覆写（Merge）功能，可参考下方最小化策略分流思路避免香港节点误触 AI 限制：</p>
+          <pre><code># 针对光速云节点的 AI 地区分流覆写示例（需配合对应策略组名称）
+rules:
+  - DOMAIN-SUFFIX,gemini.google.com,新加坡节点组
+  - DOMAIN-SUFFIX,generativelanguage.googleapis.com,新加坡节点组
+  - DOMAIN-SUFFIX,openai.com,新加坡或日本节点组
+  - DOMAIN-SUFFIX,chatgpt.com,新加坡或日本节点组
+  - DOMAIN-SUFFIX,anthropic.com,美国或日本节点组</code></pre>
+
+          <h3>三网宽带运营商（电信 / 移动 / 联通）实测差异与本地终端适配</h3>
+          <p>
+            很多用户习惯问「光速云稳不稳」，但跨境代理稳定性永远取决于「国内本地运营商宽带 × 服务商入口路由 × 终端客户端配置」三者的匹配度。直接对比 2026-08-19 同一天内获取的三张不同运营商 MiaoKo 测试图，可以清晰看出国内三大运营商的细节差异：
+          </p>
+          <ul>
+            <li><strong>中国电信环境（SC-2.3.1 长沙电信@2Gbps 6线程）：</strong>日本与新加坡节点平均下载速度集中在 39MB/s–49MB/s，香港专线 01–20 集中于 35MB/s–42MB/s 且 TLS RTT 极稳（20ms–31ms）。美国节点均速普遍维持在 29MB/s–35MB/s 区间，跨洋丢包控制较好；欧洲冷门节点（法/英/德）延迟上升到 207ms–227ms 且均速回落至 4MB/s–15MB/s，仅适合轻度业务访问。</li>
+            <li><strong>中国移动环境（SC-2.3.1 广西移动@2Gbps 6线程）：</strong>在移动宽带下，新加坡与日本节点依然跑出了 50MB/s–53MB/s 的高位平均速度，香港专线多在 33MB/s–52MB/s 之间波动。值得注意的异常是该批次中「德国01」节点平均速度跌至 43.08KB/s（最高 199KB/s），说明移动跨欧方向的个别名冷门节点波动更大，移动宽带用户应避免用冷门欧洲节点承担高带宽传输。</li>
+            <li><strong>中国联通环境（SC-2.0.3 河北联通@2Gbps 6线程 与 珠海联通 9Gbps 单线程）：</strong>北方联通环境下香港节点与台湾节点平均速率约 25MB/s–37MB/s，而南方珠海联通 9Gbps 单线程下香港 VLESS 节点单线均速依然达到 380MB/s–424MB/s、美国单线可达 313MB/s–370MB/s，但该批次「美国02」节点出现了 1.60KB/s 的单点故障。这再次印证了任何大型节点池遇到个别单点异常时，只需切到同组相邻编号即可恢复。</li>
+            <li><strong>六大操作系统与终端接入建议：</strong>Windows 与 macOS 用户若需运行命令行工具、IDE（Cursor/VS Code）及 Git，推荐使用 <a href="/clients/clash-verge-rev/">Clash Verge Rev</a> 导入光速云第三方订阅并安装绿色运行态的「服务模式 + TUN 模式」；iOS 用户如未购置海外区 App Store 的 <a href="/clients/shadowrocket/">Shadowrocket</a>，可先在官网核对自研客户端接入方式；Android 用户在启用 <a href="/clients/v2rayng/">v2rayNG</a> 或 <a href="/clients/flclash/">FlClash</a> 后，务必在系统电池管理中设为「无限制」防止锁屏断流；OpenWrt 软路由用户则建议通过 <a href="/clients/openclash/">OpenClash</a>（Mihomo 内核）配合独立的 AI 规则集实现全屋设备免配置自动分流。</li>
+          </ul>
+          <p>
+            当您在使用光速云期间遇到「所有节点突然全部超时」或「订阅更新报错」时，请不要第一时间直接断定服务故障，建议先按照本站的 <a href="/troubleshooting/all-nodes-timeout/">全节点超时排查流程</a> 核对系统时钟误差是否超过 90 秒、是否开启了与客户端冲突的浏览器安全 DNS，并切换手机 4G/5G 热点进行交叉测试；若遇到订阅更新返回 403 或 200 空内容，则可按 <a href="/troubleshooting/subscription-failed/">订阅更新失败指南</a> 修改 User-Agent 或检查账户流量余额与最新面板域名。
+          </p>
+
+          <h2 id="suitability">七、优点、客观局限性与适用人群判断</h2>
+          <h3>核心优势</h3>
+          <ul>
+            {brand.advantages.map((adv) => <li>{adv}</li>)}
+          </ul>
+          <h3>客观局限与风险提醒</h3>
+          <ul>
+            {brand.limitations.map((lim) => <li>{lim}</li>)}
+            {brand.riskRecords.map((r) => <li>{r}</li>)}
+          </ul>
+          <p><strong>适合人群：</strong>{brand.suitableFor.join('；')}。</p>
+          <p><strong>不适合人群：</strong>{brand.notSuitableFor.join('；')}。</p>
+
+          <h2 id="comparison">八、同梯队同类品牌差异对比</h2>
+          <p>如果您正在把光速云与同属第一推广梯队的其他主流服务商做横向评估，下表基于各品牌公开实测状态、开业年限与订阅方式整理核心差异（注意：此处列出为定位特征对照，不构成跨批次速度排行）：</p>
+        </div>
+
+        <div class="overflow-x-auto rounded-xl border border-slate-200">
+          <table class="w-full text-left text-xs sm:text-sm border-collapse">
+            <thead>
+              <tr class="bg-slate-900 text-white whitespace-nowrap">
+                <th class="py-2.5 px-3">品牌</th>
+                <th class="py-2.5 px-3">开业年份</th>
+                <th class="py-2.5 px-3">入门参考</th>
+                <th class="py-2.5 px-3">订阅兼容性</th>
+                <th class="py-2.5 px-3">核心差异定位</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200 bg-white">
+              <tr class="bg-blue-50/40">
+                <td class="py-2.5 px-3 font-bold text-blue-900 whitespace-nowrap">光速云（本页）</td>
+                <td class="py-2.5 px-3 whitespace-nowrap">{brand.launchYear}</td>
+                <td class="py-2.5 px-3 font-mono whitespace-nowrap">¥99/年 · ¥25/月</td>
+                <td class="py-2.5 px-3 whitespace-nowrap">自研 + 第三方订阅</td>
+                <td class="py-2.5 px-3 text-slate-700">2020老牌综合，具备三网 MiaoKo 实测图集、7档完整梯次与永久/定制档</td>
+              </tr>
+              {similarBrands.map((sb) => (
+                <tr>
+                  <td class="py-2.5 px-3 font-semibold whitespace-nowrap"><a href={`/brands/${sb.slug}/`} class="text-blue-700 hover:underline">{sb.name}</a></td>
+                  <td class="py-2.5 px-3 whitespace-nowrap">{sb.launchYear}</td>
+                  <td class="py-2.5 px-3 font-mono whitespace-nowrap">{sb.entrySummary.split('，')[0]}</td>
+                  <td class="py-2.5 px-3 whitespace-nowrap">{sb.subscriptionSupport === 'both' ? '自研 + 第三方' : sb.subscriptionSupport === 'proprietary-only' ? '仅专属端' : sb.subscriptionSupport === 'third-party-only' ? '第三方订阅' : '待核实'}</td>
+                  <td class="py-2.5 px-3 text-slate-600">{sb.uniqueAngle}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <!-- FAQ -->
+        <section class="pt-6 border-t border-slate-200 space-y-4">
+          <h2 id="faq" class="text-xl font-bold text-slate-900 scroll-mt-28">九、光速云常见问题（FAQ）</h2>
+          {extendedFaq.map((f) => (
+            <details open class="group rounded-xl bg-slate-50 border border-slate-200 p-4">
+              <summary class="cursor-pointer list-none flex items-start justify-between gap-2 select-none">
+                <h3 class="text-base font-bold text-slate-900 !m-0 leading-snug">{f.q}</h3>
+                <span class="text-xs font-mono text-slate-400 shrink-0 mt-0.5 group-open:rotate-180 transition-transform">▼</span>
+              </summary>
+              <p class="text-sm text-slate-700 leading-relaxed mt-2 !mb-0">{f.a}</p>
+            </details>
+          ))}
+        </section>
+
+        <AffiliateDisclosure brandId="guangsuyun" brandName="光速云" ctaLabel="前往光速云注册（建议先买月付/小额实测）" ctaPos="guangsuyun-bottom" />
+
+        <SourceNote dataStatus={brand.dataStatus} sources={brand.dataSources} verifiedAt={brand.verifiedAt} updatedAt={brand.updatedAt} />
+
+        <RelatedArticles
+          heading="下一步决策与排障指引"
+          items={[
+            { title: '光速云独立深度评测（完整研究版）', href: '/reviews/guangsuyun/', description: '独立评估光速云靠不靠谱、适合人群与三网节点实测详情', tag: '深度评测' },
+            { title: '光速云 7 档套餐与优惠码专页', href: '/brands/guangsuyun/pricing/', description: '详拆 59GB/69GB 差异与多年付折扣', tag: '套餐核价' },
+            { title: '光速云 vs 飞猫云 真实抉择对比', href: '/compare/guangsuyun-vs-feimao/', description: '双轨自由分流老牌 vs 纯专属客户端代表全面比较', tag: '品牌对比' },
+            { title: 'Clash Verge Rev 客户端配置指南', href: '/clients/clash-verge-rev/', description: '导入第三方订阅与配置 AI 地区分流', tag: '客户端' },
+            { title: 'Gemini 报错 Something went wrong 排查', href: '/services/gemini-something-went-wrong/', description: '避开香港节点并锁定新加坡/美区节点', tag: 'AI 排障' },
+            { title: '多品牌实时对比工具', href: '/tools/brand-compare/', description: '把光速云与任意其他 2 家品牌同屏对照', tag: '对比工具' },
+          ]}
+        />
+      </article>
+
+      <aside class="lg:col-span-3 space-y-3.5 lg:sticky lg:top-26 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto pr-0.5">
+        <div class="rounded-xl border border-slate-200 bg-white p-3.5 space-y-2 text-xs">
+          <div class="font-bold text-slate-900 uppercase tracking-wider">本页快速跳转</div>
+          <ul class="space-y-1 text-slate-600">
+            <li><a href="#profile" class="hover:text-blue-700">一、品牌档案与资料来源</a></li>
+            <li><a href="#conflicts" class="hover:text-blue-700">二、资料冲突公开核查</a></li>
+            <li><a href="#plans-analysis" class="hover:text-blue-700">三、7 档套餐与成本拆解</a></li>
+            <li><a href="#architecture" class="hover:text-blue-700">四、线路架构与协议兼容</a></li>
+            <li><a href="#evidence-analysis" class="hover:text-blue-700">五、三网实测节点级表</a></li>
+            <li><a href="#ai-streaming" class="hover:text-blue-700">六、客户端分流实战指南</a></li>
+            <li><a href="#suitability" class="hover:text-blue-700">七、优缺点与适用人群</a></li>
+            <li><a href="#comparison" class="hover:text-blue-700">八、同类品牌横向对比</a></li>
+            <li><a href="#faq" class="hover:text-blue-700">九、常见问题解答</a></li>
+          </ul>
+        </div>
+
+        <div class="observatory-card rounded-xl p-3.5 space-y-2.5 text-xs">
+          <div class="font-mono text-sky-400">QUICK ACTION · 优惠码 AMM</div>
+          <div class="text-white font-bold text-sm">光速云（第一主推）</div>
+          <p class="text-slate-400 leading-relaxed">建议先购极速版月付（¥25/168GB）或轻量版实测本地宽带表现后再决定长期周期。</p>
+          {brand.affiliateUrl && (
+            <a
+              href={brand.affiliateUrl}
+              target="_blank"
+              rel="nofollow sponsored noopener"
+              data-affiliate-brand="guangsuyun"
+              data-cta-pos="guangsuyun-sidebar"
+              class="block text-center py-2 px-3 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold"
+            >
+              前往注册入口（含推广）
+            </a>
+          )}
+        </div>
+      </aside>
+    </div>
+  </div>
+</BaseLayout>

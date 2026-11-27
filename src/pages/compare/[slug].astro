@@ -1,0 +1,289 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumb from '@/components/seo/Breadcrumb.astro';
+import AnswerSummary from '@/components/AnswerSummary.astro';
+import BrandLogo from '@/components/BrandLogo.astro';
+import PlanTable from '@/components/PlanTable.astro';
+import AffiliateDisclosure from '@/components/AffiliateDisclosure.astro';
+import RelatedArticles from '@/components/RelatedArticles.astro';
+import { getBrandBySlug, type BrandEntity } from '@/data/brands';
+import { ALL_COMPARISONS, type BrandComparisonDoc } from '@/data/compare';
+import { renderInlineMarkdown, stripInlineMarkdown } from '@/utils/inlineMarkdown';
+import { SITE } from '@/data/site';
+
+export function getStaticPaths() {
+  return ALL_COMPARISONS.map((cmp) => {
+    const brandA = getBrandBySlug(cmp.brandASlug);
+    const brandB = getBrandBySlug(cmp.brandBSlug);
+    if (!brandA || !brandB) {
+      throw new Error(`Missing brand in comparison ${cmp.slug}`);
+    }
+    return {
+      params: { slug: cmp.slug },
+      props: { cmp, brandA, brandB },
+    };
+  });
+}
+
+interface Props {
+  cmp: BrandComparisonDoc;
+  brandA: BrandEntity;
+  brandB: BrandEntity;
+}
+
+const { cmp, brandA, brandB } = Astro.props;
+const otherComparisons = ALL_COMPARISONS.filter((c) => c.slug !== cmp.slug).slice(0, 4);
+
+const schemas = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: cmp.h1,
+    description: cmp.description,
+    datePublished: `${cmp.verifiedAt}T00:00:00+08:00`,
+    dateModified: `${cmp.updatedAt}T00:00:00+08:00`,
+    author: { '@type': 'Organization', name: SITE.author },
+    publisher: { '@type': 'Organization', name: SITE.name },
+    mainEntityOfPage: `${SITE.url}/compare/${cmp.slug}/`,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: cmp.faq.map((f) => ({
+      '@type': 'Question',
+      name: stripInlineMarkdown(f.q),
+      acceptedAnswer: { '@type': 'Answer', text: stripInlineMarkdown(f.a) },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title={cmp.title}
+  description={cmp.description}
+  ogType="article"
+  publishDate={cmp.verifiedAt}
+  modifiedDate={cmp.updatedAt}
+  structuredData={schemas}
+>
+  <div class="max-w-[1400px] mx-auto px-4 sm:px-6 py-8 sm:py-10">
+    <Breadcrumb
+      items={[
+        { name: '品牌正面对决', href: '/compare/' },
+        { name: `${brandA.name} vs ${brandB.name}`, href: `/compare/${cmp.slug}/` },
+      ]}
+    />
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <article class="lg:col-span-9 bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 lg:p-10 space-y-8">
+        <!-- Header -->
+        <header class="pb-6 border-b border-slate-100 space-y-4">
+          <div class="flex flex-wrap items-center gap-3">
+            <div class="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5">
+              <BrandLogo name={brandA.name} logo={brandA.logo} accentColor={brandA.accentColor} size="sm" />
+              <span class="font-bold text-slate-900 text-sm">{brandA.name}</span>
+            </div>
+            <span class="text-xs font-mono font-bold px-2 py-0.5 rounded bg-slate-900 text-white">VS</span>
+            <div class="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5">
+              <BrandLogo name={brandB.name} logo={brandB.logo} accentColor={brandB.accentColor} size="sm" />
+              <span class="font-bold text-slate-900 text-sm">{brandB.name}</span>
+            </div>
+            <span class="px-2.5 py-0.5 rounded bg-blue-50 text-blue-800 border border-blue-200 font-mono text-xs">{cmp.badge}</span>
+          </div>
+
+          <h1 class="text-2xl sm:text-3xl lg:text-4xl font-bold text-slate-900 tracking-tight leading-tight">
+            {cmp.h1}
+          </h1>
+
+          <p class="text-sm sm:text-base text-slate-600 leading-relaxed">{cmp.description}</p>
+        </header>
+
+        <AnswerSummary
+          title="对比直接结论（Answer-First）"
+          tag={`${brandA.name} vs ${brandB.name}`}
+          answer={cmp.answerSummary}
+          conditions={cmp.conditions}
+        />
+
+        <!-- Section 2: Same-scope Specs Matrix -->
+        <section id="specs-matrix" class="space-y-3 scroll-mt-24">
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900">同口径核心规格与实证条件正面对照表</h2>
+          <div class="overflow-x-auto rounded-xl border border-slate-200">
+            <table class="w-full text-left text-xs sm:text-sm border-collapse">
+              <thead>
+                <tr class="bg-slate-900 text-white whitespace-nowrap">
+                  <th class="py-2.5 px-3">对比维度</th>
+                  <th class="py-2.5 px-3">{brandA.name}</th>
+                  <th class="py-2.5 px-3">{brandB.name}</th>
+                  <th class="py-2.5 px-3">本项客观判读</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 bg-white">
+                {cmp.specRows.map((row) => (
+                  <tr>
+                    <td class="py-2.5 px-3 font-semibold text-slate-900 whitespace-nowrap">{row.dimension}</td>
+                    <td class="py-2.5 px-3 text-slate-700" set:html={renderInlineMarkdown(row.brandAVal)} />
+                    <td class="py-2.5 px-3 text-slate-700" set:html={renderInlineMarkdown(row.brandBVal)} />
+                    <td class="py-2.5 px-3 font-medium text-blue-800 bg-blue-50/30" set:html={renderInlineMarkdown(row.verdict)} />
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Narrative Sections -->
+        <div class="space-y-8">
+          {cmp.sections.map((sec) => (
+            <section id={sec.id} class="prose-article scroll-mt-24">
+              <h2>{sec.heading}</h2>
+              {sec.paragraphs.map((p) => (
+                <p set:html={renderInlineMarkdown(p)} />
+              ))}
+              {sec.bullets && sec.bullets.length > 0 && (
+                <ul>
+                  {sec.bullets.map((b) => (
+                    <li set:html={renderInlineMarkdown(b)} />
+                  ))}
+                </ul>
+              )}
+            </section>
+          ))}
+        </div>
+
+        <!-- Dual Plans Snapshot -->
+        <section id="dual-plans" class="space-y-6 pt-2 scroll-mt-24">
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900">双方全部在档套餐明细原样对照</h2>
+          <PlanTable
+            brandName={brandA.name}
+            plans={brandA.plans}
+            note={`数据等级：${brandA.dataStatus} · 优惠码参考：${brandA.couponCode || '无'}`}
+          />
+          <PlanTable
+            brandName={brandB.name}
+            plans={brandB.plans}
+            note={`数据等级：${brandB.dataStatus} · 优惠码参考：${brandB.couponCode || '无'}`}
+          />
+        </section>
+
+        <!-- Dual Audience Decision Box -->
+        <section id="decision-guide" class="rounded-2xl border border-slate-200 bg-slate-50/70 p-5 sm:p-6 space-y-4 scroll-mt-24">
+          <h2 class="text-xl font-bold text-slate-900">终极决策分流：谁该选 {brandA.name}，谁该选 {brandB.name}？</h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+            <div class="rounded-xl bg-white border border-blue-200 p-4 space-y-2">
+              <div class="font-bold text-blue-900">优先推荐选择 {brandA.name}，如果您：</div>
+              <ul class="list-disc pl-4 space-y-1 text-slate-700">
+                {cmp.audienceDecision.chooseA.map((item) => (
+                  <li set:html={renderInlineMarkdown(item)} />
+                ))}
+              </ul>
+            </div>
+            <div class="rounded-xl bg-white border border-emerald-200 p-4 space-y-2">
+              <div class="font-bold text-emerald-900">更适合选择 {brandB.name}，如果您：</div>
+              <ul class="list-disc pl-4 space-y-1 text-slate-700">
+                {cmp.audienceDecision.chooseB.map((item) => (
+                  <li set:html={renderInlineMarkdown(item)} />
+                ))}
+              </ul>
+            </div>
+          </div>
+          <div class="rounded-xl bg-amber-50 border border-amber-200 p-3.5 text-xs sm:text-sm text-amber-950" set:html={renderInlineMarkdown(`**两者都暂不满足条件时：** ${cmp.audienceDecision.avoidBothIf}`)} />
+        </section>
+
+        <!-- Dual Limitations & Conflicts -->
+        <section id="conflicts-limitations" class="space-y-4 scroll-mt-24">
+          <h2 class="text-xl font-bold text-slate-900">各自短板、资料冲突与避坑注记汇总</h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
+            <div class="rounded-xl border border-slate-200 p-4 space-y-2">
+              <div class="font-bold text-slate-900">{brandA.name} 局限与记录冲突</div>
+              <ul class="list-disc pl-4 space-y-1 text-slate-700">
+                {brandA.limitations.map((l) => <li set:html={renderInlineMarkdown(l)} />)}
+                {brandA.conflictNotes.map((c) => <li class="text-amber-800" set:html={renderInlineMarkdown(c)} />)}
+              </ul>
+            </div>
+            <div class="rounded-xl border border-slate-200 p-4 space-y-2">
+              <div class="font-bold text-slate-900">{brandB.name} 局限与记录冲突</div>
+              <ul class="list-disc pl-4 space-y-1 text-slate-700">
+                {brandB.limitations.map((l) => <li set:html={renderInlineMarkdown(l)} />)}
+                {brandB.conflictNotes.map((c) => <li class="text-amber-800" set:html={renderInlineMarkdown(c)} />)}
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- Dual Links to Review & Commercial -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="rounded-2xl bg-slate-900 text-white p-5 space-y-3">
+            <div class="font-bold text-lg">{brandA.name} 双视图入口</div>
+            <div class="flex flex-wrap gap-2 text-xs">
+              <a href={`/reviews/${brandA.slug}/`} class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 font-semibold">读独立深度评测 →</a>
+              <a href={`/brands/${brandA.slug}/`} class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700">查商业套餐与优惠码</a>
+            </div>
+          </div>
+          <div class="rounded-2xl bg-slate-900 text-white p-5 space-y-3">
+            <div class="font-bold text-lg">{brandB.name} 双视图入口</div>
+            <div class="flex flex-wrap gap-2 text-xs">
+              <a href={`/reviews/${brandB.slug}/`} class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 font-semibold">读独立深度评测 →</a>
+              <a href={`/brands/${brandB.slug}/`} class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700">查商业套餐与优惠码</a>
+            </div>
+          </div>
+        </section>
+
+        <!-- FAQ -->
+        <section id="faq" class="pt-4 border-t border-slate-200 space-y-4 scroll-mt-24">
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900">对比高频疑问解答（FAQ）</h2>
+          {cmp.faq.map((f) => (
+            <details open class="group rounded-xl bg-slate-50 border border-slate-200 p-4">
+              <summary class="cursor-pointer list-none flex items-start justify-between gap-2 select-none">
+                <h3 class="text-base font-bold text-slate-900 !m-0 leading-snug" set:html={renderInlineMarkdown(f.q)} />
+                <span class="text-xs font-mono text-slate-400 shrink-0 mt-0.5 group-open:rotate-180 transition-transform">▼</span>
+              </summary>
+              <p class="text-sm text-slate-700 leading-relaxed mt-2 !mb-0" set:html={renderInlineMarkdown(f.a)} />
+            </details>
+          ))}
+        </section>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <AffiliateDisclosure
+            brandId={brandA.slug}
+            brandName={brandA.name}
+            ctaLabel={`查看 ${brandA.name} 官方注册与套餐页`}
+            ctaPos={`compare-${cmp.slug}-a`}
+          />
+          <AffiliateDisclosure
+            brandId={brandB.slug}
+            brandName={brandB.name}
+            ctaLabel={`查看 ${brandB.name} 官方注册与套餐页`}
+            ctaPos={`compare-${cmp.slug}-b`}
+          />
+        </div>
+
+        <RelatedArticles
+          heading="更多热门品牌正面对比"
+          items={otherComparisons.map((oc) => ({
+            title: oc.h1,
+            href: `/compare/${oc.slug}/`,
+            description: oc.description,
+            tag: oc.badge,
+          }))}
+        />
+      </article>
+
+      <aside class="lg:col-span-3 space-y-4 lg:sticky lg:top-24">
+        <div class="rounded-xl border border-slate-200 bg-white p-4 space-y-2 text-xs">
+          <div class="font-bold text-slate-900 uppercase tracking-wider">对比跳转目录</div>
+          <ul class="space-y-1.5 text-slate-600">
+            <li><a href="#specs-matrix" class="hover:text-blue-700 block">同口径规格矩阵表</a></li>
+            {cmp.sections.map((s) => (
+              <li><a href={`#${s.id}`} class="hover:text-blue-700 leading-snug block">{s.heading}</a></li>
+            ))}
+            <li><a href="#dual-plans" class="hover:text-blue-700 block">双品牌套餐全量表</a></li>
+            <li><a href="#decision-guide" class="hover:text-blue-700 block">人群选择决策矩阵</a></li>
+            <li><a href="#conflicts-limitations" class="hover:text-blue-700 block">短板与资料冲突对比</a></li>
+            <li><a href="#faq" class="hover:text-blue-700 block">对比常见问题</a></li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </div>
+</BaseLayout>

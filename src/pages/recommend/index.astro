@@ -1,0 +1,663 @@
+---
+import PillarShell, { type PillarHeading } from '@/components/pillar/PillarShell.astro';
+import PillarFaq, { type FaqItem } from '@/components/pillar/PillarFaq.astro';
+import AnswerSummary from '@/components/AnswerSummary.astro';
+import BrandCard from '@/components/BrandCard.astro';
+import AffiliateDisclosure from '@/components/AffiliateDisclosure.astro';
+import SourceNote from '@/components/SourceNote.astro';
+import { ALL_BRANDS, PRIMARY_BRAND, TIER1_PROMO_BRANDS, getLowestMonthlyPrice } from '@/data/brands';
+import { getTopicsByPillar } from '@/data/pillars';
+import { SITE } from '@/data/site';
+
+const topics = getTopicsByPillar('recommend');
+
+const headings: PillarHeading[] = [
+  { slug: 'quick-conclusion', text: '一、当前机场推荐的简明结论' },
+  { slug: 'scenario-picks', text: '二、不同场景候选品牌快速筛选矩阵' },
+  { slug: 'comparison-table', text: '三、第一梯队与热门候补品牌综合对比表' },
+  { slug: 'user-profiles', text: '四、五类人群应该怎么选机场' },
+  { slug: 'reliable-criteria', text: '五、如何判断一家机场是否真正靠谱' },
+  { slug: 'stability-speed', text: '六、稳定性与速度的科学比较方法' },
+  { slug: 'budget-tiers', text: '七、不同价位段的选择逻辑（¥5 到 ¥25+）' },
+  { slug: 'line-differences', text: '八、IEPL、IPLC 与普通公网中转的实际差异' },
+  { slug: 'region-ai-streaming', text: '九、节点地区、AI 工具与流媒体兼容取舍' },
+  { slug: 'client-multidevice', text: '十、客户端兼容与多设备并发选择' },
+  { slug: 'billing-aftersales', text: '十一、月付、年付、不限时套餐与售后风险' },
+  { slug: 'common-mistakes', text: '十二、机场选型最常见的六大误区' },
+  { slug: 'subtopics', text: '十三、延伸阅读：推荐体系 9 大专题指南' },
+  { slug: 'faq', text: '十四、机场推荐高频决策 FAQ（13 问）' },
+];
+
+// Explicit candidate subset from TIER1 + notable standard brands
+const candidateSlugs = [
+  'guangsuyun',
+  'muguang',
+  'feimao',
+  'weifeng',
+  'dalaoyun',
+  'xingdaomeng',
+  'yinxingren',
+  'xiaoming',
+  'wuyou',
+  'weitu',
+  'firefly',
+  'yifan',
+];
+const candidates = candidateSlugs
+  .map((s) => ALL_BRANDS.find((b) => b.slug === s))
+  .filter((b): b is NonNullable<typeof b> => Boolean(b));
+
+const subLabel: Record<string, string> = {
+  both: '自研+第三方订阅',
+  'proprietary-only': '仅专属客户端',
+  'third-party-only': '仅第三方订阅',
+  pending: '待核实',
+};
+
+const statusText: Record<string, string> = {
+  measured: '含原始测速图',
+  vendor: '品牌资料声明',
+  partial: '部分档位资料',
+  'pending-verification': '待复核摘要',
+  historical: '含历史记录',
+};
+
+const faqItems: FaqItem[] = [
+  {
+    q: '现在选择机场，应该直接看排行榜买第一名吗？',
+    a: '不建议盲从任何静态排行榜。首先应通过本地诊断确认现有卡顿并非系统时间偏差、DNS 污染或 TUN 模式冲突引起；其次，榜单排名包含商业推广权重与编辑主观适配维度，不同宽带运营商（电信/联通/移动）对同一线路的表现差异很大，务必先按月付小额实测晚高峰 20:00–23:00 的表现。',
+    note: '本站排序规范：商业展示梯队与客观测试记录分开标示。',
+  },
+  {
+    q: '为什么「光速云」在本站商业主推中排在首位，实际适合哪些人？',
+    a: '光速云作为第一推广主推品牌，在公开资料中标注自 2020 年起运营，核心优势在于同时支持自研客户端与 Clash/v2rayN/Shadowrocket 第三方订阅，不限同时在线设备数，并提供 ¥99/年轻量版、¥25/月极速版（168GB）与 ¥147/247GB 永久包，且保留了 2026-08-11 及 2026-08-19 电信/移动/联通三网 MiaoKo 实测截图。更适合重视长期多设备通用性与第三方规则分流的用户；若追求极致低价大流量可另看小明Cloud。',
+    note: '数据状态：商业主推标注 + 2026-08 实测图集（含地区 AI 限制披露）。',
+  },
+  {
+    q: '「靠谱机场」和「稳定机场」应该优先核查哪些硬指标？',
+    a: '至少看四项硬指标：第一是可追溯运营时长（如 2020–2023 年团队比当年新盘经历过更多网络波动周期）；第二是协议与线路透明度（是否注明 VLESS/Trojan/SS 与 IEPL/IPLC 架构而非笼统宣称高速）；第三是客户端开放度（支持第三方标准客户端能防止绑定风险）；第四是单日测速与资料口径是否存在隐瞒或涂改。',
+  },
+  {
+    q: '预算只有每月 5 到 15 元，能买到靠谱的专线机场吗？',
+    a: '有两种截然不同的方案，需看清限制。第一种是高倍率/大流量入门月付（如小明Cloud 资料标示 ¥5/月 600GB，属内网穿透与三网优化宣称）；第二种是 IEPL/IPLC 品牌的年付轻量小包（如光速云 ¥99/年合 ¥8.25/月、飞猫云学生版 ¥84/年合 ¥7/月、唯兔云年付限量 ¥79.9/年）。注意年付小包需一次性支付全年费用且月流量通常为 40–70GB，仅适合轻度浏览与文字 AI。',
+  },
+  {
+    q: '自研专属客户端机场（如飞猫云、隐形人、Firefly）适合所有人吗？',
+    a: '不适合所有人。专属客户端省去了寻找 GitHub 安装包与导入 YAML 配置的步骤，非常契合怕折腾的新手；但如果你需要在 OpenWrt 软路由（OpenClash/PassWall2）、Linux 服务器、Clash Verge Rev 精细分流或 Quantumult X 脚本生态中使用，必须优先选择明确支持第三方订阅导入（如光速云、一翻云、大佬云、无忧链接等）的服务商。',
+  },
+  {
+    q: '看品牌宣传写了 IEPL / IPLC 专线，就一定不会断线吗？',
+    a: '不会。IEPL/IPLC 主要优化国内入口到落地出境段的传输稳定性并绕开普通公网国际出口拥塞，但节点依然会受国内入口机房 BGP 调度质量、落地机房上游线路波动、单台服务器并发过载以及用户本地宽带 QoS/DNS 故障的影响。因此任何线路均应配置备用节点组或异构备用机场。',
+  },
+  {
+    q: '为了备用，值得购买「永久不限时流量包」吗？',
+    a: '仅在明确作为低频应急备用时值得。以实测品牌为例，光速云 147 永久包合 ¥0.60/GB，星岛梦与唯兔云 100GB 永久包合 ¥1.00/GB，而常规月付单价通常仅 ¥0.12–¥0.17/GB。如果你的月消耗不足 20GB 且主机场偶尔失效需要切换，不限时包不用担心月底清零；若每月稳定用 100GB 以上，买按月重置或备用月付反而省钱数倍。',
+  },
+  {
+    q: '为什么同样一个品牌，在别人电脑上能解锁 ChatGPT/Gemini，我却报错？',
+    a: '一方面，AI 平台对节点出口地区、IPv6 是否泄漏以及 IP 声誉极为敏感，比如在光速云 2026-08-19 实测截图中，香港节点测得 OpenAI 仅限 APP 而 Gemini 显示失败，需切至新加坡、日本或美国节点；另一方面，账号注册地、客户端分流规则是否漏走本地直连以及本地系统时间偏差都会直接引发 1020 或 Something went wrong。',
+  },
+  {
+    q: '家里有 Windows、Mac、iPhone 和 Android 四台设备，选机场看什么？',
+    a: '首先核查「同时在线设备数」或「IP 并发限制」，像光速云、星岛梦、无忧链接、唯兔云、二猫云、U1S1、灵猫网络、一翻云均在资料中标注不限设备数或支持多端同时在线；其次看是否允许导出 Clash/sing-box/Shadowrocket 通用订阅，以便各端统一使用同一套分流策略且不超限。',
+  },
+  {
+    q: '为什么不建议首次买机场就直接购买 1 年或 2 年套餐？',
+    a: '机场服务属于跨境网络基础设施租赁，资料明确提示多数服务商遵循特殊虚拟商品不支持退款规则。在未确认目标品牌在自己常用宽带（尤其是晚间 20:00–23:00 电信/移动/联通各自峰值表现）、常用软件和核心目标网站上的实际可用性之前，先付 ¥15–¥27 体验单月是最具风险控制的决策。',
+  },
+  {
+    q: '2026-08-11 与 2026-10-19 两批测速资料为什么不能直接排成名次榜？',
+    a: '根据项目《16 个机场节点测速实测资料说明》，2026-08-11 截图由测试机器人分时段采集（从凌晨 00:21 到晚间 22:46 不等），且工具版本包含 MAI-TEST-BOT 与喵速两套体系；而 2026-10-19 数值属于品牌资料摘要记录（且光速云与小明Cloud该批次数值出现重合待复核）。测试时间、后端与协议不完全统一时，不宜强行排出单一绝对名次。',
+  },
+  {
+    q: '如果已经买了两家以上机场还是打不开网页，下一步去哪查？',
+    a: '这极有可能是本地环境或客户端配置问题而非服务商集体失联。请立即前往本站 8 步交互诊断中心（/diagnose/）或故障排查总中心（/troubleshooting/），优先核对系统时钟同步、浏览器安全 DNS 开关、代理监听端口占用与 TUN 驱动冲突。',
+  },
+  {
+    q: '同一个品牌资料里写了「IEPL」「IPLC」和「隧道中转」好几个词，以哪个为准？',
+    a: '实际运维中很多老牌综合型机场（包括光速云）会按不同套餐价格档位与不同大区节点混合部署专线与公网中转隧道。我们在评测中拒绝统称，如果品牌存在口径混提会直接列在冲突说明中，选购时应具体核对所选套餐标称属性，并通过自己本地晚高峰 7 天实测丢包来验证稳定性。',
+  },
+];
+
+const schemas = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: '机场推荐与科学选型指南（先排查故障，再对比服务）',
+    url: `${SITE.url}/recommend/`,
+    description:
+      '基于 32 家去重品牌档案、2026-08 原始测速图、客户端兼容性、价位区间与专线属性，提供客观选型框架与场景化机场推荐对照。',
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: '机场推荐重点评估候选名单（商业展示顺序独立标明）',
+    numberOfItems: candidates.length,
+    itemListElement: candidates.map((b, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name: b.name,
+      url: `${SITE.url}/brands/${b.slug}/`,
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqItems.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+---
+
+<PillarShell
+  title="机场推荐与选型指南 — 靠谱稳定机场对比、人群适配与排查先决条件 | 节点故障"
+  description="不把商业推广包装成客观排名：先排除本地网络与客户端故障，再对照 32 家机场运营时长、IEPL/IPLC 专线属性、订阅开放度、月付起步价与 2026-08 实测图集做出可靠决策。"
+  breadcrumbName="机场推荐"
+  breadcrumbHref="/recommend/"
+  headings={headings}
+  structuredData={schemas}
+  quickActionLabel="不确定是本地故障还是机场问题？先跑 8 步诊断 →"
+  quickActionHref="/diagnose/"
+>
+  <article class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 lg:p-10 space-y-8 prose-article">
+    <!-- Hero Header -->
+    <header class="pb-6 border-b border-slate-200 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span class="px-2.5 py-1 rounded bg-blue-50 text-blue-800 border border-blue-200 font-mono text-xs font-semibold">
+          PILLAR 01 · SELECTION & COMPARISON · 32 BRAND ARCHIVES
+        </span>
+        <span class="text-xs font-mono text-slate-500">资料核实时间：{SITE.verifiedAt}</span>
+      </div>
+      <h1 class="text-2xl sm:text-4xl font-bold text-slate-900 tracking-tight leading-tight">
+        机场推荐与科学选型指南：先排查本地故障，再按场景与证据对比服务
+      </h1>
+      <p class="text-base text-slate-600 leading-relaxed !mb-0">
+        更换服务商之前，请先确认问题不在本机代理端口、系统时钟或 DNS 冲突。本文结合本站收录的 {ALL_BRANDS.length} 家独立去重机场档案、16 张 2026-08-11 原始测速图与 2026-08-19 三网实测证据，帮你建立从「场景定位 → 靠谱校验 → 梯队对比 → 低风险月付验证」的完整决策链。
+      </p>
+    </header>
+
+    <!-- 1. Answer-First -->
+    <section id="quick-conclusion" class="!mt-6">
+      <AnswerSummary
+        title="核心选型结论（Answer-First）"
+        tag="商业顺序与客观评测分离"
+        answer="选择机场不存在「唯一最好」的绝对第一名，真正靠谱的决策公式是：本地环境无冲突 + 运营周期可追溯 + 客户端开放或符合自身习惯 + 月付先行验证晚高峰。在本站第一推广梯队 11 家档案中，第一主推品牌「光速云」以 2020 年运营起点、同时支持自研与第三方订阅、不限设备并发、7 档完整套餐及保留三网 MiaoKo 原始测试图见长；注重极致低价大流量可对照「小明Cloud」（¥5/月起，纯第三方订阅，待复核摘要测速）；追求新手零配置体验可对比「飞猫云」「隐形人」「Firefly」等专属客户端服务。"
+        conditions={[
+          '编辑推荐与商业排序区分原则：前排品牌卡片顺序包含第一主推及第一推广梯队（11家）商业配置，具体选购仍以个人本地宽带实测为准。',
+          '若您当下正遭遇全节点超时或订阅更新报错 403/200 空内容，更换机场未必解决问题，建议先进入故障排查或运行本地诊断。',
+          '虚拟代理服务普遍标注不支持无理由退款，严禁首次尝试即重金锁定两年付/三年付。',
+        ]}
+      />
+    </section>
+
+    <AffiliateDisclosure brandId="guangsuyun" brandName={PRIMARY_BRAND.name} ctaPos="pillar-recommend-top" />
+
+    <!-- 2. Scenario Picks Matrix -->
+    <section id="scenario-picks" class="space-y-4">
+      <h2>二、不同场景候选品牌快速筛选矩阵</h2>
+      <p>
+        大多数选型失败不是因为预算不够，而是把「高并发多设备」「纯新手一键」「低频应急备用」「高频 AI 与开发」四种完全不同的需求硬套在同一类产品上。下表根据项目现有 32 家品牌资料中的<strong>真实客户端形态、计费周期与实测覆盖度</strong>梳理出四组典型筛选入口（所有价格与特性均注明对应核实维度，排名不分绝对优劣）：
+      </p>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 not-prose">
+        <div class="rounded-xl border border-blue-200 bg-blue-50/40 p-5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-base font-bold text-slate-900">1. 主力多端 + 第三方规则分流</h3>
+            <span class="px-2 py-0.5 rounded bg-blue-700 text-white text-[11px] font-mono">商业主推参照</span>
+          </div>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            适合在 Windows / macOS 使用 Clash Verge Rev 或 v2rayN，同时手机端用 Shadowrocket / v2rayNG 的多设备用户。需要同时具备第三方通用订阅与不限并发连接。
+          </p>
+          <ul class="text-xs text-slate-700 space-y-1.5 pt-1">
+            <li>· <a href="/brands/guangsuyun/" class="font-semibold text-blue-700 hover:underline">光速云</a>：2020 年运营，自研+第三方双支持，不限设备，¥25/月起（168GB）或 ¥99/年轻量版，含 2026-08 三网实测图。</li>
+            <li>· <a href="/brands/yifan/" class="font-semibold text-blue-700 hover:underline">一翻云</a>：2025 年，仅第三方订阅，支持 Hysteria 2 / Reality / SS，¥20/月起（150GB），含 08-11 截图。</li>
+            <li>· <a href="/brands/wuyou/" class="font-semibold text-blue-700 hover:underline">无忧链接</a>：2025 年，资料记录双支持（注：正文曾提专属客户端演进），¥19/月起，含 07-18 实测图。</li>
+          </ul>
+        </div>
+
+        <div class="rounded-xl border border-slate-200 bg-slate-50 p-5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-base font-bold text-slate-900">2. 新手零折腾（专属一键客户端）</h3>
+            <span class="px-2 py-0.5 rounded bg-slate-200 text-slate-800 text-[11px] font-mono">新手入门向</span>
+          </div>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            适合不想理解 YAML、RuleSet 规则集或担心 GitHub 下载到假 Clash 安装包的新手用户。注意此类方案通常无法导入 OpenWrt 软路由。
+          </p>
+          <ul class="text-xs text-slate-700 space-y-1.5 pt-1">
+            <li>· <a href="/brands/feimao/" class="font-semibold text-blue-700 hover:underline">飞猫云</a>：2023 年，专属客户端，学生年付 ¥84/年（50GB/月），星耀月付 ¥25/月（150GB），含 08-11 SS 截图。</li>
+            <li>· <a href="/brands/yinxingren/" class="font-semibold text-blue-700 hover:underline">隐形人</a>：2024 年，专属客户端封装，年付 ¥109/年，月付 ¥24/月（144GB），暂无公开测速图（品牌资料口径）。</li>
+            <li>· <a href="/brands/firefly/" class="font-semibold text-blue-700 hover:underline">Firefly</a>：资料标 8 年团队，2026-10 转向专属端，年付 ¥96/年，月付 Lite ¥25/月，含历史记录并档。</li>
+          </ul>
+        </div>
+
+        <div class="rounded-xl border border-slate-200 bg-slate-50 p-5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-base font-bold text-slate-900">3. 轻度应急与不限时备用机场</h3>
+            <span class="px-2 py-0.5 rounded bg-slate-200 text-slate-800 text-[11px] font-mono">低频灾备</span>
+          </div>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            主力机场临时维护或晚高峰拥堵时的第二通道。核心诉求是「不过期」或「极低闲置月成本」，切忌只买单一节点群的同质线路当备用。
+          </p>
+          <ul class="text-xs text-slate-700 space-y-1.5 pt-1">
+            <li>· <a href="/brands/guangsuyun/" class="font-semibold text-blue-700 hover:underline">光速云 147 永久包</a>：¥147 一次性 247GB（约 ¥0.60/GB），不打折但多端第三方订阅通用。</li>
+            <li>· <a href="/brands/ermao/" class="font-semibold text-blue-700 hover:underline">二猫云</a> / <a href="/brands/weitu/" class="font-semibold text-blue-700 hover:underline">唯兔云</a> / <a href="/brands/xingdaomeng/" class="font-semibold text-blue-700 hover:underline">星岛梦</a>：均提供 ¥99–¥100 起步的 100GB 一次性不限时流量包（合 ¥0.99–¥1.00/GB）。</li>
+            <li>· <a href="/brands/weifeng/" class="font-semibold text-blue-700 hover:underline">微风网络信风包</a>：¥200 / 270GB 不限时（约 ¥0.74/GB），含 08-11 截图。</li>
+          </ul>
+        </div>
+
+        <div class="rounded-xl border border-slate-200 bg-slate-50 p-5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-base font-bold text-slate-900">4. 超低价大流量与折算测试</h3>
+            <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-900 text-[11px] font-mono">需辨别口径</span>
+          </div>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            适合大文件下载、测试单月试错或纯预算敏感场景。务必区分「单月真月付」与「需年付才能折算出的低月价」。
+          </p>
+          <ul class="text-xs text-slate-700 space-y-1.5 pt-1">
+            <li>· <a href="/brands/xiaoming/" class="font-semibold text-blue-700 hover:underline">小明Cloud</a>：资料列明月付 ¥5/月（600GB）与 ¥7.9/月（1500GB），仅第三方订阅 VLESS（注：10-19 摘要测速表待复核）。</li>
+            <li>· <a href="/brands/weitu/" class="font-semibold text-blue-700 hover:underline">唯兔云节假日限时月付</a>：¥14.9/月 100GB（常规 ¥19.9/月 150GB），IPLC 宣称与 08-11 截图。</li>
+            <li>· <a href="/brands/dalaoyun/" class="font-semibold text-blue-700 hover:underline">大佬云</a> / 批量低价年付系：¥67.2/年（折合 ¥5.6/月 60GB），但缺多档月付完整列表。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Comprehensive Comparison Table -->
+    <section id="comparison-table" class="space-y-4">
+      <h2>三、第一梯队与重点候选品牌综合对比表</h2>
+      <p>
+        下表直接读取本站统一品牌数据库中的第一推广梯队 11 家品牌及典型第三方标准档代表（共 {candidates.length} 家），完整呈现运营年份、线路架构、订阅方式、真实月付门槛、不限时支持与当前证据状态。<strong>请注意区分「推广梯队顺序」与「数据核实状态」</strong>：有实测截图（Measured）的品牌能提供单日节点连通记录，仅标注品牌声明（Vendor）或待复核（Pending）的服务商则应降低初期投入资金量。
+      </p>
+
+      <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white not-prose">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-700">
+              <th class="py-3 px-3.5 whitespace-nowrap">品牌档案（梯队）</th>
+              <th class="py-3 px-3.5 whitespace-nowrap">标注开业</th>
+              <th class="py-3 px-3.5 whitespace-nowrap">客户端订阅</th>
+              <th class="py-3 px-3.5 whitespace-nowrap">月付起步 / 年付入门</th>
+              <th class="py-3 px-3.5 whitespace-nowrap">不限时包</th>
+              <th class="py-3 px-3.5 whitespace-nowrap">宣称线路类型</th>
+              <th class="py-3 px-3.5 whitespace-nowrap">优惠码</th>
+              <th class="py-3 px-3.5 whitespace-nowrap">资料证据等级</th>
+              <th class="py-3 px-3.5 whitespace-nowrap">操作入口</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            {candidates.map((b) => {
+              const lowestMonthly = getLowestMonthlyPrice(b);
+              const annualPlan = b.plans.find((p) => p.billingCycle === '年付');
+              const nonExpPlan = b.plans.find((p) => p.billingCycle === '一次性');
+              return (
+                <tr class="hover:bg-slate-50/70">
+                  <td class="py-2.5 px-3.5 font-semibold text-slate-900 whitespace-nowrap">
+                    <a href={`/brands/${b.slug}/`} class="text-blue-700 hover:underline">{b.name}</a>
+                    {b.promoTier === 'primary' && (
+                      <span class="ml-1.5 px-1.5 py-0.5 rounded bg-blue-700 text-white text-[10px] font-bold">主推</span>
+                    )}
+                    {b.promoTier === 'tier1' && (
+                      <span class="ml-1.5 px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200 text-[10px]">T1</span>
+                    )}
+                  </td>
+                  <td class="py-2.5 px-3.5 font-mono text-slate-700 whitespace-nowrap">{b.launchYear}</td>
+                  <td class="py-2.5 px-3.5 text-slate-700 whitespace-nowrap">{subLabel[b.subscriptionSupport] || '待核实'}</td>
+                  <td class="py-2.5 px-3.5 font-mono text-slate-800 whitespace-nowrap">
+                    {lowestMonthly !== null ? `¥${lowestMonthly}/月起` : '无单月档'}
+                    {annualPlan ? ` · ¥${annualPlan.priceCny}/年` : ''}
+                  </td>
+                  <td class="py-2.5 px-3.5 font-mono text-slate-700 whitespace-nowrap">
+                    {nonExpPlan ? `¥${nonExpPlan.priceCny}/${nonExpPlan.trafficLabel}` : '未单列'}
+                  </td>
+                  <td class="py-2.5 px-3.5 text-slate-700 min-w-[170px]">{b.lineTypes[0]}</td>
+                  <td class="py-2.5 px-3.5 font-mono text-blue-700 whitespace-nowrap">{b.couponCode || '—'}</td>
+                  <td class="py-2.5 px-3.5 whitespace-nowrap">
+                    <span class="px-2 py-0.5 rounded text-[11px] font-mono bg-slate-100 text-slate-700">
+                      {statusText[b.dataStatus] || b.dataStatus}
+                    </span>
+                  </td>
+                  <td class="py-2.5 px-3.5 whitespace-nowrap">
+                    <div class="flex items-center gap-2">
+                      <a href={`/brands/${b.slug}/`} class="text-xs font-semibold text-blue-700 hover:underline">
+                        评测
+                      </a>
+                      {b.affiliateUrl && b.affiliateStatus === 'active-recorded' && (
+                        <a
+                          href={b.affiliateUrl}
+                          target="_blank"
+                          rel="nofollow sponsored noopener"
+                          data-affiliate-brand={b.brandId}
+                          data-cta-pos="recommend-table"
+                          class="px-2 py-1 rounded bg-slate-100 hover:bg-blue-700 hover:text-white text-slate-800 text-[11px] font-semibold transition-colors"
+                        >
+                          官网入口
+                        </a>
+                      )}
+                    </div>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+      <p class="text-xs text-slate-500 font-mono">
+        注：全站共收录 {ALL_BRANDS.length} 家品牌档案，完整列表可前往 <a href="/brands/" class="text-blue-700 underline">机场品牌数据库</a> 或 <a href="/tools/brand-compare/" class="text-blue-700 underline">双品牌横向对比工具</a>。表格中标注的「官网入口」为含推广追踪参数的记录链接，点击可能为本站带来佣金且不影响购买价格。
+      </p>
+
+      <h3>3.1 商业主推排序与客观实测证据分离原则深度说明</h3>
+      <p>
+        在查阅任何「机场推荐」榜单时，读者最需要警惕的就是把商业合作顺序误解为实验室绝对性能排名。为了保障本站作为网络诊断知识库与比较数据库的中立可审计性，我们在设计推荐架构时坚持三条隔离原则：第一，第一主推品牌（光速云）及第一推广梯队 11 家档案会在页面显著位置以徽章标识商业梯队来源，不伪造主观总分或虚构星级评分；第二，无论是否属于主推品牌，所有已知口径冲突、数据缺失或实测局限（例如光速云 2026-10-19 摘要表与小明Cloud 数值重合已标待复核、香港节点不支持 Gemini 等实测限制）全部原样保留呈现；第三，选型推荐的核心前提永远是先使用 <a href="/diagnose/">本地诊断向导</a> 确认现有断连不是本地时钟、DNS 或 TUN 网卡冲突造成的，再依据设备数、预算与协议需求对号筛选。
+      </p>
+
+      <h3>3.2 双机场组合推荐：不同预算的「主力 + 备用」配置范本</h3>
+      <p>
+        在真实工作和科研环境中，单押任何一家服务商都无法彻底消除偶发维护、地区路由波动或运营商 QoS 的风险。结合全库月付、年付与一次性流量包真实定价，以下三套经过算账核实的双机场方案更符合长期稳定性诉求：
+      </p>
+      <ul>
+        <li><strong>组合 A · 轻量稳定型（适合学习、文字 AI 与多端办公，年均约 ¥150–¥200）</strong>：主力选购经过首月实测的 ¥84–¥99 年付轻量包（如光速云轻量版 ¥99/年 69GB/月、飞猫云学生版 ¥84/年 50GB/月或唯兔云 ¥79.9/年 45GB/月），搭配一套 ¥99–¥100 起步的 100GB 一次性不限时包（如二猫云、星岛梦、一翻云，可用 1–2 年），做到主力小包月末偶发超额或维护时零感知切换。</li>
+        <li><strong>组合 B · 综合高可用主力型（适合全职开发、高频跨区 AI 与 1080P/4K 视频，月均约 ¥25–¥35）</strong>：主力选用具备双端支持、不限设备且含三网实测记录的综合月付档（例如光速云极速版 ¥25/月 168GB、微风网络乘风 ¥27/月 200GB 或一翻云轻享版 ¥20/月 150GB），再配一套光速云致敬斯诺克 147 永久包（¥147/247GB）或其他异构协议备用，确保跨协议双活冗余。</li>
+        <li><strong>组合 C · 低成本大流量分流型（适合高频软件下载与测试，月均约 ¥25–¥30）</strong>：由一套 ¥20–¥25/月专线档专门负责 SSH、会议、Git 与 AI 账密长连接，另行在开源 Clash/Mihomo 内核下挂载一套低单价走量月付（如小明Cloud ¥5/月 600GB）分流大型镜像同步与视频流，避免高单价专线额度被无关下载流量提前消耗。</li>
+      </ul>
+    </section>
+
+    <!-- 4. Five User Profiles -->
+    <section id="user-profiles" class="space-y-4">
+      <h2>四、五类人群应该怎么选机场</h2>
+      <p>
+        同一家服务商对开发者可能是高效工具，对纯手机追剧新手却可能因为需要自己下载配置 YAML 而变得难用。按照日常使用习惯对号入座，比盲目对比峰值 Mbps 更有实际意义：
+      </p>
+
+      <h3>4.1 怕折腾的纯新手与非技术向办公用户</h3>
+      <p>
+        对于刚接触代理工具的用户，最大的挫败感往往不是节点慢，而是不知道在 GitHub 众多分支中该下载哪一个 Clash 安装包、分不清系统代理和 TUN 网卡有什么区别、或者把 Base64 链接误填到 YAML 槽位后出现 <a href="/troubleshooting/subscription-http-200-empty/">订阅 HTTP 200 但 0 节点</a>。这类人群有两种稳妥选法：
+      </p>
+      <ul>
+        <li><strong>直接采用兼顾「专属端 + 第三方端」的品牌</strong>：如 <a href="/brands/guangsuyun/">光速云</a> 或 <a href="/brands/wuyou/">无忧链接</a>，先通过专属客户端完成首次连通并确认可用性；日后如果购入软路由或想玩规则分流，依然可以直接取用订阅链接迁移到 Clash Verge Rev。</li>
+        <li><strong>纯专属一键封装端</strong>：如 <a href="/brands/feimao/">飞猫云</a>、<a href="/brands/yinxingren/">隐形人</a>，省去了所有订阅转换和内核升级动作，但在购买前务必确认该品牌是否有自己当前操作系统（例如 macOS Apple Silicon 或 Linux）的官方安装包。</li>
+      </ul>
+
+      <h3>4.2 多设备同时在线与家庭/小型工作室用户</h3>
+      <p>
+        同时开着笔记本电脑、主力手机、iPad 和备用机的用户，最容易踩到「设备数或同时在线 IP 限制」的暗坑——当后台设备超限时，服务端会主动向超出连接发送 RST 包，客户端日志就会高频报 <a href="/troubleshooting/connection-reset/">Connection reset / EOF</a> 却迟迟找不到原因。
+      </p>
+      <p>
+        这类用户在选型时应把「设备并发条款」与「第三方通用订阅支持」放在第一位。根据现有档案记录，光速云、星岛梦、无忧链接、唯兔云、二猫云、U1S1、灵猫网络、一翻云等品牌明确写了不限设备数量或支持多端同时在线；其中支持第三方订阅（<code>both</code> 或 <code>third-party-only</code>）的机场，才能让你在路由器上配置 <a href="/clients/openclash/">OpenClash</a> 或在桌面端统一部署 <a href="/clients/clash-verge-rev/">Clash Verge Rev</a>，将全家设备纳入统一分流管理。
+      </p>
+
+      <h3>4.3 高频使用 ChatGPT / Claude / Gemini 的开发与科研人员</h3>
+      <p>
+        AI 编程助手、WebSocket 长连接会话和 API 调用最怕两件事：一是频繁断线重连导致生成中断；二是出口 IP 被 Cloudflare、OpenAI 或 Anthropic 判为高风险机房代理从而弹出 1020 或验证循环。因此：
+      </p>
+      <ul>
+        <li>优先挑选至少包含新加坡、日本、美国三区多节点且支持在 Clash/Mihomo 中按策略组固定分流的机场（切忌开启自动测速 <code>url-test</code> 让香港、日本、美国节点频繁跳变，IP 归属国几分钟一变极易触发风控锁号）。</li>
+        <li>香港节点虽然在跨境延迟上仅 20–30ms，但受限于平台地区政策，在实测中常出现 OpenAI 仅支持 APP、Gemini 直接报错不提供服务的问题。详细测试数据差异和排查逻辑请参见 <a href="/services/">AI 与流媒体专题</a>。</li>
+      </ul>
+
+      <h3>4.4 仅查资料、轻度阅读的低频备用需求</h3>
+      <p>
+        如果你已有公司专线或一家主力机场，只是担心关键会议、提交作业或晚高峰主机场维护时完全失联，就不必再买一套 ¥25/月按月清空的套餐。此时重点观察三项参数：<strong>与主力机场不同的底层传输架构（例如主力用 VLESS，备用选 Shadowsocks 或 Hysteria 2）、一次性不限时流量包、或低于 ¥10/月的轻量方案</strong>。但切记用每 GB 成本算清账目，避免拿「不限时包」去刷 4K 流媒体。对于主力+备用组合，推荐确保两家服务的国内接入入口不在同一地市机房、且分别能在桌面与手机客户端内一键切换策略组，避免单点专线光缆割接或地区运营商互联故障时双双失效。
+      </p>
+
+      <h3>4.5 重度 4K 流媒体与大文件同步用户</h3>
+      <p>
+        每月稳定消耗 300GB–1,000GB 以上的用户，切勿被高单价不限时包吸引，而应当优先核算 ¥40–¥150 区间的中高流量月付档，同时重点检查两条隐形限制：其一是<strong>节点流量倍率</strong>（若某家解锁最好的日本节点标示 2x 或 5x 倍率，500GB 套餐实际可用量将大幅缩水，可使用 <a href="/tools/multiplier-calculator/">节点倍率计算器</a> 复核）；其二是<strong>晚高峰实际吞吐与丢包</strong>，YouTube 4K60 帧通常要求单线程持续稳定在 35–60Mbps 以上且无明显抖动断流。此外，在下载 Docker 镜像、Hugging Face 模型权重或更新大型游戏包前，应单独在策略规则中确认直连/加速镜像走本地带宽还是代理通道，避免无意间烧光月度配额。
+      </p>
+
+      <h3>4.6 软路由与家庭全屋设备接管场景</h3>
+      <p>
+        对于把代理部署在 OpenWrt 旁路由或主路由上的用户，选型过滤条件要严格得多：所有「仅专属客户端（proprietary-only）」的服务都会直接被淘汰，你只能从「自研+第三方（both）」或「仅第三方订阅（third-party-only）」品牌中筛选。例如在第一梯队与热门候选中，光速云、大佬云、无忧链接、一翻云、小明Cloud、极连云、光年梯、速界均提供或支持标准订阅接入，可顺利配合 <a href="/clients/openclash/">OpenClash</a> 或 <a href="/clients/passwall2/">PassWall2</a> 运行。软路由场景下建议优先选择支持 Shadowsocks 或 VLESS-Reality 且标明「不限设备同时在线」的套餐，因为家里智能电视、平板、手机和 PC 往往在后台并发产生大量小连接心跳。
+      </p>
+    </section>
+
+    <!-- 5. How to evaluate reliability -->
+    <section id="reliable-criteria" class="space-y-4">
+      <h2>五、如何判断一家机场是否真正靠谱</h2>
+      <p>
+        「靠谱机场」不是一句主观好评，而是由五个可交叉核查的工程与商业维度构成。哪怕一家机场在推广文章里吹嘘「全线 IPLC」「永不断线」，只要在这五项里出现多项红灯，就必须保持谨慎。更深入的风险核验指标详见 <a href="/recommend/reliable/">靠谱机场评估标准</a>。
+      </p>
+
+      <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white not-prose">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-700">
+              <th class="py-3 px-4 whitespace-nowrap">评估维度</th>
+              <th class="py-3 px-4 whitespace-nowrap">高可靠特征（绿灯）</th>
+              <th class="py-3 px-4 whitespace-nowrap">需要警惕信号（黄/红灯）</th>
+              <th class="py-3 px-4 whitespace-nowrap">核实方式</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <tr>
+              <td class="py-2.5 px-4 font-semibold text-slate-900 whitespace-nowrap">1. 运营时间线</td>
+              <td class="py-2.5 px-4 text-slate-700">明确记录多年运营历史（如 2020–2023 起），经历过多次跨网波动仍维持工单与域名迁移机制</td>
+              <td class="py-2.5 px-4 text-slate-700">无历史追溯来源，或以「三年付 3 折」「永久不限速一折」快速回笼大额预收款</td>
+              <td class="py-2.5 px-4 text-slate-600">核查 <a href="/brands/" class="text-blue-700 underline">品牌库年份</a> 与 <a href="/risks/" class="text-blue-700 underline">风险档案</a></td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-4 font-semibold text-slate-900 whitespace-nowrap">2. 订阅与协议透明</td>
+              <td class="py-2.5 px-4 text-slate-700">公开标注支持协议（VLESS/Trojan/SS/Hy2）且允许标准订阅接入 Clash/sing-box</td>
+              <td class="py-2.5 px-4 text-slate-700">既不说明底层协议，又强制绑定未知闭源加壳客户端</td>
+              <td class="py-2.5 px-4 text-slate-600">对照 <a href="/brands/compatibility/" class="text-blue-700 underline">品牌兼容性矩阵</a></td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-4 font-semibold text-slate-900 whitespace-nowrap">3. 价格与流量口径</td>
+              <td class="py-2.5 px-4 text-slate-700">月付、年付折算月价、流量是否按月重置、节点倍率 1x 或高倍率标注清晰</td>
+              <td class="py-2.5 px-4 text-slate-700">宣传页面把年付折算月价当月付价误导，或用「600G 全年包」模糊写成「每月 600G」</td>
+              <td class="py-2.5 px-4 text-slate-600">前往 <a href="/pricing/" class="text-blue-700 underline">价格与套餐专题</a> 逐项拆解</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-4 font-semibold text-slate-900 whitespace-nowrap">4. 实测数据诚实度</td>
+              <td class="py-2.5 px-4 text-slate-700">保留测速时间、测速后端与真实失败/0B 节点，不隐瞒地区 AI 限制（如 HK 不可用 Gemini）</td>
+              <td class="py-2.5 px-4 text-slate-700">所有节点测速表毫秒数与带宽全绿整齐、无测试日期和运营商说明</td>
+              <td class="py-2.5 px-4 text-slate-600">查看品牌页「原始测速截图」与 <a href="/brands/fault-records/" class="text-blue-700 underline">冲突档案</a></td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-4 font-semibold text-slate-900 whitespace-nowrap">5. 入口与售后可持续</td>
+              <td class="py-2.5 px-4 text-slate-700">官网链接结构规范，提供工单或群组公告渠道，主域名失效时能公告备用域名</td>
+              <td class="py-2.5 px-4 text-slate-700">推广/注册入口本身格式异常（如缺 <code>#</code> 或 <code>/</code>），且完全无有效工单联系入口</td>
+              <td class="py-2.5 px-4 text-slate-600">核查 <a href="/brands/official-links/" class="text-blue-700 underline">官网与推广入口校验</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 6. Stability & Speed Methodology -->
+    <section id="stability-speed" class="space-y-4">
+      <h2>六、稳定性与速度的科学比较方法</h2>
+      <p>
+        许多测评直接拿一张白天非高峰期的 <code>500Mbps</code> 测速图就下结论「极速稳定」，这在网络工程上是站不住脚的。同一家机场在凌晨 01:00 与晚高峰 21:30 的表现完全可能是两个世界，在珠海联通 5Gbps 后端跑出来的数值也无法直接等同于你家里 300M 电信宽带的实际体感。详细评测规范请参考 <a href="/recommend/stability-guide/">机场稳定性判断</a> 与 <a href="/network/speedtest/">节点测速方法论</a>。
+      </p>
+      <ol>
+        <li><strong>区分单线程下载与 32 线程测速</strong>：MiaoKo 或 MAI-TEST-BOT 截图里显示的「最高速度 / 平均速度」往往基于 32 并发连接测得，目的是压测服务器总线吞吐上限；日常看网页和 4K 视频更依赖<strong>单线程冷启动速度与前 2 秒首包响应</strong>。</li>
+        <li><strong>警惕「ICMP/TCP 假低延迟」</strong>：有些中转节点 TCP 握手延迟只有 25ms，但实际上是国内入口服务器立刻代答了 TCP SYN-ACK，真正的跨境转发段或 DNS 解析卡死了数秒。这就是为什么经常遇到 <a href="/troubleshooting/latency-ok-no-traffic/">节点有延迟却无法正常打开网页</a>，判断真实延迟应看客户端里的 <code>URL-Test</code>（HTTPS 真实请求耗时）。</li>
+        <li><strong>把「丢包率与抖动」排在「峰值带宽」之前</strong>：哪怕只有 100Mbps 可用带宽，如果晚高峰丢包率为 0%、抖动小于 5ms，看 4K 视频和开视频会议会如丝般顺滑；反之哪怕峰值跑到 800Mbps，只要出现 3%–5% 丢包，TCP 拥塞窗口退避就会让网页出现「点一下卡三秒再刷出来」的粘滞感。</li>
+        <li><strong>按自己常用的国内运营商核查</strong>：电信用户要重点关注入口是否走精品 BGP 或联通/移动跨网清洗绕路；移动用户在国际出口时段容易遭遇 QOS 限速；联通用户则通常在晚高峰直连和部分专线入口上具备相对优势。光速云在 2026-08-19 上传的三组 MiaoKo 图正是按电信/移动/联通三网分别测试的样本。</li>
+      </ol>
+
+      <h3>6.1 主流传输协议在选型中的表现差异（Shadowsocks / VLESS / Trojan / Hy2 / AnyTLS）</h3>
+      <p>
+        选机场时，除了关注线路名称，底层传输协议同样直接决定了你在不同国内宽带与客户端上的可用上限。目前 32 家品牌资料及 2026-08 实测图中主要出现五类协议路线：<code>Shadowsocks</code> 协议结构最轻量、加解密开销极低且全系客户端（包括旧版固件和各类测速 Bot）兼容度近乎 100%，在配合物理 IEPL/IPLC 专线封装后兼顾极低首包延迟与高稳定性（2026-08-11 共 14 家实测 PNG 截图均跑在 Shadowsocks 节点组上）；<code>VLESS（含 Reality）</code> 与 <code>Trojan</code> 具备更强的 TLS 伪装特征与流控灵活性，是当下中高端公网中转及复合专线机场的标配，但务必保证电脑系统时间误差在 90 秒内；<code>Hysteria 2</code>（例如一翻云提供）基于 UDP/QUIC 拥塞控制，在跨国高丢包劣质宽带上吞吐爆发力极强，但少数地区移动宽带或校园网对连续高并发 UDP 存在策略限速风险；<code>AnyTLS</code>（出现在光速云 2026-08-19 部分实测节点中）等新型协议则需要确保你本地使用的是最新版 <a href="/clients/clash-verge-rev/">Clash Verge Rev</a>、Shadowrocket 或 Hiddify 等现代内核。选型时优选同时具备两类以上协议切换（或标准订阅兼容）的品牌，面对特定运营商限流时回旋余地明显更大。
+      </p>
+
+      <h3>6.2 换用或新购机场前的五项前置自测与风险隔离规则</h3>
+      <p>
+        许多读者来到「机场推荐」页面是因为手头正在用的服务突然开始转圈或报错。在正式下单掏钱之前，花两分钟完成以下五步前置确认往往能直接省掉一笔不必要的开销：① 先断开当前代理确认国内宽带本身没有断网或掉入校园网未认证劫持门户；② 打开系统时间设置点击自动同步，排除因为时间误差超 90 秒导致的全局 TLS 握手失败；③ 在浏览器隐身窗口与系统网络代理面板确认不存在两款代理软件同时争抢 7890/7897 端口，也没有开着公司 VPN 同时拉起消费端 TUN 网卡；④ 拿出手机开启 5G 流量热点连电脑做一次交叉测试——如果手机热点顺畅而家里宽带全红，那很可能是本地宽带运营商对特定端口或协议存在阶段性特征限流，此时你需要的不是随便再买一个同协议机场，而是把备用协议换向支持 Shadowsocks、VLESS-Reality 或 Hysteria 2 的异构品牌并按单月小额验证；⑤ 先点击进入本站 <a href="/diagnose/">8 步本地诊断向导</a> 确认无需再排查本机后，再去对比候选表里的新增服务。同时，新服务上线首周建议记录下白天非高峰与晚高峰 21:00–22:30 两组 <code>URL-Test</code> 响应值及单线程视频缓冲体感，确认无高频异常重置（Reset）再纳入长期主用名单。同时注意定期把备用机场账户的订阅 URL 与官方备用发布页存在安全离线笔记中，确保主力服务临时维护或遭遇当地宽带周期波动时，5 秒内就能完成向第二异构线路的无痛切换。
+      </p>
+    </section>
+
+    <!-- 7. Budget Tiers -->
+    <section id="budget-tiers" class="space-y-4">
+      <h2>七、不同价位段的选择逻辑（从 ¥5 到 ¥25+ 每月）</h2>
+      <p>
+        在决定预算前，先明确一条底线规则：<strong>机场价格的核心成本由「跨境专线/带宽采购 + 落地 IP 成本 + 售后运维」组成</strong>。如果月付定价长期远低于行业骨干专线带宽成本，通常要么依靠高并发超售分摊，要么采用普通公网中转/直连落地。完整计费算法和每 GB 单价测算请进入 <a href="/pricing/">价格与套餐专题</a>，这里仅给出选型层面的价位带取舍：
+      </p>
+      <ul>
+        <li><strong>¥5–¥10/月（超低价月付或年付折算小包）</strong>：在「小明Cloud」这类纯走量或特殊优化方案中，¥5/月可提供 600GB；而在光速云（¥99/年合 ¥8.25/月）、飞猫云（¥84/年合 ¥7/月）、唯兔云（¥79.9/年合 ¥6.66/月）、大佬云系（¥67.2/年合 ¥5.6/月）等品牌中，低月均价对应的是「一次性掏出一年费用 + 每月仅 40–70GB 流量」。只建议作为轻度文本检索或副机方案。</li>
+        <li><strong>¥14.9–¥20/月（入门月付平衡档）</strong>：典型代表包括唯兔云限时 ¥14.9/常规 ¥19.9、极连云/光年梯 ¥18、无忧链接 ¥19、暮光加速/二猫云/U1S1/一翻云/全球云 ¥20。这一档既保留了按月试错的低沉没成本（哪怕不合适只损失一顿快餐钱），流量通常在 100GB–150GB 之间，足以覆盖绝大部分单人日常学习与工作浏览。</li>
+        <li><strong>¥24–¥34/月（主力专线与高可用中坚档）</strong>：如光速云极速版 ¥25（168GB）/ 流光版 ¥34（268GB）、星岛梦/飞猫云/可信云/速界/灵猫网络 ¥25、隐形人/闪跃 ¥24、微风网络 ¥27（200GB）。这个区间通常是各家中坚主力套餐，节点冗余、多地区可用性和技术支持完整度相对更高，适合作为日常工作学习主机场。</li>
+        <li><strong>¥40–¥180+/月与 ¥600+ 独享定制</strong>：适合团队协作、重度视频剪辑传输或需要极低噪声独占出口 IP 的专业场景（例如光速云、暮光加速、隐形人、全球云均列有 ¥600–¥680/月 500GB 独享定制方案），但购买前务必直接联系官方工单确认 SLA 保障、IP 归属国家及是否允许转售分流。</li>
+      </ul>
+    </section>
+
+    <!-- 8. Line Differences -->
+    <section id="line-differences" class="space-y-4">
+      <h2>八、IEPL、IPLC 与普通公网中转在选型时的取舍</h2>
+      <p>
+        几乎所有品牌介绍都在写「IEPL 专线」或「企业级 IPLC」，但它们对普通用户的实际选购意义常被营销话术模糊。技术底层原理与测速验证请精读 <a href="/network/">线路与节点技术中心</a>，选型决策层面只需抓住三个实质区别与下表对照关系：
+      </p>
+      <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white not-prose">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-200 font-semibold text-slate-700">
+              <th class="py-2.5 px-4 whitespace-nowrap">传输架构类型</th>
+              <th class="py-2.5 px-4 whitespace-nowrap">过境路由特征</th>
+              <th class="py-2.5 px-4 whitespace-nowrap">晚高峰（20:00–23:00）抗压性</th>
+              <th class="py-2.5 px-4 whitespace-nowrap">典型月付起步与适用场景</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <tr>
+              <td class="py-2.5 px-4 font-semibold text-slate-900 whitespace-nowrap">IEPL / IPLC 专线</td>
+              <td class="py-2.5 px-4 text-slate-700">物理点对点跨境内网通道，绕开普通公网国际拥塞出口</td>
+              <td class="py-2.5 px-4 text-slate-700">丢包率与协议干扰风险相对较低，波动主要来自入口负荷</td>
+              <td class="py-2.5 px-4 text-slate-600">常规 ¥20–¥34/月（年付小包低至 ¥80–¥137/年），适合工作主力、实时会议与稳定低抖动需求</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-4 font-semibold text-slate-900 whitespace-nowrap">国内 BGP + 公网中转</td>
+              <td class="py-2.5 px-4 text-slate-700">国内三网优化机房接入，经加密隧道公网出境至落地 VPS</td>
+              <td class="py-2.5 px-4 text-slate-700">白天带宽充裕，极端跨境拥塞时段抖动与重传略高于专线</td>
+              <td class="py-2.5 px-4 text-slate-600">¥10–¥25/月大流量档常见，适合高性价比流媒体下载与一般网页查阅</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-4 font-semibold text-slate-900 whitespace-nowrap">海外直连</td>
+              <td class="py-2.5 px-4 text-slate-700">本地宽带直接握手海外主机（无国内中继跳转）</td>
+              <td class="py-2.5 px-4 text-slate-700">除联通/电信特定 CN2 GIA/9929 精品段外，普通线路晚高峰丢包严重</td>
+              <td class="py-2.5 px-4 text-slate-600">极低成本测试或极轻量备用，不推荐作为全天候办公主力依赖</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <ul>
+        <li><strong>IEPL / IPLC 专线</strong>：核心收益是晚高峰抗干扰与低抖动。但专线带宽成本高昂，若品牌用极低单价（如几元人民币给上千 GB）宣称「全线无共享物理专线」，往往意味着高倍超售、或仅部分高倍率节点走专线而基础节点走公网隧道。像光速云在自身资料中同时标明了「IPLC 专线与隧道中转结合」的复合定位，反而更接近真实工程常态。</li>
+        <li><strong>公网隧道中转（BGP 多线接入 + 加密隧道转发）</strong>：先经由国内 BGP 机房（广移、沪电、京联等）接收用户流量，再通过公网合规加密隧道转发至海外落地节点。优点是性价比高、突发大带宽弹性大；缺点是遇到公网骨干丢包波及时容易产生瞬间延迟跳高。</li>
+        <li><strong>直连线路与混合协议选择</strong>：如果你的本地宽带对标准 TLS 特征存在间歇性干扰，除关注中转类型外，还可留心是否支持 <code>Hysteria 2</code>（基于 QUIC/UDP 抗丢包）、<code>VLESS-Reality</code> 或 <code>AnyTLS</code> 等较新传输层特性，详见 <a href="/brands/yifan/">一翻云三协议配置</a> 与 <a href="/brands/guangsuyun/">光速云 08-19 协议实测差异</a>。</li>
+      </ul>
+    </section>
+
+    <!-- 9. Region + AI/Streaming -->
+    <section id="region-ai-streaming" class="space-y-4">
+      <h2>九、节点地区、AI 工具与流媒体兼容取舍</h2>
+      <p>
+        不要以为买了一家「香港 22ms、500Mbps」的机场就能无痛使用全部海外服务。现代 AI 平台与流媒体服务商的审查重点早已从带宽速度转向了 <strong>IP 地理归属 + ASN 机房风险评分 + 账号地区一致性</strong>：
+      </p>
+      <ul>
+        <li><strong>ChatGPT 与 Claude</strong>：香港节点普遍被官方列为不支持地区（或者部分香港广播 IP 仅可在移动端 APP 短暂调用，网页端直接报错）。选购时必须确认目标品牌的新加坡、日本、台湾或美国节点数量是否充足、是否单独分组，切忌只买「唯香港极速」单区机场用来跑 AI 工作流。</li>
+        <li><strong>Gemini</strong>：谷歌对地区与网络纯净度极严，实测中港澳节点大概率直接弹出 <code>Something went wrong</code>，甚至节点出现 IPv6 泄漏或「YouTube 送中（IP 被误判为 CN）」时也会连带失效。详见 <a href="/services/gemini-something-went-wrong/">Gemini 常见报错与解决指南</a>。</li>
+        <li><strong>Netflix / Disney+ / TikTok</strong>：主流专线机场普遍对常规剧集做了 DNS 解锁分流，但要分清「仅自制剧」与「非自制剧全解锁」，且跨境电商/TikTok 直播类业务往往要求高纯净度的原生或住宅落地 IP，普通共享机场节点并不保证满足商业社媒养号风控要求。</li>
+      </ul>
+    </section>
+
+    <!-- 10. Client & Multi-device -->
+    <section id="client-multidevice" class="space-y-4">
+      <h2>十、客户端兼容与多设备并发选择</h2>
+      <p>
+        哪怕选对了机场，如果客户端和协议版本不匹配，照样会出现「导入空节点」或「能连上部分节点但新节点消失」的问题。选型时可按照以下对应关系提前核对：
+      </p>
+      <ul>
+        <li><strong>桌面主力（Windows / macOS / Linux）</strong>：推荐支持 Clash Meta (Mihomo) 或 sing-box 订阅的品牌，搭配开源的 <a href="/clients/clash-verge-rev/">Clash Verge Rev</a>、<a href="/clients/v2rayn/">v2rayN</a> 或 <a href="/clients/flclash/">FlClash</a>。例如光速云在 2026-08-19 截图中出现的新协议 <code>AnyTLS</code>、以及一翻云提供的 <code>Hysteria 2</code> / <code>VLESS-Reality</code>，都必须使用近期维护版本内核才能完整解析。</li>
+        <li><strong>iPhone / iPad（iOS）</strong>：绝大多数第三方通用机场都支持 <a href="/clients/shadowrocket/">Shadowrocket（小火箭）</a>、<a href="/clients/stash/">Stash</a> 或 <a href="/clients/karing/">Karing</a>；注意小火箭需使用非国区 Apple ID 购买下载，如果不想处理外区账号，只能寻找提供 App Store 专属套壳或网页替代指引的自研客户端品牌（但需知悉商店下架风险）。</li>
+        <li><strong>Android 与 OpenWrt 软路由</strong>：Android 首选 <a href="/clients/v2rayng/">v2rayNG</a>、Clash Meta / FlClash；路由器接入家庭全家桶设备则几乎<strong>必须</strong>买支持标准第三方订阅链接的服务，因为闭源专属 App 无法装进 OpenWrt 路由固件中。</li>
+      </ul>
+    </section>
+
+    <!-- 11. Billing & Aftersales -->
+    <section id="billing-aftersales" class="space-y-4">
+      <h2>十一、月付、年付、不限时套餐与售后风险</h2>
+      <p>
+        在消费策略上，推荐永远坚持「<strong>月付入场 → 7 至 30 天跨时段验证 → 再决定是否续月付或加配异构备用</strong>」。重点留意三条资金安全原则：
+      </p>
+      <ol>
+        <li><strong>理解虚拟服务退款边界</strong>：在 <a href="/brands/guangsuyun/">光速云</a> 等明确披露售后条款的档案中均有写明，节点订阅一旦下发通常不支持无理由退款。用 ¥15–¥27 买单月试错，本质上是在为不确定性设置止损上限。</li>
+        <li><strong>用好优惠码但核实适用前提</strong>：如 <a href="/brands/guangsuyun/">光速云</a> <code>AMM</code> 对 ¥99 年付轻量版及 147 永久包不适用；<a href="/brands/firefly/">Firefly</a> <code>firefly</code> 8 折码不适用于年付版；部分品牌存在多批优惠码冲突（如暮光加速 <code>muguang5555</code>、灵猫网络 <code>lmao888</code> 与 <code>lingmao</code>），下单结算页以实时抵扣金额为准。</li>
+        <li><strong>重要工作不可依赖单点服务</strong>：对于远程开发、外贸收单或线上课程等高敏感场景，与其把 ¥300 全部押在一家机场的两年付上，不如拆成「¥25/月主力 + 一款不同底层线路的 ¥100 左右永久流量包」作为双活灾备。更多风险鉴别详见 <a href="/risks/">风险与替代专题</a>。</li>
+      </ol>
+    </section>
+
+    <!-- 12. Common Mistakes -->
+    <section id="common-mistakes" class="space-y-4">
+      <h2>十二、机场选型最常见的六大误区</h2>
+      <ol>
+        <li><strong>误区一：把本地客户端卡顿当成机场垃圾</strong> —— 实际 60% 以上报错源于系统代理未释放、浏览器安全 DNS 抢占 Fake-IP、杀毒软件拦截内核或 Windows 睡眠后未重启 TUN 网卡。买新机场前先跑一遍 <a href="/diagnose/">8 步交互诊断</a> 往往能直接救活现有服务。</li>
+        <li><strong>误区二：只看「折合 ¥X/月」忽略总支付周期</strong> —— 看到「¥8/月」下单时才发现最低必须一次性付 ¥96–¥99 年费。</li>
+        <li><strong>误区三：把全套机场评测站榜单当作真实科学测速排名</strong> —— 绝大多数榜单受推广佣金系数左右。正确读法是核对每家是否有分时测速图、是否有争议记录坦诚披露，并用月付亲自测一次。</li>
+        <li><strong>误区四：无条件迷信「节点数量越多越好」</strong> —— 200 个靠同一台机器复制端口改名的虚假节点，远不如 40 个覆盖港日新美台且不同出口落地的真实节点可靠。</li>
+        <li><strong>误区五：长期开启全局模式（Global）</strong> —— 会导致国内微信、网盘、视频会议和银行 App 全部绕道海外入口后再回流国内，白白消耗大量付费流量且大幅拉高延迟。正确姿势是保持规则分流（Rule）。</li>
+        <li><strong>误区六：购买来路不明的「永久会员不限流量」超低价套餐</strong> —— 没有任何合规物理专线供应商可以承受单用户几十元永久无限流量开销，这类产品在 <a href="/risks/avoid-pitfalls/">机场避坑清单</a> 中属于最高风险模型。</li>
+      </ol>
+    </section>
+
+    <!-- 13. Sub-topics navigation -->
+    <section id="subtopics" class="space-y-4">
+      <h2>十三、延伸阅读：机场推荐体系 9 大专题指南</h2>
+      <p>
+        如果你已经明确了自己的核心诉求（比如专找备用方案、查靠谱验证清单或筛选多设备并发套餐），可以直接切入以下细分专题页获取对应深度准则：
+      </p>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 not-prose">
+        {topics.map((topic) => (
+          <a
+            href={`/recommend/${topic.slug}/`}
+            class="group rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-white p-4 hover:border-blue-400 hover:shadow-sm transition-all flex flex-col justify-between gap-2"
+          >
+            <div>
+              <span class="inline-block text-[11px] font-mono px-2 py-0.5 rounded bg-white border border-slate-200 text-slate-700 mb-1.5">
+                {topic.primaryKeyword}
+              </span>
+              <h3 class="text-sm sm:text-base font-bold text-slate-900 group-hover:text-blue-700 leading-snug mb-1">
+                {topic.h1}
+              </h3>
+              <p class="text-xs text-slate-600 line-clamp-2">{topic.description}</p>
+            </div>
+            <span class="text-xs font-semibold text-blue-700">进入专题细则 →</span>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <!-- Featured Commercial Showcase (clearly separated after editorial analysis) -->
+    <section class="space-y-4 pt-6 border-t border-slate-200 not-prose">
+      <div>
+        <h2 class="text-xl font-bold text-slate-900">参考推广候选卡片（第一推广梯队示例 · 前 6 项）</h2>
+        <p class="text-xs text-slate-500 mt-1">
+          以下卡片按商业展示梯队调用统一品牌数据库渲染，详细评测与原始测速证据请点击每张卡片的「查看完整评测与数据」。
+        </p>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        {TIER1_PROMO_BRANDS.slice(0, 6).map((b) => (
+          <BrandCard brand={b} />
+        ))}
+      </div>
+    </section>
+
+    <!-- 14. FAQ -->
+    <PillarFaq
+      title="十四、机场推荐高频决策 FAQ（13 问）"
+      intro="整理用户在搜索机场推荐、对比稳定服务与核查评测依据时最常遇到的 12 个核心疑问。每条回答先给明确结论，再列出操作边界与依据。"
+      items={faqItems}
+    />
+
+    <SourceNote
+      dataStatus="measured"
+      sources={[
+        '32 家机场品牌去重实体档案（tier1.ts / tier2.ts）',
+        '2026-08-11 16 机场测速原始截图包及 README_16个机场测速实测资料_最新版.txt',
+        '2026-08-19 光速云电信/移动/联通三网 MiaoKo 实测图集',
+      ]}
+      note="商业主推与梯队排序不代表跨品牌受控实验室统一排名；各机场在用户本地运营商与晚高峰下的真实表现受物理距离及节点负载波动影响。"
+    />
+  </article>
+</PillarShell>

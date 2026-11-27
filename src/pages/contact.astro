@@ -1,0 +1,18 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumb from '@/components/seo/Breadcrumb.astro';
+import { SITE } from '@/data/site';
+---
+
+<BaseLayout title="联系我们 — 节点故障编辑组" description="联系节点故障（jiedianguzhang.biz）技术编辑组进行技术交流、资料勘误与合规咨询。">
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-10 prose-article">
+    <Breadcrumb items={[{ name: '联系方式', href: '/contact/' }]} />
+    <h1 class="text-3xl font-bold text-slate-900 mb-4">联系编辑组</h1>
+    <p>如果您对本站的故障排查文章、品牌数据档案或推广披露规范有任何建议或勘误请求，请联系：</p>
+    <ul>
+      <li><strong>编辑与纠错邮箱：</strong><code>{SITE.contactEmail}</code></li>
+      <li><strong>官方网站：</strong><code>{SITE.url}</code></li>
+    </ul>
+    <p>注意：本站不提供任何机场品牌的账号代购、人工远程控制服务，请勿向任何邮箱发送您的完整订阅链接或支付账户密码。</p>
+  </div>
+</BaseLayout>

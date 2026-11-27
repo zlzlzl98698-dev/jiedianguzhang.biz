@@ -1,0 +1,607 @@
+---
+import PillarShell, { type PillarHeading } from '@/components/pillar/PillarShell.astro';
+import PillarFaq, { type FaqItem } from '@/components/pillar/PillarFaq.astro';
+import AnswerSummary from '@/components/AnswerSummary.astro';
+import AffiliateDisclosure from '@/components/AffiliateDisclosure.astro';
+import SourceNote from '@/components/SourceNote.astro';
+import { ALL_BRANDS, PRIMARY_BRAND, getLowestMonthlyPrice } from '@/data/brands';
+import { getTopicsByPillar } from '@/data/pillars';
+import { SITE } from '@/data/site';
+
+const topics = getTopicsByPillar('pricing');
+
+const headings: PillarHeading[] = [
+  { slug: 'pricing-conclusion', text: '一、机场价格与套餐选型核心结论' },
+  { slug: 'billing-models', text: '二、必须分清的六种真实价格口径' },
+  { slug: 'price-tiers', text: '三、四大价格区间带全景对比' },
+  { slug: 'one-yuan-cent', text: '四、一元机场与一分机场的定义、限制与风险' },
+  { slug: 'monthly-vs-annual', text: '五、月付 vs 年付：折算月价算法与沉没成本控制' },
+  { slug: 'non-expiring-math', text: '六、不限时流量包 vs 按月重置：盈亏平衡点怎么算' },
+  { slug: 'per-gb-multiplier', text: '七、单位 GB 成本与高倍率节点乘数陷阱' },
+  { slug: 'usage-scenarios', text: '八、新手小流量 vs 重度大流量怎么选档位' },
+  { slug: 'device-coupon-hidden', text: '九、设备限制、优惠码条件与四大隐藏成本' },
+  { slug: 'brand-pricing-matrix', text: '十、全库 32 家品牌真实价格、不限时与优惠码对照表' },
+  { slug: 'subtopics', text: '十一、延伸阅读：价格与套餐 12 大专题指南' },
+  { slug: 'faq', text: '十二、机场价格与套餐常见疑问 FAQ（12 问）' },
+];
+
+// Build structured rows from ALL_BRANDS with real verified prices
+const nonExpRows = ALL_BRANDS
+  .map((b) => {
+    const nonExp = b.plans.filter((p) => p.billingCycle === '一次性');
+    return { brand: b, nonExp };
+  })
+  .filter((x) => x.nonExp.length > 0);
+
+const faqItems: FaqItem[] = [
+  {
+    q: '广告里常看到的「每月低至 ¥5–¥8」，点进去为什么都要付 ¥67–¥109？',
+    a: '这属于把「年付折算月价」直接展示为月价的常见营销口径。以本站档案为例，光速云轻量版标价 ¥99/年（折合 ¥8.25/月）、飞猫云学生版 ¥84/年（¥7/月）、大佬云/闪电鼠系列 ¥67.2/年（¥5.6/月），这些都需要一次性支付整年费用；真正支持单月仅付 ¥5 起步的产品是小明Cloud 的「月付-600G」档位。',
+    note: '核对口径：一律先看计费周期再看折算单价。',
+  },
+  {
+    q: '一元机场、一分钱试用机场到底能不能当作主力使用？',
+    a: '通常不适合作为学习工作主力。极低价与一分体验套餐的商业本质是低门槛引流或共享大带宽走量，往往伴随着高峰期严重并发拥塞、节点频繁被屏蔽、AI/流媒体 IP 纯净度差或高倍率消耗；它们更适合用于确认当地网络是否支持某种协议，或偶尔轻度应急，不可把重要业务押注在极低价长周期套餐上。',
+  },
+  {
+    q: '按月付费和按年付费怎么选最划算？',
+    a: '首次使用任何新品牌，无条件优先选择单月月付（或最小季付）实测 7–30 天；确认电信/移动/联通在自家环境晚高峰稳如预期后，再根据个人预期使用时长考虑年付。哪怕年付折合单价便宜一半，只要半年内出现节点不可用或迁移需求，未消耗的沉没费用往往比节省下的差价更高。',
+  },
+  {
+    q: '不限时永久流量包真的比月付划算吗？',
+    a: '单从每 GB 单价看恰恰相反：按月重置的周期套餐单 GB 成本多在 ¥0.08–¥0.19/GB，而不限时流量包单价普遍高达 ¥0.60–¥1.46/GB，相差 4 到 10 倍。不限时包唯一划算的场景是「月平均流量低于 15–20GB 的低频应急备用」——因为周期套餐哪怕你 1GB 没用月底也会清零，而不限时包可以用半年甚至一年以上。',
+    note: '数据举例：光速云 147 包合 ¥0.60/GB，极速版月付合 ¥0.15/GB。',
+  },
+  {
+    q: '怎么算自己的真实「每 GB 成本」？有哪些容易漏算的因素？',
+    a: '真实每 GB 成本 = 实付金额 ÷（标称流量 ÷ 节点平均倍率 × 月末实际消耗比例）。如果你买了 200GB/月 ¥25 的套餐（表面 ¥0.125/GB），但只消耗了 50GB 就月底清零，且高频使用的日本专线标示 2x 倍率，那么实际每 GB 真实成本就会变成 ¥25 ÷ 25GB = ¥1.00/GB。可使用本站每 GB 成本计算器实时核算。',
+  },
+  {
+    q: '为什么同一家机场 1000GB 大流量包单价这么低，还比不限时便宜很多？',
+    a: '因为服务商非常清楚绝大多数周期套餐用户每月实际只消耗总额度的 20%–40%（未用完月底清零），可以通过统计复用率摊薄专线采购成本；而一次性不限时流量包的每一 GB 都是实打实的长期负债额度，所以定价必须按高成本足额预收。',
+  },
+  {
+    q: '「600GB 年付总额」和「每月 60GB 年付重置」有什么根本区别？',
+    a: '区别极大。例如小明Cloud 记录的「365天-600G ¥20」，括号内明确标为「全年总额度」（平均每月约 50GB），一旦某个月下载大文件用光 600GB，剩余几个月就没有可用流量；而光速云 ¥99/年的轻量版是「每月重置 69GB」（12 个月累计可达 828GB），适合全年均匀使用。',
+  },
+  {
+    q: '优惠码能用在年付入门包或永久流量包上吗？',
+    a: '大多数情况下不能或存在严格限定。本站档案中已明确记录：光速云优惠码 AMM 对致敬斯诺克 147 永久包与 ¥99 轻量版不打折；Firefly 8 折码对年付版不适用；灵猫网络 lingmao 8 折对年付小包不适用；闪跃 shanyue 8 折仅限月付系列。此外，部分品牌在不同资料库中还存在双优惠码冲突，需以结账页实时抵扣为准。',
+  },
+  {
+    q: '低价高流量（比如 ¥5/月 600GB）和 ¥25/月 150GB 专线机场主要差在哪？',
+    a: '主要差在跨境接入成本结构、IP 纯净度及并发控制策略。低价大流量通常更偏向非物理昂贵专线或高共享带宽，适合刷普通网页、常规下载与测试；而 ¥24–¥27/月 主力专线通常将主要成本投入到 IEPL/IPLC 专线入口与多地区落地节点冗余上，晚高峰稳定性与多协议维护预期通常更扎实（具体仍需通过本地实测验证）。',
+  },
+  {
+    q: '为什么套餐标着不限设备数，同时让 5 个朋友一起合租分摊会被封号或断连？',
+    a: '多数品牌的「不限设备数量」面向的是单人或同家庭同出口 IP 下的多终端并发，服务条款中普遍禁止跨地区多公网 IP 同时分享合租。一旦后台系统检测到短时间内从十几个不同省市宽带接入，就会触发风控降速或直接封禁订阅。',
+  },
+  {
+    q: '在哪些支付方式下需要格外留意隐藏手续费或资金隐私风险？',
+    a: '部分使用第三方收银台的机场会对支付宝/微信小额订单加收 3%–8% 通道费，导致结账总价高于面板标价；使用 USDT 结算虽无实名关联，但一旦因填错链名（TRC20 vs ERC20）或遇到异常服务无法退款，资金无法追回。无论选哪种方式，切勿勾选保存支付凭据，也不要开启不明代扣自动续费。',
+  },
+  {
+    q: '我已经买好了套餐，想精确估算自己每月究竟用多少流量怎么算？',
+    a: '不要拍脑袋猜。如果你每天看 1 小时 1080P YouTube（约 1.5–2GB/小时）外加网页代码开发与 AI 对话，每月通常在 60–100GB 左右；如果开启全局代理挂百度网盘或看 4K 直播，几天就能烧光 100GB。你可以直接使用本站的「流量消耗计算器」和「月均成本计算器」组合估算。',
+  },
+];
+
+const schemas = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: '机场价格与套餐全解析：计费口径、低价对比与每 GB 成本核算',
+    url: `${SITE.url}/pricing/`,
+    description:
+      '系统拆解 32 家机场品牌真实价格结构：月付、年付折算、不限时一次性包、高倍率影响、一元/一分经济学与实测优惠码限制。',
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqItems.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+---
+
+<PillarShell
+  title="机场价格与套餐分析 — 便宜月付、年付折算、不限时包与每 GB 成本核算 | 节点故障"
+  description="拆解 32 家机场从 ¥5/月大流量到 ¥99/年入门小包、¥25/月专线与一次性不限时包的定价结构，算清真实每 GB 成本、节点倍率陷阱与优惠码适用范围。"
+  breadcrumbName="价格与套餐"
+  breadcrumbHref="/pricing/"
+  headings={headings}
+  structuredData={schemas}
+  quickActionLabel="实时计算你的真实单 GB 价格 →"
+  quickActionHref="/tools/cost-per-gb/"
+>
+  <article class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 lg:p-10 space-y-8 prose-article">
+    <header class="pb-6 border-b border-slate-200 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span class="px-2.5 py-1 rounded bg-blue-50 text-blue-800 border border-blue-200 font-mono text-xs font-semibold">
+          PILLAR 02 · PRICING & COST ECONOMICS · 32 BRANDS
+        </span>
+        <span class="text-xs font-mono text-slate-500">账目核实时间：{SITE.verifiedAt}</span>
+      </div>
+      <h1 class="text-2xl sm:text-4xl font-bold text-slate-900 tracking-tight leading-tight">
+        机场价格与套餐体系全解析：算清每 GB 真实单价、计费周期与价格陷阱
+      </h1>
+      <p class="text-base text-slate-600 leading-relaxed !mb-0">
+        同一套代理节点，因为计费周期（月付 / 年付 / 一次性不限时）、流量重置规则、优惠码限制和节点倍率的不同，实际花在每 1GB 有效流量上的成本可以相差 <strong>10 倍以上</strong>。本专题专职解答预算、计费口径与性价比决策问题，帮助你用透明数学模型避开低价文字游戏。
+      </p>
+    </header>
+
+    <!-- 1. Answer-First -->
+    <section id="pricing-conclusion" class="!mt-6">
+      <AnswerSummary
+        title="核心价格决策结论（Answer-First）"
+        tag="拒绝模糊月价口径"
+        answer="买机场套餐看懂价格，先核清两条铁律：① 「折合 ¥5.6–¥9/月」几乎全部需要一次性支付整年年费（如 ¥67.2–¥109/年，每月重置 40–80GB），并不是允许单月付款 ¥8；真正的超低价真月付起步集中在 ¥5/月（小明Cloud）或 ¥14.9–¥20/月常规入门档。② 一次性「不限时流量包」的每 GB 标价高达周期月付的 4–10 倍（约 ¥0.60–¥1.46/GB），仅在月均实际流量低于 20GB 的低频灾备需求下才合算。"
+        conditions={[
+          '严禁将「年付折算月价」直接当作无门槛单月试错价格使用。',
+          '高倍率节点（如 2x、5x）会直接等比例缩短可用额度，下单前应配套查看站点倍率说明与本地计算器工具。',
+          '本页重点解决费用比较与计算模型；若需要按稳定性与客户端综合筛选候选服务商，请跳转机场推荐总览。',
+        ]}
+      />
+    </section>
+
+    <!-- Quick Interactive Tool Shortcuts -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 not-prose">
+      <a href="/tools/cost-per-gb/" class="rounded-xl border border-blue-200 bg-blue-50/50 p-4 hover:border-blue-500 transition-colors">
+        <div class="text-[11px] font-mono text-blue-700 font-semibold">CALCULATOR 01</div>
+        <div class="font-bold text-slate-900 text-sm mt-0.5">每 GB 成本计算器 →</div>
+        <div class="text-xs text-slate-600 mt-1">输入实付价、流量与折扣算真实单价</div>
+      </a>
+      <a href="/tools/monthly-cost/" class="rounded-xl border border-slate-200 bg-slate-50 p-4 hover:border-blue-400 transition-colors">
+        <div class="text-[11px] font-mono text-slate-500 font-semibold">CALCULATOR 02</div>
+        <div class="font-bold text-slate-900 text-sm mt-0.5">套餐月均成本计算器 →</div>
+        <div class="text-xs text-slate-600 mt-1">对比年付折算、季付与真月付差额</div>
+      </a>
+      <a href="/tools/multiplier-calculator/" class="rounded-xl border border-slate-200 bg-slate-50 p-4 hover:border-blue-400 transition-colors">
+        <div class="text-[11px] font-mono text-slate-500 font-semibold">CALCULATOR 03</div>
+        <div class="font-bold text-slate-900 text-sm mt-0.5">节点倍率计算器 →</div>
+        <div class="text-xs text-slate-600 mt-1">测算 0.5x/2x/5x 节点实剩有效额度</div>
+      </a>
+      <a href="/tools/traffic-calculator/" class="rounded-xl border border-slate-200 bg-slate-50 p-4 hover:border-blue-400 transition-colors">
+        <div class="text-[11px] font-mono text-slate-500 font-semibold">CALCULATOR 04</div>
+        <div class="font-bold text-slate-900 text-sm mt-0.5">日常流量消耗计算器 →</div>
+        <div class="text-xs text-slate-600 mt-1">依据观影/办公/AI时长估算合适档位</div>
+      </a>
+    </section>
+
+    <!-- 2. Six Pricing Definitions -->
+    <section id="billing-models" class="space-y-4">
+      <h2>二、必须分清的六种真实价格口径</h2>
+      <p>
+        许多新手比价时会感到困惑：为什么有的博客把某家写成「¥8/月」，点开官网结账却至少要付 ¥99 或 ¥25？原因在于把以下六种口径混为一谈。在本站所有评测与 <a href="/pricing/billing-cycle/">流量计算与计费周期</a> 解析中，我们强制将这六项逐一拆开写明：
+      </p>
+
+      <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white not-prose">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-700">
+              <th class="py-3 px-4 whitespace-nowrap">价格口径名称</th>
+              <th class="py-3 px-4 whitespace-nowrap">真实含义与付款方式</th>
+              <th class="py-3 px-4 whitespace-nowrap">本站数据库典型案例</th>
+              <th class="py-3 px-4 whitespace-nowrap">适用人群与风险提示</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <tr>
+              <td class="py-2.5 px-4 font-semibold text-slate-900 whitespace-nowrap">1. 实际月付价格</td>
+              <td class="py-2.5 px-4 text-slate-700">仅需单月结账支付，到期次月自动失效或续费，沉没成本仅 1 个月。</td>
+              <td class="py-2.5 px-4 font-mono text-slate-700">小明Cloud ¥5/月；无忧链接 ¥19/月；光速云极速版 ¥25/月</td>
+              <td class="py-2.5 px-4 text-slate-600">最推荐所有新用户首次试错时采用，验证不满意直接止损。</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-4 font-semibold text-slate-900 whitespace-nowrap">2. 年付总额</td>
+              <td class="py-2.5 px-4 text-slate-700">下单当日一次性扣除 12 个月总费用，中途不退费。</td>
+              <td class="py-2.5 px-4 font-mono text-slate-700">光速云 ¥99/年；飞猫云 ¥84/年；大佬云 ¥67.2/年</td>
+              <td class="py-2.5 px-4 text-slate-600">适合已经过月付或可靠验证，且接受全年一次性资金占用的用户。</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-4 font-semibold text-slate-900 whitespace-nowrap">3. 年付折算月价</td>
+              <td class="py-2.5 px-4 text-slate-700">「年付总额 ÷ 12」得到的数学平均值，<strong>不可只买 1 个月</strong>。</td>
+              <td class="py-2.5 px-4 font-mono text-slate-700">¥99 ÷ 12 = ¥8.25/月；¥67.2 ÷ 12 = ¥5.60/月</td>
+              <td class="py-2.5 px-4 text-slate-600">警惕不良导购将其伪装为无需年付的月付价，务必核对最低起付额。</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-4 font-semibold text-slate-900 whitespace-nowrap">4. 每月重置流量</td>
+              <td class="py-2.5 px-4 text-slate-700">无论月付还是年付，每月账单日按规定额度重新刷新，当月余量不结转下月。</td>
+              <td class="py-2.5 px-4 font-mono text-slate-700">光速云轻量版每月 69GB；微风清风年付每月 100GB</td>
+              <td class="py-2.5 px-4 text-slate-600">月度均匀消耗（每月 40–150GB+）的主力日常用户成本最低。</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-4 font-semibold text-slate-900 whitespace-nowrap">5. 一次性不限时流量包</td>
+              <td class="py-2.5 px-4 text-slate-700">一次买断固定总量（或标注有效期内用完为止），不按月强制清零。</td>
+              <td class="py-2.5 px-4 font-mono text-slate-700">光速云 ¥147/247GB；星岛梦 ¥100/100GB；暮光 ¥219/150GB</td>
+              <td class="py-2.5 px-4 text-slate-600">注意：不限时是针对「流量时间不过期」，依然受品牌持续运营周期约束。</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-4 font-semibold text-slate-900 whitespace-nowrap">6. 优惠后有效价格</td>
+              <td class="py-2.5 px-4 text-slate-700">扣除新人/季付/8–9 折码且加上支付通道手续费后的真实扣款金额。</td>
+              <td class="py-2.5 px-4 font-mono text-slate-700">如某 ¥25 月付用 8 折码后实付 ¥20；但特价/年付小包常不打折</td>
+              <td class="py-2.5 px-4 text-slate-600">很多新手以为全站通折，下单年付小包时才发现优惠码失效或叠加通道费。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 3. Price Tiers -->
+    <section id="price-tiers" class="space-y-4">
+      <h2>三、四大价格区间带全景对比</h2>
+      <p>
+        从全库 32 家机场的公开套餐分布来看，目前市场定价高度分层，主要落在四个结构清晰的价位带中：
+      </p>
+
+      <h3>3.1 第一区间：¥5–¥10/月（超低价月付 & 年付轻量小包）</h3>
+      <p>
+        这一档包含两种底层逻辑截然不同的产品：一种是真月付走量型（如 <a href="/brands/xiaoming/">小明Cloud</a>，月付 ¥5/600GB、¥7.9/1500GB、¥16/3000GB），依靠极低单 GB 成本（约 ¥0.005–¥0.008/GB）吸引大流量用户；另一种则是 IEPL/IPLC 品牌为了降低轻量入门门槛推出的「年付轻量小包」（总价 ¥67.2–¥109/年，每月仅重置 40GB–100GB）。具体合集可对比 <a href="/pricing/cheap/">便宜机场合集</a> 与 <a href="/pricing/high-traffic-low-cost/">低价大流量套餐</a>。
+      </p>
+
+      <h3>3.2 第二区间：¥14.9–¥20/月（月付性价比平衡档）</h3>
+      <p>
+        月付起步在 15–20 元的品牌在 32 家库中占比极高，代表包括 <a href="/brands/weitu/">唯兔云</a>（限时 ¥14.9 / 常规 ¥19.9）、<a href="/brands/jilian/">极连云</a>（¥18）、<a href="/brands/guangnian/">光年梯</a>（¥18）、<a href="/brands/wuyou/">无忧链接</a>（¥19）、<a href="/brands/muguang/">暮光加速</a>/<a href="/brands/ermao/">二猫云</a>/<a href="/brands/u1s1/">U1S1</a>/<a href="/brands/yifan/">一翻云</a>/<a href="/brands/quanqiu/">全球云</a>/<a href="/brands/lingdong/">灵动云</a>（均 ¥20/月起步）。月均流量多在 100GB–150GB，单位成本约 ¥0.13–¥0.20/GB，兼顾了专线接入与无心理负担的月度试错成本。
+      </p>
+
+      <h3>3.3 第三区间：¥24–¥34/月（中坚专线主力档）</h3>
+      <p>
+        这是综合型老牌机场和重负载服务商的主力定价区间，代表方案如 <a href="/brands/guangsuyun/">光速云</a> 极速版（¥25/月 168GB）与流光版（¥34/月 268GB）、<a href="/brands/feimao/">飞猫云</a> 星耀版（¥25/月 150GB）、<a href="/brands/xingdaomeng/">星岛梦</a>（¥25/月 150GB）、<a href="/brands/weifeng/">微风网络</a> 乘风（¥27/月 200GB）、<a href="/brands/yinxingren/">隐形人</a> 白银纪元（¥24/月 144GB）、<a href="/brands/shanyue/">闪跃</a> 闪动（¥24/月 150GB）。其特点是 150GB–268GB 流量足够应付全天候高画质学习视频与云开发同步，并常配套不限设备数与更齐全的地区落地节点。
+      </p>
+
+      <h3>3.4 第四区间：¥40–¥185+/月（大流量重度）与 ¥550–¥680/月（独享定制）</h3>
+      <p>
+        对于每月需要 500GB–1.6TB 的高频生产力与 4K 媒体工作流，直接升级品牌内部的中高档位（例如一翻云极致版 ¥95/1.2TB 仅 ¥0.08/GB、光速云量子版 ¥68/568GB 合 ¥0.12/GB、微风御风 ¥127/1.2TB 合 ¥0.11/GB）比买多份低价小包更稳且成本更低。至于光速云（¥680）、暮光加速（¥600）、飞猫云（¥550）、隐形人（¥680）、全球云（¥680）等 500GB 私人独享定制档，主要面向严格追求独享出口 IP 声誉的企业与科研小组，个人日常使用并无必要盲目上探该价位。
+      </p>
+    </section>
+
+    <!-- 4. One Yuan & One Cent Economics -->
+    <section id="one-yuan-cent" class="space-y-4">
+      <h2>四、一元机场与一分机场的定义、限制与风险</h2>
+      <p>
+        搜索「<a href="/pricing/one-yuan/">一元机场</a>」和「<a href="/pricing/one-cent/">一分机场</a>」的用户通常面临两类动机：一种是确实只需要超低预算测试协议；另一种则是被某些推广频道「¥0.01 试用 100GB」「¥1 买半年」标题吸引。从网络传输成本视角来看，这两类套餐必须认清其真实工程边界：
+      </p>
+      <ul>
+        <li><strong>什么是实质上的「一元级套餐」</strong>：在当前档案库中，如果把月均摊开来看，小明Cloud 记录的「365 天 600G ¥20」折合每月约 ¥1.67，单月最小档 ¥5/600GB 折合每 120GB 约 ¥1；部分品牌在特定大促或季付节点也会放出折合每百 GB 1–2 元的走量档。至于严格意义上「¥1/月无限制包年」，几乎不可能承载稳定 IEPL/IPLC 跨境专线长期采购成本。</li>
+        <li><strong>「一分机场」的两大常见形态</strong>：第一类是合规的「低成本防白嫖试用门槛」（付 ¥0.01–¥1 体验 1–3 天或 2–5GB 流量，防机器人批量刷号，这是良性机制）；第二类则是「一分钱引流后强制加价/超高倍率收割/超售失联」的营销诱饵。</li>
+        <li><strong>使用超低价套餐的四条真实限制</strong>：① 高峰期单线程速度波动大，常出现明显排队现象；② 落地 IP 共享人数众多，ChatGPT/Claude 验证码和风控拦截率偏高；③ 大多不提供专人一对一排障工单，仅靠群聊互助；④ 部分一分/一元促销码与高倍率节点（例如某些下载节点设为 3x–5x）绑定，实际可用流量远小于账面数字。</li>
+      </ul>
+    </section>
+
+    <!-- 5. Monthly vs Annual -->
+    <section id="monthly-vs-annual" class="space-y-4">
+      <h2>五、月付 vs 年付：折算月价算法与沉没成本控制</h2>
+      <p>
+        <a href="/pricing/monthly/">月付机场</a> 与 <a href="/pricing/annual/">年付机场</a> 的博弈，本质上是<strong>单月资金风险（Liquidity Risk）与折扣率之间的权衡</strong>。我们必须用精确的数学口径审视二者差异，绝不把年付折算价格混淆成无需年付的月付：
+      </p>
+      <ul>
+        <li><strong>真实折算公式</strong>：<code>年付折算月均价 = 年付一次性实付总额 ÷ 12</code>。注意部分品牌针对的是「年付小流量包（例如 ¥99/年 仅含 69GB/月）」，而同一个品牌的常规主力（如 168GB/月）即便年付也并不会降至 ¥8.25/月；比较时务必锁定<strong>相同月度流量与同等线路等级</strong>，否则容易拿 60GB 年付去对比 150GB 月付导致错觉。</li>
+        <li><strong>两类年付逻辑的巨大陷阱</strong>：以档案记录对照为例——「每年按月重置型（如光速云 ¥99/年、微风 ¥137/年、唯兔云 ¥79.9/年）」适合每月均匀用完 40–100GB；而「全年总流量池型（如小明Cloud ¥20/年共 600GB）」一旦在某两周集中下载耗尽额度，后续数月账号即告停用。</li>
+        <li><strong>建议执行「1+11 月付递进策略」</strong>：第 1 个月买单月月付（成本 ¥15–¥27），专心测试工作日白天、晚高峰 20:00–23:00 以及周末在自己宽带和客户端上的掉线率；只有连续 3–4 周无致命故障，再在第二周期转季付或轻量年付。这比因为图 20% 折扣直接年付、结果用一周不顺手打水漂划算得多。</li>
+      </ul>
+    </section>
+
+    <!-- 6. Non-expiring math -->
+    <section id="non-expiring-math" class="space-y-4">
+      <h2>六、不限时流量包 vs 按月重置：盈亏平衡点怎么算</h2>
+      <p>
+        「流量永不过期」听起来极具安全感，但从财务性价比来看，<a href="/pricing/non-expiring/">不限时机场套餐</a> 是全行业每 GB 单价最贵的计费形式。我们可以通过本站数据库已收集到的真实不限时报价，直接算出你的「盈亏平衡点（Break-even Point）」：
+      </p>
+
+      <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white not-prose">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-700">
+              <th class="py-3 px-4 whitespace-nowrap">品牌档案</th>
+              <th class="py-3 px-4 whitespace-nowrap">不限时代表套餐与单 GB</th>
+              <th class="py-3 px-4 whitespace-nowrap">同品牌常规月付参照</th>
+              <th class="py-3 px-4 whitespace-nowrap">盈亏平衡使用周期判断</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            {nonExpRows.slice(0, 10).map(({ brand, nonExp }) => {
+              const p = nonExp[0];
+              const mPlan = brand.plans.find((x) => x.billingCycle === '月付');
+              return (
+                <tr>
+                  <td class="py-2.5 px-4 font-semibold text-slate-900 whitespace-nowrap">
+                    <a href={`/brands/${brand.slug}/`} class="text-blue-700 hover:underline">{brand.name}</a>
+                  </td>
+                  <td class="py-2.5 px-4 font-mono text-slate-800 whitespace-nowrap">
+                    {p.name}：¥{p.priceCny} / {p.trafficLabel}（{p.costPerGb || '待算'}）
+                  </td>
+                  <td class="py-2.5 px-4 font-mono text-slate-600 whitespace-nowrap">
+                    {mPlan ? `${mPlan.name}：¥${mPlan.priceCny}/${mPlan.trafficLabel}（${mPlan.costPerGb || ''}）` : '仅年付/历史记录'}
+                  </td>
+                  <td class="py-2.5 px-4 text-slate-600">
+                    {mPlan
+                      ? `若 1 套不限时能用超 ${Math.max(4, Math.round(p.priceCny / mPlan.priceCny))} 个月且作应急，比连续按月续费省钱`
+                      : '作为纯低频备用核算'}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+      <p>
+        拿上表中最具代表性的 <a href="/brands/guangsuyun/">光速云</a> 来算一笔明账：其「致敬斯诺克 147 永久套餐」¥147 给 247GB（¥0.60/GB），而月付极速版 ¥25 给 168GB（¥0.15/GB）。如果你的真实每月流量高达 80GB，247GB 不限时包 3 个月就用完了（月均花费 ¥49），比连续买 3 个月极速版（¥75）贵了将近一倍！反之，如果你只有主力故障时才切过来应急，<strong>每月只消耗 10–15GB，这份 ¥147 永久包可以足足扛过 16–24 个月，月均备用保费不足 ¥6–¥9，这就是它唯一合理的用法</strong>。同理，一翻云 ¥100/100GB（¥1.00/GB）、唯兔云 ¥340/500GB（¥0.68/GB）也全部遵循这一盈亏公式。
+      </p>
+    </section>
+
+    <!-- 7. Cost per GB & Multiplier -->
+    <section id="per-gb-multiplier" class="space-y-4">
+      <h2>七、单位 GB 成本与高倍率节点乘数陷阱</h2>
+      <p>
+        在对比 <a href="/pricing/cost-comparison/">套餐性价比</a> 时，账面上的「150GB」「200GB」并不一定等于你在客户端里真实能传输的数据量。决定实际可用度的核心变量是<strong>节点流量倍率（Multiplier）</strong>，其计算法则非常简单却常常被忽略：
+      </p>
+      <p class="font-mono text-sm bg-slate-50 border border-slate-200 rounded-xl p-4">
+        有效可用流量 = 套餐标称额度 ÷ 所用节点的平均倍率<br />
+        真实每 GB 单价 = 折后实付总额 ÷ 有效可用流量
+      </p>
+      <p>
+        举例来说：部分机场为了平衡昂贵落地的带宽成本，会在节点名字后方标注 <code>[2x]</code>、<code>[3x]</code> 甚至 <code>[5x]</code>，也有部分冷门节点或下载节点标 <code>[0.2x]</code> / <code>[0.5x]</code>。如果你经常使用标注 2 倍率的精品专线日本节点看视频、同步代码，150GB 的基础套餐实际上只相当于 <strong>75GB 真实传输量</strong>；而在无忧链接、唯兔云、星岛梦、灵猫网络等明确标注全节点「1 倍流量（无倍率）」的服务中，150GB 就是实打实的 150GB。建议养成在 <a href="/tools/multiplier-calculator/">节点倍率计算器</a> 先拉一下真实可用流量的习惯，再与 <a href="/network/multiplier/">线路倍率计算原理</a> 对照查看。
+      </p>
+
+      <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white not-prose">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-200 font-semibold text-slate-700">
+              <th class="py-2.5 px-4 whitespace-nowrap">节点计费倍率</th>
+              <th class="py-2.5 px-4 whitespace-nowrap">150GB 套餐真实可用额度</th>
+              <th class="py-2.5 px-4 whitespace-nowrap">假设实付 ¥25 后的真每 GB 单价</th>
+              <th class="py-2.5 px-4 whitespace-nowrap">常见适用节点特征</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <tr>
+              <td class="py-2 px-4 font-mono font-semibold text-emerald-700 whitespace-nowrap">0.5x（低倍率）</td>
+              <td class="py-2 px-4 font-mono text-slate-800 whitespace-nowrap">300 GB</td>
+              <td class="py-2 px-4 font-mono text-slate-700 whitespace-nowrap">¥0.083 / GB</td>
+              <td class="py-2 px-4 text-slate-600">普通公网直连或冷门大带宽下载节点（适合大文件同步，晚高峰稳定度通常弱于专线）</td>
+            </tr>
+            <tr>
+              <td class="py-2 px-4 font-mono font-semibold text-slate-900 whitespace-nowrap">1.0x（标准不倍率）</td>
+              <td class="py-2 px-4 font-mono text-slate-800 whitespace-nowrap">150 GB</td>
+              <td class="py-2 px-4 font-mono text-slate-700 whitespace-nowrap">¥0.167 / GB</td>
+              <td class="py-2 px-4 text-slate-600">绝大多数专线常规节点默认扣费标准（无忧链接/唯兔云/星岛梦等均标注全节点 1x）</td>
+            </tr>
+            <tr>
+              <td class="py-2 px-4 font-mono font-semibold text-amber-800 whitespace-nowrap">2.0x（专线/家宽加倍）</td>
+              <td class="py-2 px-4 font-mono text-slate-800 whitespace-nowrap">75 GB</td>
+              <td class="py-2 px-4 font-mono text-slate-700 whitespace-nowrap">¥0.333 / GB</td>
+              <td class="py-2 px-4 text-slate-600">部分低延迟香港、日本极速节点或高纯净度特定解锁节点</td>
+            </tr>
+            <tr>
+              <td class="py-2 px-4 font-mono font-semibold text-red-700 whitespace-nowrap">5.0x（高倍率特区）</td>
+              <td class="py-2 px-4 font-mono text-slate-800 whitespace-nowrap">30 GB</td>
+              <td class="py-2 px-4 font-mono text-slate-700 whitespace-nowrap">¥0.833 / GB</td>
+              <td class="py-2 px-4 text-slate-600">极少数高成本静态家宽 IP 或极稀缺冷门国家专用路线（切忌拿去挂机下载或看 4K）</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 8. Small vs Large Traffic Scenarios + Real Annual Budget Case Studies -->
+    <section id="usage-scenarios" class="space-y-4">
+      <h2>八、新手小流量 vs 重度大流量怎么选档位（含 4 组年度真实账单测算）</h2>
+      <p>
+        光看单价小数点很容易陷入局部分析，真正决定一年下来要花多少钱的，是「你的实际月均消耗 + 重置清零浪费率 + 备用策略」。下面直接用四组典型中国用户画像，结合本站品牌库的真实报价算出全年总支出：
+      </p>
+      <ul>
+        <li><strong>案例一：极轻度查资料与 AI 对话用户（月耗约 20–35GB）</strong> —— 若每月只开 ¥25 月付档（168GB），一年花费 ¥300，实际利用流量不到 400GB，真实每 GB 高达 ¥0.75/GB；若经过首月 ¥25 验证稳定后，改签光速云 ¥99/年轻量版（每月重置 69GB）或飞猫云 ¥84/年学生版（每月重置 50GB），第二年起全年支出直接降至 <strong>¥84–¥99</strong>，降幅超过 65%。</li>
+        <li><strong>案例二：日常办公学习 + 1080P 流媒体双端用户（月耗约 100–130GB）</strong> —— 年付小包普遍只有 45–80GB/月不够用，一次性不限时包买 1TB 又动辄 ¥600–¥1,199 占用过高现金流。最优解反而是直接选 <strong>¥18–¥25/月标准月付重置档</strong>（如无忧链接 ¥19/100GB、一翻云轻享版 ¥20/150GB、光速云极速版 ¥25/168GB），全年按 12 个月弹性续费仅 ¥228–¥300，既能保证每 GB 落到 ¥0.13–¥0.19，又能保留随时月度切换的自由度。</li>
+        <li><strong>案例三：主力之外的第二渠道应急备用（年耗约 60–100GB、仅关键时刻启用）</strong> —— 如果去买第二家 ¥20/月月付当备胎，全年白白交 ¥240「保险费」却可能每月只用 5GB；正确方案是买一套 <strong>¥99–¥147 的不限时一次性包</strong>（例如二猫云 ¥99/100GB、星岛梦 ¥100/100GB、光速云致敬斯诺克 147 包 ¥147/247GB），只要服务商持续稳定运营，这份额度往往能平稳覆盖 1–2 年全部应急场景，折合月均备用费仅 ¥5–¥8。</li>
+        <li><strong>案例四：重度 4K 视频剪辑素材传输、大模型拉取与多设备共享（月耗 450–900GB）</strong> —— 千万不要多次叠加低档小包续费充值，应当直接切到中高端大流量月付（如一翻云尊享版 ¥55/600GB 合 ¥0.09/GB、光速云量子版 ¥68/568GB 合 ¥0.12/GB、唯兔云专业版 ¥59.9/500GB 合 ¥0.12/GB），或者在确认非高并发敏感任务后使用小明Cloud 等超高流量低价月付分流纯下载任务。</li>
+      </ul>
+    </section>
+
+    <!-- 9. Devices, Coupons, Hidden Costs -->
+    <section id="device-coupon-hidden" class="space-y-4">
+      <h2>九、设备限制、优惠码条件与四大隐藏成本</h2>
+      <p>
+        在按下支付按钮前的最后一步，请按以下清单逐项检查是否有隐性加价或使用约束（详情可参考 <a href="/pricing/coupons/">机场优惠码汇总</a>）：
+      </p>
+      <ol>
+        <li><strong>优惠码适用边界与资料冲突</strong>：优惠码并非全场无条件通用。光速云 <code>AMM</code> 明确不适用于致敬斯诺克 147 与 ¥99 轻量版；Firefly <code>firefly</code> 8 折不适用年付；灵猫网络 <code>lingmao</code>（8折）不适用年付小包；此外暮光加速（<code>muguang5555</code> vs 无公开码）、灵猫网络（<code>lmao888</code> vs <code>lingmao</code>）、一翻云（<code>yfy6666</code> vs <code>1FLYYUN</code>）、SOGO云（<code>SOGO10000</code> vs <code>sss777</code>）、全球云（<code>qq88</code> vs <code>qqy7777</code>）在历史资料与详情栏之间均记录了双码差异，务必以结账页输入校验后的实时金额为准。</li>
+        <li><strong>设备并发与端口限制成本</strong>：若家中有 4–5 台设备，却误买了限制「同时最多 2 设备在线」的小厂套餐，等于变相逼迫你多买一份账号，成本直接翻倍。</li>
+        <li><strong>客户端额外购买成本</strong>：即使选了便宜的 ¥18/月机场，如果主力手机是 iPhone，自行在非国区 App Store 购买 <a href="/clients/shadowrocket/">Shadowrocket</a> 通常需一次性支付约 \$2.99 美元，<a href="/clients/stash/">Stash</a> 或 <a href="/clients/surge/">Surge</a> 价格更高，这部分是一次性软件沉没成本，也应纳入整体预算（Windows/Android/macOS 开源生态则无需软件费）。</li>
+        <li><strong>支付通道手续费与不退费条款</strong>：部分机场面板在拉起第三方支付宝/微信网关时会加收 3%–8% 通道费；且绝大部分虚拟商品均无法中途无理由退款。首次入金切忌超预算囤积。</li>
+      </ol>
+
+      <h3>9.1 促销季节、续费同价与团队多账号分摊核算</h3>
+      <p>
+        在 618、双十一、周年庆或节假日窗口期（如档案中唯兔云标明的「节假日限时开启 ¥14.9/月」以及 EdgeNova 历史资料里的「限时年付 ¥108/年」），不少服务商会在官网限时放出比常规档便宜 20%–35% 的特惠订阅。面对促销套餐，用户应当重点核查三件事：第一，<strong>续费是否同价</strong>，部分限时首月半价码仅在首次购买生效，次月恢复原价；第二，<strong>特惠小包是否支持中途升级差价补足</strong>，很多年付入门包在额度不够用时无法按剩余天数折抵升级为更高月流量，只能等待周期结束或另买叠加包；第三，如果是小型远程团队或工作室 3–5 人共享需求，切勿把仅面向单人的「不限设备数」当成异地多账号公共网关来省钱——不同城市宽带同时并发极易触发机场面板的 IP 风控自动封禁，合规做法是每人独立配一个基础月付或购买明确写明允许定制分流的专线定制档，避免因为账号风控导致全体成员工作同时中断。
+      </p>
+
+      <h3>9.2 品牌折扣码适用门槛真实差异对照说明</h3>
+      <p>
+        许多用户以为只要复制了优惠码就能在任意套餐打八折，实际核对全库 32 家优惠条款后可见门槛分化极明显：大佬云系（大佬云 <code>dly888</code>、闪电鼠 <code>sd88</code>、云界线 <code>yjx888</code>、榴莲云 <code>ll88</code>、环球梯 <code>HQ66</code>）普遍明确要求「<strong>季付及以上</strong>」才享受 7 折，单月购买并不触发；Firefly 的 <code>firefly</code>（8折）、灵猫网络的 <code>lingmao</code>（8折）和闪跃的 <code>shanyue</code>（8折）均排除了入门年付版；而光速云的 <code>AMM</code> 则是新人定向优惠券且排除 147 永久包与 ¥99 轻量版。因此比较品牌优惠力度时，应将优惠限制直接并入折后实付公式中核算，切勿按「全部立减 20%」估算预期支出。
+      </p>
+
+      <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white not-prose">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-200 font-semibold text-slate-700">
+              <th class="py-2.5 px-3 whitespace-nowrap">品牌代表</th>
+              <th class="py-2.5 px-3 whitespace-nowrap">优惠码原文记录</th>
+              <th class="py-2.5 px-3 whitespace-nowrap">真实触发条件与排除条款</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <tr>
+              <td class="py-2 px-3 font-semibold text-slate-900 whitespace-nowrap">光速云</td>
+              <td class="py-2 px-3 font-mono text-blue-700 whitespace-nowrap">AMM</td>
+              <td class="py-2 px-3 text-slate-600">新人定向券，明确排除「致敬斯诺克 147 永久套餐」与「¥99/年轻量版」不打折；具体抵扣率以结账页为准。</td>
+            </tr>
+            <tr>
+              <td class="py-2 px-3 font-semibold text-slate-900 whitespace-nowrap">飞猫云 / 微风网络</td>
+              <td class="py-2 px-3 font-mono text-blue-700 whitespace-nowrap">flycat888 / flat888</td>
+              <td class="py-2 px-3 text-slate-600">总表分别标注 8 折与 9 折；部分学生档/特定不限时档是否参与优惠需在官方下单框实时验证。</td>
+            </tr>
+            <tr>
+              <td class="py-2 px-3 font-semibold text-slate-900 whitespace-nowrap">Firefly / 闪跃 / 灵猫</td>
+              <td class="py-2 px-3 font-mono text-blue-700 whitespace-nowrap">firefly / shanyue / lingmao</td>
+              <td class="py-2 px-3 text-slate-600">均为 8 折，但均在明细说明里明确写明「年付轻量版/年付小包不适用」（灵猫另有冲突码 lmao888）。</td>
+            </tr>
+            <tr>
+              <td class="py-2 px-3 font-semibold text-slate-900 whitespace-nowrap">大佬云系（5 家）</td>
+              <td class="py-2 px-3 font-mono text-blue-700 whitespace-nowrap">dly888 / sd88 / yjx888 / ll88 / HQ66</td>
+              <td class="py-2 px-3 text-slate-600">优惠条款明确限制为「季付及以上 7 折」（神行加速 xs0077 标为新用户 7 折），单月付无效。</td>
+            </tr>
+            <tr>
+              <td class="py-2 px-3 font-semibold text-slate-900 whitespace-nowrap">多源冲突双码品牌</td>
+              <td class="py-2 px-3 font-mono text-blue-700 whitespace-nowrap">暮光 / 隐形人 / 一翻云 / SOGO / 全球云</td>
+              <td class="py-2 px-3 text-slate-600">跨源清单记录双码（如 yxr888 vs moon80、yfy6666 vs 1FLYYUN、SOGO10000 vs sss777），下单时依次输入测验。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>9.3 三种计费周期连续使用三年的真实总成本与资金敞口推演</h3>
+      <p>
+        许多读者想知道「如果一个品牌我打算长期用 3 年，究竟是一年一续、按月弹性续费，还是直接买三年长约划算？」从资金时间价值与停服敞口风险来看，不妨对照两组假设场景算账：假设某标准主力月付档为 ¥25/月（168GB），同品牌常规年付折合 ¥240/年（月均 ¥20，相当于 8 折）。连续按月付 36 个月共花费 ¥900，但在任一时间点遇到宽带迁移或上游线路下滑，你的最大未消耗损失永远封顶在 ¥25；而如果一次性购买三年期套餐哪怕优惠至 ¥540，在缺少第三方托管和不可退费的约束下，你等于提前将 ¥540 置于单一服务商 1095 天的运营不确定性中。更理性的资金配置是：<strong>前 3 个月坚持月付验证（¥75），第 4 个月确认完全契合后再转成年度内周期（季付或年付），既锁住了主体折扣又将盲选试错风险压到最低。</strong>
+      </p>
+
+      <h3>9.4 按月重置 vs 不限时套餐：断网或出差场景下的沉没成本对比</h3>
+      <p>
+        除了日常均匀消费，还有两类极容易算错账的边缘消费习惯：第一类是「假期出国/回老家或者封闭出差两个月几乎不使用」，如果你提前买了年付月重置包，这两个月的额度会自动清零白白作废；而若使用「月付 + 停续期暂停」搭配一套低频不过期永久包，全年在闲置月份支付零元成本，真实有效单价反而更低。第二类是「对突发单日超额的应对」：很多月付 100GB–150GB 套餐一旦在某个月因临时同步大项目在第 22 天耗尽额度，距离下月账单日还剩 8 天，此时如果不买额外补充，通常面临「提前重置流量（往往要重新购买半月或整月套餐）」的高昂代价——如果手里备有一份百元级一次性不限时包专门用来顶住月底那几天缺口，全年下来就能省去多次提前重置的冤枉钱。
+      </p>
+
+      <h3>9.5 部分机场入门价格口径前后不一致的核查实录</h3>
+      <p>
+        跨版本文档同步的过程中，部分品牌曾出现摘要介绍与套餐明细表金额或流量不一致的现象，本站价格体系如实列出以下典型冲突供下单前核对，避免因为看到过时摘要而产生落差：① <strong>光速云</strong>（<code>C-001</code>）：简介摘要曾写「年付折合约 8 元/月，59GB」，而官网对应明细表与总清单均为「轻量版 ¥99/年（69GB/月）」；② <strong>微风网络</strong>（<code>C-007</code>）：基础数据栏写过「年付约 7 元/月 50GB/月」，而套餐明细与详细介绍均为「清风年付 ¥137 / 100GB/月（约 ¥11.42/月）」；③ <strong>灵猫网络</strong>（<code>C-008</code>）：基础栏写「¥19/月 150GB」，明细栏月付 Small 为「¥25/月 150GB」，且总表标注含不限时包但明细表未单列；④ <strong>隐形人</strong>（<code>C-009</code>）：基础栏标「¥24/月 100GB」，明细表「白银纪元」实际给予「¥24 / 144GB/月」。购买时一律以官网当前结账面板实时展示的账期金额与流量参数为最终准则。
+      </p>
+
+      <h3>9.6 优惠码、支付通道费与节点倍率叠加后的真实账单手算演示（两组完整算例）</h3>
+      <p>
+        为了彻底把套餐定价公式落实到真实消费场景，下面直接拆解两组典型用户的全口径实付核算步骤，方便你照着算清自己准备下单的任何套餐：
+      </p>
+      <ul>
+        <li><strong>算例一：月付主力配合优惠码与 1x/2x 混用场景</strong> —— 假设某用户选购标价 ¥25/月、标称 150GB 的月付标准档，结算时成功输入 9 折优惠码实付降至 ¥22.50，但网关附加 4% 通道费使最终支付宝实际扣款达到 ¥23.40；当月该用户有 60GB 用在 1x 香港常规网页浏览，另有 45GB 用在标有 2x 倍率的稀缺流媒体解锁节点上（实际扣除余额为 <code>60 + 45 × 2 = 150GB</code> 刚好顶格耗尽），全月实际传输的有效数据流量为 <code>60 + 45 = 105GB</code>。于是该月真实单 GB 净成本 = <code>¥23.40 ÷ 105GB ≈ ¥0.223/GB</code>，显著高于表面宣传的 <code>¥25 ÷ 150GB = ¥0.167/GB</code>。</li>
+        <li><strong>算例二：季付触发 7 折门槛 vs 连续按月灵活性差额</strong> —— 假设某品牌标示季付以上可用 7 折券，单月付原价 ¥20/月（120GB）无法用券（季度 3 个月按月连续续费总支出 <code>¥60</code>），而一次性开季度套餐 <code>¥60 × 0.7 = ¥42</code>（月均实付降至 <code>¥14</code>）。如果已确认自家宽带晚高峰表现稳健，选季付不仅每 GB 单价由 <code>¥0.167</code> 降到 <code>¥0.117</code>，而且三个月内最大潜在沉没资金暴露仅 <code>¥42</code>，显著低于动辄 <code>¥100–¥300</code> 的超长周期锁定风险，是最适合中级用户的折中性价比之选。</li>
+      </ul>
+
+      <h3>9.7 四种业务场景下的「套餐溢价合理性」边界评估</h3>
+      <p>
+        看到同一品牌提供从 ¥20/月到 ¥680/月跨越 30 倍的档位时，普通消费者容易产生困惑：多出来的溢价究竟买到了什么？按照行业客观成本拆解，这主要对应四类溢价边界：第一，<strong>流量池扩展溢价（¥20 → ¥150/月）</strong>，单 GB 边际成本通常一路下降（例如从 ¥0.17/GB 降至 ¥0.12/GB），适合纯大吞吐需求但本质走的是同一套共享物理集群；第二，<strong>高倍率解锁节点溢价</strong>，靠少量原生/家宽 IP 成本分摊给高频流媒体或严格 AI 用户，若你不看稀缺区域剧库就别白花 2x 倍率流量；第三，<strong>多设备并发与稳定余量溢价（¥25+ 综合专线 vs 极低价超售月付）</strong>，用合理人均费用换取入口机房充裕冗余与多协议运维持续性；第四，<strong>独享 IP 与专人定制溢价（¥550–¥680/月 500GB 定制档）</strong>，合到高达 ¥1.10–¥1.36/GB，买的是完全隔离他人污点行为的干净落地声誉，仅适合有严格合规收单或特定企业开发风控的商业团队，个人消费者切忌盲目追求最高价格标签。在对比多个套餐报价时，还建议统一把「优惠码是否限于首单」「季付或半年付有没有隐藏到期不退」「多设备同时在线算不算跨地共享」以及「是否要求购买额外海外应用商店付费客户端」一起纳入全生命周期预算表。这样算下来，¥20–¥25/月支持标准第三方开源客户端的均衡主力，叠加一份 ¥100 左右不过期一次性备用流量包，往往能在资金安全性与实际每 GB 单价之间取得最理想的长期平衡。
+      </p>
+    </section>
+
+    <!-- 10. All 32 Brands Pricing Matrix -->
+    <section id="brand-pricing-matrix" class="space-y-4">
+      <h2>十、全库 32 家品牌真实价格、不限时与优惠码对照表</h2>
+      <p>
+        下表实时读取自全站统一品牌数据库（共 {ALL_BRANDS.length} 家），完整保留了各家录入的入门/主力月付、年付最低档、不限时支持与优惠码状态。部分标为「部分资料」或「历史档案」的品牌目前仅保留历史切片或年付条目，购前建议点进对应品牌详情页核查完整条款与数据冲突注记。
+      </p>
+
+      <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white not-prose">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-200 font-semibold text-slate-700">
+              <th class="py-2.5 px-3 whitespace-nowrap">序号 / 品牌</th>
+              <th class="py-2.5 px-3 whitespace-nowrap">真实月付起步</th>
+              <th class="py-2.5 px-3 whitespace-nowrap">年付/长周期门槛</th>
+              <th class="py-2.5 px-3 whitespace-nowrap">不限时一次性包</th>
+              <th class="py-2.5 px-3 whitespace-nowrap">记录优惠码</th>
+              <th class="py-2.5 px-3 whitespace-nowrap">数据来源与冲突备注</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            {ALL_BRANDS.map((b, idx) => {
+              const lowestM = getLowestMonthlyPrice(b);
+              const mPlan = b.plans.find((p) => p.billingCycle === '月付' && p.priceCny === lowestM);
+              const aPlan = b.plans.find((p) => p.billingCycle === '年付');
+              const oPlan = b.plans.find((p) => p.billingCycle === '一次性');
+              return (
+                <tr class="hover:bg-slate-50/60">
+                  <td class="py-2 px-3 font-semibold text-slate-900 whitespace-nowrap">
+                    <span class="font-mono text-slate-400 mr-1.5">{String(idx + 1).padStart(2, '0')}</span>
+                    <a href={`/brands/${b.slug}/`} class="text-blue-700 hover:underline">{b.name}</a>
+                  </td>
+                  <td class="py-2 px-3 font-mono text-slate-800 whitespace-nowrap">
+                    {mPlan ? `¥${mPlan.priceCny}/月（${mPlan.trafficLabel.replace('/月', '')}）` : '未列单月档'}
+                  </td>
+                  <td class="py-2 px-3 font-mono text-slate-700 whitespace-nowrap">
+                    {aPlan ? `¥${aPlan.priceCny}/年（${aPlan.trafficLabel}）` : '未列年付'}
+                  </td>
+                  <td class="py-2 px-3 font-mono text-slate-700 whitespace-nowrap">
+                    {oPlan ? `¥${oPlan.priceCny} / ${oPlan.trafficLabel}` : '无'}
+                  </td>
+                  <td class="py-2 px-3 font-mono text-blue-700 whitespace-nowrap">{b.couponCode || '—'}</td>
+                  <td class="py-2 px-3 text-slate-600 min-w-[200px]">
+                    {b.dataStatus === 'measured' ? '含实测图' : b.dataStatus === 'historical' ? '2026-08 历史档案' : b.dataStatus === 'partial' ? '仅年付片段资料' : '品牌资料/待复核'}
+                    {b.conflictNotes.length > 0 ? ` · 含 ${b.conflictNotes.length} 项口径冲突记录` : ''}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+
+      <h3>10.1 购置前最终十项费用与合规自查清单</h3>
+      <p>
+        无论是购买第一梯队月付档还是凑单测试不限时备用包，建议在填写支付信息前花 30 秒对照完成以下核查，能直接避开 90% 的账单争议：
+      </p>
+      <ol>
+        <li>确认标价单位究竟是「单月总价」还是「按 12 个月均摊后的年付折算单价」，看清结账总应付金额而非宣传标题角标。</li>
+        <li>核实「流量重置日」是按购买日（每月同日刷新，如 15 号买下月 15 号刷新）还是按自然月 1 号统一重置，以免月底几天才购买却被按半月计算。</li>
+        <li>辨别套餐说明中的额度究竟是「每月重置 X GB」还是「全年合计 X GB 总额度」（典型如部分超低价 365 天总量包）。</li>
+        <li>如果是年付或特惠不打折小包，不要被首页海报写着「新人 8 折码」误导，直接在结账框填入优惠码确认系统实际减免额。</li>
+        <li>检查当前计划使用的重点地区节点（如香港、日本、美国、新加坡）是否存在 1.5x–3x 倍率加扣，折算进实际可用额度。</li>
+        <li>核对设备并发数限制与「同 IP vs 异地多 IP 共享」边界，确认不会因为手机+电脑+iPad+软路由同时挂起而触发并发封控。</li>
+        <li>若使用 iOS 设备且选择纯第三方订阅机场，将 App Store 购买正版 Shadowrocket（约 \$2.99）或 Stash 的软件预算单独列支。</li>
+        <li>观察跳转第三方收银台时的实付金额，明确手续费是由商户承担还是额外转嫁 3%–8% 给买方。</li>
+        <li>如果选择了季付及以上长周期套餐，务必先用低成本月付测过周末及工作日 20:00–23:00 晚高峰，而不是凭凌晨 02:00 测速下单。</li>
+        <li>保存好订单号、官方注册邮箱及独立备用发布页地址，且绝不为省几十元差价把工作主干线押在缺乏历史追溯的两年/三年付套餐上。</li>
+      </ol>
+    </section>
+
+    <!-- 11. Subtopics -->
+    <section id="subtopics" class="space-y-4">
+      <h2>十一、延伸阅读：价格与套餐 12 大专题指南</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 not-prose">
+        {topics.map((topic) => (
+          <a
+            href={`/pricing/${topic.slug}/`}
+            class="group rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-white p-4 hover:border-blue-400 hover:shadow-sm transition-all flex flex-col justify-between gap-2"
+          >
+            <div>
+              <span class="inline-block text-[11px] font-mono px-2 py-0.5 rounded bg-white border border-slate-200 text-slate-700 mb-1.5">
+                {topic.primaryKeyword}
+              </span>
+              <h3 class="text-sm sm:text-base font-bold text-slate-900 group-hover:text-blue-700 leading-snug mb-1">
+                {topic.h1}
+              </h3>
+              <p class="text-xs text-slate-600 line-clamp-2">{topic.description}</p>
+            </div>
+            <span class="text-xs font-semibold text-blue-700">查看计费分析与对比 →</span>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <AffiliateDisclosure brandId="guangsuyun" brandName={PRIMARY_BRAND.name} ctaPos="pillar-pricing-bottom" />
+
+    <!-- 12. FAQ -->
+    <PillarFaq
+      title="十二、机场价格与套餐常见疑问 FAQ（12 问）"
+      intro="覆盖低价折算陷阱、不限时流量盈亏、节点倍率扣费、优惠码失效与退款条款等价格高频疑问。"
+      items={faqItems}
+    />
+
+    <SourceNote
+      dataStatus="vendor"
+      sources={[
+        '32 家品牌档案套餐明细与优惠码字段（2026-11 统一核对）',
+        'data/seo/data-conflicts.json（C-001 至 C-016 口径差异透明记录）',
+      ]}
+      note="各服务商可能随市场汇率、专线成本与促销节点动态调价或停用优惠码，表格所列数值均以对应档案最近核实日为准，下单前请在官网结账页核对最终应付总额。"
+    />
+  </article>
+</PillarShell>

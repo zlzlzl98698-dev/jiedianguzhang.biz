@@ -1,0 +1,46 @@
+---
+import { getCollection, type CollectionEntry } from 'astro:content';
+import PillarTopicView from '@/components/PillarTopicView.astro';
+import L3ArticleView from '@/components/L3ArticleView.astro';
+import { ALL_CLIENTS, CLIENT_PLATFORMS } from '@/data/clients/clients';
+import { CLIENT_PILLAR_TOPICS, type PillarTopicDoc } from '@/data/pillars';
+
+export async function getStaticPaths() {
+  const clientPaths = ALL_CLIENTS.map((client) => {
+    const doc = CLIENT_PILLAR_TOPICS.find((t) => t.slug === client.slug);
+    return {
+      params: { slug: client.slug },
+      props: { kind: 'topic' as const, doc: doc || null, article: null },
+    };
+  });
+
+  const platformPaths = CLIENT_PLATFORMS.map((platform) => {
+    const doc = CLIENT_PILLAR_TOPICS.find((t) => t.slug === platform.slug);
+    return {
+      params: { slug: platform.slug },
+      props: { kind: 'topic' as const, doc: doc || null, article: null },
+    };
+  });
+
+  const l3Entries = await getCollection('articles', (a) => a.data.pillar === 'clients' && !a.data.draft);
+  const articlePaths = l3Entries.map((article) => ({
+    params: { slug: article.id.split('/').pop()! },
+    props: { kind: 'article' as const, doc: null, article },
+  }));
+
+  return [...clientPaths, ...platformPaths, ...articlePaths];
+}
+
+interface Props {
+  kind: 'topic' | 'article';
+  doc: PillarTopicDoc | null;
+  article: CollectionEntry<'articles'> | null;
+}
+
+const { kind, doc, article } = Astro.props;
+if (kind === 'topic' && !doc) {
+  throw new Error(`Missing upgraded client topic document for route: ${Astro.url.pathname}`);
+}
+---
+
+{kind === 'topic' && doc ? <PillarTopicView doc={doc} /> : article ? <L3ArticleView entry={article} /> : null}

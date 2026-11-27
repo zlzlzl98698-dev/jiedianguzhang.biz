@@ -1,0 +1,19 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumb from '@/components/seo/Breadcrumb.astro';
+import { SITE } from '@/data/site';
+---
+
+<BaseLayout title="内容纠错与资料更新反馈" description="发现品牌套餐变更、优惠码失效或客户端官方地址更新？欢迎提交纠错记录。">
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-10 prose-article">
+    <Breadcrumb items={[{ name: '内容纠错', href: '/corrections/' }]} />
+    <h1 class="text-3xl font-bold text-slate-900 mb-4">内容纠错与待核实项提交</h1>
+    <p>代理客户端版本迭代、机场套餐调整及推广入口链接有效性会随时间变化。如您发现以下情况，请通过邮箱 <code>{SITE.contactEmail}</code> 附上截图或官方来源链接通知编辑组核实更新：</p>
+    <ul>
+      <li>某品牌已修改官网套餐价格、月度流量或优惠码限制条件。</li>
+      <li>「待核实」历史档案（如宇宙云、浪网、灵动云、EdgeNova）的最新有效面板信息。</li>
+      <li>客户端 GitHub 官方仓库迁移或出现新安全警示。</li>
+      <li>故障文章中某操作系统命令在新版系统中发生变更。</li>
+    </ul>
+  </div>
+</BaseLayout>

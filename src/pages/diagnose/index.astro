@@ -1,0 +1,47 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumb from '@/components/seo/Breadcrumb.astro';
+import DiagnosticWizard from '@/components/diagnostics/DiagnosticWizard';
+import RelatedArticles from '@/components/RelatedArticles.astro';
+import { SITE } from '@/data/site';
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  name: '交互式网络故障诊断中心',
+  url: `${SITE.url}/diagnose/`,
+  description: '8 步本地网络故障诊断引擎：根据设备、客户端、症状与错误代码生成分层排查方案。',
+};
+---
+
+<BaseLayout
+  title="节点故障诊断中心 — 8 步本地交互式排障向导"
+  description="选择设备、代理客户端、故障症状与错误代码，在浏览器本地生成原因判断、检查清单、解决方案及对应客户端修复教程。"
+  structuredData={schema}
+>
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
+    <Breadcrumb items={[{ name: '故障诊断中心', href: '/diagnose/' }]} />
+
+    <header class="mb-8 space-y-3">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-xs font-mono text-blue-800">
+        LOCAL RULE ENGINE · 规则外置可扩充
+      </div>
+      <h1 class="text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight">交互式节点故障诊断中心</h1>
+      <p class="text-base text-slate-600 leading-relaxed">
+        通过 8 个核心维度定位您的代理异常究竟源自本地网络栈、DNS/TUN 权限、订阅链接过期，还是上游服务商节点波动。所有规则均在浏览器本地运行，不上传任何隐私凭据。
+      </p>
+    </header>
+
+    <DiagnosticWizard client:load />
+
+    <RelatedArticles
+      heading="排查后的常见延伸阅读"
+      items={[
+        { title: '节点全部超时深度排查', href: '/troubleshooting/all-nodes-timeout/', description: '系统时间、热点对照与入口失效区分', tag: '核心故障' },
+        { title: '订阅返回 HTTP 200 但内容为零', href: '/troubleshooting/subscription-http-200-empty/', description: '流量耗尽、协议不兼容与 UA 限制', tag: '订阅报错' },
+        { title: '机场断线 vs 跑路辨析原则', href: '/risks/outage-vs-shutdown/', description: '如何冷静判断服务商状态，避免误判', tag: '风险评估' },
+        { title: '日志敏感信息本地脱敏工具', href: '/tools/log-sanitizer/', description: '提交工单前自动剥离订阅 Token 与 IP', tag: '隐私工具' },
+      ]}
+    />
+  </div>
+</BaseLayout>

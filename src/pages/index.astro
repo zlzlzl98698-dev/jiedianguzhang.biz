@@ -1,0 +1,465 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { SITE } from '@/data/site';
+import { PRIMARY_BRAND, TIER1_PROMO_BRANDS, ALL_BRANDS } from '@/data/brands';
+import { ALL_CLIENTS, CLIENT_PLATFORMS } from '@/data/clients/clients';
+import BrandCard from '@/components/BrandCard.astro';
+import BrandLogo from '@/components/BrandLogo.astro';
+
+const homeSchemas = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: `${SITE.name} (${SITE.englishName})`,
+    url: SITE.url,
+    logo: `${SITE.url}/images/og-cover.png`,
+    description: SITE.description,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: SITE.name,
+    alternateName: SITE.englishName,
+    url: SITE.url,
+    description: SITE.tagline,
+    potentialAction: {
+      '@type': 'SearchAction',
+      target: `${SITE.url}/#site-search?q={search_term_string}`,
+      'query-input': 'required name=search_term_string',
+    },
+  },
+];
+
+const nineGridFaults = [
+  { code: 'ERR_TIMEOUT', title: '节点超时', desc: '全部节点或单个节点超时、连接无响应的快速分层排查。', href: '/troubleshooting/node-timeout/', status: '高频核心' },
+  { code: 'ERR_SUB_FETCH', title: '订阅失败', desc: '订阅更新报错 403/404/502 或返回 HTTP 200 但节点数为零。', href: '/troubleshooting/subscription-failed/', status: '订阅层' },
+  { code: 'ERR_CONN_FAIL', title: '连接不上', desc: 'Connection refused/reset、时间同步偏差与节点端口阻断。', href: '/troubleshooting/connection-failed/', status: '传输层' },
+  { code: 'ERR_DNS_LEAK', title: 'DNS 异常', desc: 'NXDOMAIN 解析失败、Fake-IP 冲突与浏览器安全 DNS 绕过。', href: '/troubleshooting/dns-error/', status: '解析层' },
+  { code: 'ERR_BANDWIDTH', title: '速度慢与卡顿', desc: '晚高峰国际出口拥塞、QoS 限流与单线程吞吐瓶颈分析。', href: '/troubleshooting/slow-speed/', status: '性能层' },
+  { code: 'ERR_CLIENT_APP', title: '客户端故障', desc: 'Clash Verge Rev / v2rayN 无法启动、内核隔离与端口占用。', href: '/troubleshooting/clash-verge/', status: '应用层' },
+  { code: 'ERR_TUN_DEV', title: 'TUN 模式异常', desc: '服务模式未安装、Wintun 驱动权限不足与多端网卡冲突。', href: '/troubleshooting/tun-mode-failed/', status: '驱动层' },
+  { code: 'ERR_AI_ACCESS', title: 'AI 连接问题', desc: 'ChatGPT / Claude / Gemini 地区限制、1020 拦截与分流失误。', href: '/services/ai-connection-failed/', status: '应用风控' },
+  { code: 'ERR_MEDIA_GEO', title: '流媒体异常', desc: 'Netflix 自制剧、YouTube 送中(CN)与 Disney+ 报错 83 诊断。', href: '/services/streaming-compatibility/', status: '地域校验' },
+];
+
+const hotSolutions = [
+  { title: '节点全部超时但国内网页正常怎么办？', href: '/troubleshooting/all-nodes-timeout/', tag: 'P0 必查' },
+  { title: '订阅返回 HTTP 200 但内容为零（0 节点）解析', href: '/troubleshooting/subscription-http-200-empty/', tag: '订阅异常' },
+  { title: '节点延迟正常（绿字）却打不开任何网页', href: '/troubleshooting/latency-ok-no-traffic/', tag: 'DNS / 代理接管' },
+  { title: 'Clash Verge Rev 服务模式与 TUN 启动失败修复', href: '/troubleshooting/clash-verge/', tag: '桌面核心' },
+  { title: 'TLS 握手失败与系统时钟偏差（>90秒）排障', href: '/troubleshooting/tls-handshake-failed/', tag: '证书与时钟' },
+  { title: '机场突然全线断连：如何区分临时故障与停止运营？', href: '/risks/outage-vs-shutdown/', tag: '风险辨析' },
+];
+
+const networkTopics = [
+  { title: 'IEPL 专线原理', href: '/network/iepl/', desc: '国际以太网专线为什么能降低晚高峰公网抖动与丢包。' },
+  { title: 'IPLC 专线原理', href: '/network/iplc/', desc: '端到端内网传输特性与常见的宣传口径辨析。' },
+  { title: 'BGP 与三网优化', href: '/network/bgp/', desc: '国内多线入口如何适配电信、联通、移动跨网调度。' },
+  { title: '节点测速方法论', href: '/network/speedtest/', desc: '区分 TLS RTT、HTTPS 体感延迟与单/多线程吞吐。' },
+  { title: 'DNS 与 Fake-IP 原理', href: '/network/dns-principles/', desc: '理解本地 DNS 污染、DoH 与客户端分流解析逻辑。' },
+  { title: '原生 IP vs 广播 IP', href: '/network/native-ip/', desc: '流媒体送中、AI 地区判定的底层 IP 数据库逻辑。' },
+];
+
+const toolsPreview = [
+  { title: '交互式 8 步故障诊断向导', href: '/diagnose/', tag: '核心入口' },
+  { title: '流量消耗与套餐月均成本计算器', href: '/tools/traffic-calculator/', tag: '成本模型' },
+  { title: '每 GB 真实单价 & 倍率计算器', href: '/tools/cost-per-gb/', tag: '防坑核对' },
+  { title: 'HTTP 状态码与错误代码词典', href: '/tools/error-codes/', tag: '日志检索' },
+  { title: '客户端日志敏感信息本地脱敏', href: '/tools/log-sanitizer/', tag: '隐私保护' },
+  { title: '32 品牌参数多维对比工具', href: '/tools/brand-compare/', tag: '决策对比' },
+];
+
+const latestUpdates = [
+  { date: '2026-11-26', category: '品牌数据库', title: '完成 32 家机场品牌去重与 16 项资料冲突透明建档', href: '/data-sources/' },
+  { date: '2026-11-26', category: '旗舰实测', title: '光速云 2026-08-19 电信/移动/联通 5 组 MiaoKo 截图与套餐核对上线', href: '/brands/guangsuyun/' },
+  { date: '2026-11-26', category: '故障知识库', title: '新增订阅 HTTP 200 空节点、403/404/502 与 TUN 驱动冲突 33 篇专项指南', href: '/troubleshooting/' },
+  { date: '2026-11-26', category: '客户端实体', title: '整理六大平台（含 OpenWrt Nikki/OpenClash）20+ 主流客户端官方源', href: '/clients/' },
+];
+
+const otherTier1Brands = TIER1_PROMO_BRANDS.filter((b) => b.slug !== 'guangsuyun').slice(0, 6);
+---
+
+<BaseLayout
+  title="节点故障 — 网络故障诊断知识库、代理客户端指南与机场品牌实测数据库"
+  description={SITE.description}
+  structuredData={homeSchemas}
+>
+  <!-- Section 1: Hero (Asymmetric Split Light Diagnostics Console) -->
+  <section id="site-search" class="border-b border-slate-200 bg-white">
+    <div class="max-w-[1400px] mx-auto px-4 sm:px-6 py-10 sm:py-14">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div class="lg:col-span-7 space-y-5">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-xs font-mono text-blue-800">
+            <span class="w-2 h-2 rounded-full bg-blue-700"></span>
+            <span>NODE DIAGNOSTICS · 网络故障诊断与决策知识库</span>
+          </div>
+
+          <h1 class="text-3xl sm:text-5xl font-bold tracking-tight text-slate-900 leading-[1.15]">
+            先定位节点故障根因，<br class="hidden sm:inline" />再判断线路质量与服务选择
+          </h1>
+
+          <p class="text-base sm:text-lg text-slate-600 leading-relaxed max-w-2xl">
+            遇到节点全部超时、订阅更新 403/404、有延迟却打不开网页或晚高峰频繁断线？本站按「本地网络 → 客户端权限 → 订阅与协议 → 线路稳定性」顺序帮您逐层排查，并提供 {ALL_BRANDS.length} 家机场公开档案与原始测速证据。
+          </p>
+
+          <!-- Search Trigger + Primary Actions -->
+          <div class="flex flex-wrap items-center gap-3 pt-1">
+            <a
+              href="/diagnose/"
+              class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-sm sm:text-base font-semibold shadow-sm transition-colors"
+            >
+              <span>立即开始 8 步故障诊断</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+              </svg>
+            </a>
+            <button
+              type="button"
+              onclick="document.getElementById('open-search-btn')?.click()"
+              class="inline-flex items-center gap-2 px-4 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 text-sm font-medium transition-colors cursor-pointer"
+            >
+              <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <circle cx="11" cy="11" r="8" />
+                <path d="m21 21-4.3-4.3" />
+              </svg>
+              <span>全站检索故障、错误码或品牌</span>
+            </button>
+            <a
+              href="/brands/"
+              class="inline-flex items-center gap-1.5 px-4 py-3 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-sm font-medium transition-colors"
+            >
+              <span>浏览 {ALL_BRANDS.length} 家品牌库</span>
+            </a>
+          </div>
+
+          <!-- Quick Symptom Links -->
+          <div class="pt-3">
+            <div class="text-xs font-mono uppercase tracking-wider text-slate-500 mb-2">常见故障快捷直达：</div>
+            <div class="flex flex-wrap gap-2">
+              <a href="/troubleshooting/all-nodes-timeout/" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-50 hover:bg-blue-50 border border-slate-200 hover:border-blue-300 text-slate-800">节点全部超时</a>
+              <a href="/troubleshooting/subscription-http-200-empty/" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-50 hover:bg-blue-50 border border-slate-200 hover:border-blue-300 text-slate-800">订阅 200 但 0 节点</a>
+              <a href="/troubleshooting/latency-ok-no-traffic/" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-50 hover:bg-blue-50 border border-slate-200 hover:border-blue-300 text-slate-800">有延迟却打不开</a>
+              <a href="/troubleshooting/tun-mode-failed/" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-50 hover:bg-blue-50 border border-slate-200 hover:border-blue-300 text-slate-800">TUN 启动失败</a>
+              <a href="/services/gemini-something-went-wrong/" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-50 hover:bg-blue-50 border border-slate-200 hover:border-blue-300 text-slate-800">Gemini 报错</a>
+              <a href="/risks/outage-vs-shutdown/" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-50 hover:bg-blue-50 border border-slate-200 hover:border-blue-300 text-slate-800">断线 vs 跑路辨析</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Observatory Overview Panel (Real Static Metrics Only, No Fake Live Counters) -->
+        <div class="lg:col-span-5 observatory-card observatory-grid rounded-2xl p-6 space-y-5">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+            <span class="text-xs font-mono uppercase tracking-wider text-sky-400">Knowledge Base Architecture</span>
+            <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">静态可审计档案</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3 font-mono">
+            <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-3.5">
+              <div class="text-2xl font-bold text-white">33+</div>
+              <div class="text-xs text-slate-400 mt-0.5">故障专题指南</div>
+            </div>
+            <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-3.5">
+              <div class="text-2xl font-bold text-white">{ALL_BRANDS.length}</div>
+              <div class="text-xs text-slate-400 mt-0.5">去重机场品牌档案</div>
+            </div>
+            <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-3.5">
+              <div class="text-2xl font-bold text-white">{ALL_CLIENTS.length}</div>
+              <div class="text-xs text-slate-400 mt-0.5">主流客户端实体库</div>
+            </div>
+            <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-3.5">
+              <div class="text-2xl font-bold text-sky-400">11</div>
+              <div class="text-xs text-slate-400 mt-0.5">本地交互工具</div>
+            </div>
+          </div>
+
+          <div class="rounded-xl bg-slate-900/80 border border-slate-800 p-4 text-xs text-slate-300 space-y-2">
+            <div class="font-semibold text-white">用户故障决策路径</div>
+            <div class="font-mono text-[11px] text-sky-300 leading-relaxed">
+              故障搜索 → 症状识别 → 原因诊断 → 本地修复 → 服务质量判断 → 品牌比较 → 套餐核价 → 透明入口
+            </div>
+            <p class="text-[11px] text-slate-400">
+              原则声明：本站不展示虚构实时在线节点数或虚假监控告警，优先帮您排除本机与客户端问题。
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 2: Nine-Grid Fault Categories -->
+  <section class="max-w-[1400px] mx-auto px-4 sm:px-6 py-12">
+    <div class="flex flex-wrap items-end justify-between gap-4 mb-6">
+      <div>
+        <span class="text-xs font-mono uppercase tracking-wider text-blue-700 font-semibold">02 / Fault Taxonomy</span>
+        <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 mt-1">九宫格故障分类入口</h2>
+      </div>
+      <a href="/troubleshooting/" class="text-sm font-semibold text-blue-700 hover:underline">查看全部 33 个故障排查专题 →</a>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      {nineGridFaults.map((item) => (
+        <a
+          href={item.href}
+          class="group rounded-xl border border-slate-200 bg-white p-5 hover:border-blue-400 hover:shadow-md transition-all flex flex-col justify-between"
+        >
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+              <code class="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-100 text-slate-700">{item.code}</code>
+              <span class="text-[11px] font-mono text-blue-700 font-semibold">{item.status}</span>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900 group-hover:text-blue-700 mb-1.5">{item.title}</h3>
+            <p class="text-sm text-slate-600 leading-relaxed">{item.desc}</p>
+          </div>
+          <div class="mt-4 text-xs font-semibold text-blue-700 group-hover:translate-x-0.5 transition-transform">进入排查路线 →</div>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <!-- Section 3 & 4 & 5: Hot Solutions + By Client + By OS -->
+  <section class="border-y border-slate-200 bg-white py-12">
+    <div class="max-w-[1400px] mx-auto px-4 sm:px-6 space-y-12">
+      <!-- Section 3: Hot Solutions -->
+      <div>
+        <div class="flex flex-wrap items-end justify-between gap-4 mb-5">
+          <div>
+            <span class="text-xs font-mono uppercase tracking-wider text-blue-700 font-semibold">03 / Hot Fixes</span>
+            <h2 class="text-2xl font-bold text-slate-900 mt-1">热门故障解决方案</h2>
+          </div>
+          <a href="/diagnose/" class="text-sm font-semibold text-blue-700 hover:underline">不确定原因？前往诊断向导 →</a>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          {hotSolutions.map((sol) => (
+            <a href={sol.href} class="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50/60 hover:bg-blue-50/50 hover:border-blue-300 px-4 py-3.5 transition-colors">
+              <span class="text-sm sm:text-base font-semibold text-slate-900">{sol.title}</span>
+              <span class="shrink-0 text-[11px] font-mono px-2 py-0.5 rounded bg-white border border-slate-200 text-slate-600">{sol.tag}</span>
+            </a>
+          ))}
+        </div>
+      </div>
+
+      <!-- Section 4 & 5: By Client & By OS -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        <div class="lg:col-span-7">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <span class="text-xs font-mono uppercase tracking-wider text-blue-700 font-semibold">04 / By Client</span>
+              <h2 class="text-xl font-bold text-slate-900 mt-0.5">按代理客户端寻找方案</h2>
+            </div>
+            <a href="/clients/" class="text-xs sm:text-sm font-semibold text-blue-700 hover:underline">全部客户端 →</a>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {ALL_CLIENTS.slice(0, 8).map((c) => (
+              <a href={`/clients/${c.slug}/`} class="rounded-xl border border-slate-200 p-3.5 hover:border-blue-300 transition-colors bg-white">
+                <div class="flex items-center justify-between gap-2 mb-1">
+                  <span class="font-bold text-slate-900 text-sm">{c.name}</span>
+                  <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">{c.coreEngine}</span>
+                </div>
+                <p class="text-xs text-slate-500 line-clamp-1">{c.platforms.join(' / ')} · {c.pricingModel}</p>
+              </a>
+            ))}
+          </div>
+        </div>
+
+        <div class="lg:col-span-5">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <span class="text-xs font-mono uppercase tracking-wider text-blue-700 font-semibold">05 / By OS</span>
+              <h2 class="text-xl font-bold text-slate-900 mt-0.5">按操作系统寻找方案</h2>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {CLIENT_PLATFORMS.map((p) => (
+              <a href={`/clients/${p.slug}/`} class="rounded-xl border border-slate-200 p-3.5 hover:border-blue-300 bg-slate-50/70 transition-colors">
+                <div class="font-bold text-slate-900 text-sm mb-1">{p.name}</div>
+                <p class="text-xs text-slate-600 line-clamp-2">{p.intro}</p>
+              </a>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 6 & 7: Network Knowledge & Diagnostic Tools -->
+  <section class="max-w-[1400px] mx-auto px-4 sm:px-6 py-12">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      <div class="lg:col-span-7">
+        <div class="flex items-center justify-between mb-5">
+          <div>
+            <span class="text-xs font-mono uppercase tracking-wider text-blue-700 font-semibold">06 / Network Architecture</span>
+            <h2 class="text-2xl font-bold text-slate-900 mt-0.5">节点与线路技术知识</h2>
+          </div>
+          <a href="/network/" class="text-sm font-semibold text-blue-700 hover:underline">全部线路科普 →</a>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          {networkTopics.map((topic) => (
+            <a href={topic.href} class="rounded-xl border border-slate-200 bg-white p-4 hover:border-blue-300 transition-colors">
+              <h3 class="font-bold text-slate-900 text-base mb-1">{topic.title}</h3>
+              <p class="text-xs sm:text-sm text-slate-600">{topic.desc}</p>
+            </a>
+          ))}
+        </div>
+      </div>
+
+      <div class="lg:col-span-5">
+        <div class="flex items-center justify-between mb-5">
+          <div>
+            <span class="text-xs font-mono uppercase tracking-wider text-blue-700 font-semibold">07 / Local Utilities</span>
+            <h2 class="text-2xl font-bold text-slate-900 mt-0.5">网络诊断与计算工具</h2>
+          </div>
+          <a href="/tools/" class="text-sm font-semibold text-blue-700 hover:underline">全部 11 款工具 →</a>
+        </div>
+        <div class="observatory-card rounded-2xl p-5 space-y-2.5">
+          {toolsPreview.map((tool) => (
+            <a href={tool.href} class="flex items-center justify-between gap-2 rounded-lg bg-slate-900/90 hover:bg-slate-800 border border-slate-800 px-3.5 py-2.5 transition-colors">
+              <span class="text-sm font-medium text-white">{tool.title}</span>
+              <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-sky-950 text-sky-300 border border-sky-800 shrink-0">{tool.tag}</span>
+            </a>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 8 & 9: Stability Selection Guide + Guangsuyun Primary & Tier 1 Brands -->
+  <section class="border-t border-slate-200 bg-white py-12">
+    <div class="max-w-[1400px] mx-auto px-4 sm:px-6 space-y-10">
+      <!-- Section 8: Stability & Brand Selection Guide -->
+      <div class="rounded-2xl border border-slate-200 bg-slate-50 p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        <div class="max-w-3xl space-y-2">
+          <span class="text-xs font-mono uppercase tracking-wider text-blue-700 font-semibold">08 / Service Selection Guide</span>
+          <h2 class="text-2xl font-bold text-slate-900">排除本地故障后仍频繁断线？如何评估稳定服务与备用机场</h2>
+          <p class="text-sm sm:text-base text-slate-600">
+            如果已完成时钟同步、更换客户端与手机热点对比，节点依旧在晚高峰高丢包或反复超时，通常属于上游线路超售或协议特征受阻。建议优先查看运营历史较长、支持月付试水及保留原始测速截图的品牌档案。
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-3 shrink-0">
+          <a href="/recommend/stable/" class="px-4 py-2.5 rounded-xl bg-slate-900 text-white text-sm font-semibold hover:bg-slate-800">稳定机场判断指南</a>
+          <a href="/recommend/backup/" class="px-4 py-2.5 rounded-xl bg-white border border-slate-300 text-slate-800 text-sm font-semibold hover:bg-slate-100">备用方案选型</a>
+        </div>
+      </div>
+
+      <!-- Section 9: Guangsuyun Primary Showcase + Tier 1 Brands -->
+      <div>
+        <div class="flex flex-wrap items-end justify-between gap-4 mb-6">
+          <div>
+            <span class="text-xs font-mono uppercase tracking-wider text-blue-700 font-semibold">09 / Featured Brand & Tier-1 Directory</span>
+            <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 mt-1">第一主推品牌专题与重点档案</h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1">
+              声明：下方展示顺序属于商业推广合作排序（第一推广梯队），与客观多期实测排名相互独立；含推广链接，通过链接注册可能为本站带来佣金。
+            </p>
+          </div>
+          <a href="/brands/" class="text-sm font-semibold text-blue-700 hover:underline">查看全部 {ALL_BRANDS.length} 家品牌库 →</a>
+        </div>
+
+        <!-- Guangsuyun Flagship Card -->
+        <div class="rounded-2xl border-2 border-blue-200 bg-gradient-to-br from-blue-50/60 via-white to-slate-50 p-6 sm:p-8 mb-8">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <div class="lg:col-span-8 space-y-4">
+              <div class="flex flex-wrap items-center gap-3">
+                <BrandLogo name={PRIMARY_BRAND.name} logo={PRIMARY_BRAND.logo} accentColor={PRIMARY_BRAND.accentColor} size="lg" />
+                <div>
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="px-2.5 py-0.5 rounded bg-blue-700 text-white text-xs font-bold">第一主推旗舰品牌</span>
+                    <span class="px-2.5 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-mono">2020年运营记录 · 含实测图集</span>
+                  </div>
+                  <h3 class="text-2xl font-bold text-slate-900 mt-1">{PRIMARY_BRAND.name}（{PRIMARY_BRAND.englishName}）</h3>
+                </div>
+              </div>
+
+              <p class="text-sm sm:text-base text-slate-700 leading-relaxed">{PRIMARY_BRAND.summary}</p>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                <div class="rounded-xl bg-white border border-slate-200 p-3">
+                  <div class="text-slate-500">入门参考（年付/月付）</div>
+                  <div class="font-mono font-bold text-slate-900 mt-0.5">¥99/年 · ¥25/月起</div>
+                </div>
+                <div class="rounded-xl bg-white border border-slate-200 p-3">
+                  <div class="text-slate-500">线路与协议</div>
+                  <div class="font-semibold text-slate-900 mt-0.5">IEPL / IPLC · VLESS / SS</div>
+                </div>
+                <div class="rounded-xl bg-white border border-slate-200 p-3">
+                  <div class="text-slate-500">优惠码与客户端</div>
+                  <div class="font-mono font-semibold text-blue-700 mt-0.5">AMM · 自研+第三方订阅</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="lg:col-span-4 flex flex-col gap-3">
+              <a
+                href="/brands/guangsuyun/"
+                class="w-full py-3 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-center text-sm font-semibold transition-colors"
+              >
+                阅读光速云万字深度评测 →
+              </a>
+              <a
+                href="/brands/guangsuyun/pricing/"
+                class="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 text-center text-sm font-medium transition-colors"
+              >
+                核对 7 档套餐与 59GB/69GB 差异
+              </a>
+              {PRIMARY_BRAND.affiliateUrl && (
+                <a
+                  href={PRIMARY_BRAND.affiliateUrl}
+                  target="_blank"
+                  rel="nofollow sponsored noopener"
+                  data-affiliate-brand="guangsuyun"
+                  data-cta-pos="home-hero-flagship"
+                  class="w-full py-2.5 px-4 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-center text-sm font-semibold transition-colors"
+                >
+                  前往光速云注册入口（含推广链接）
+                </a>
+              )}
+              <p class="text-[11px] text-slate-500 text-center">含推广链接，通过链接注册可能为本站带来佣金，不影响用户支付价格。</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          {otherTier1Brands.map((brand) => (
+            <BrandCard brand={brand} />
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 10 & 11: Latest Updates & Methodology/Disclosure -->
+  <section class="max-w-[1400px] mx-auto px-4 sm:px-6 py-12 space-y-10">
+    <div>
+      <span class="text-xs font-mono uppercase tracking-wider text-blue-700 font-semibold">10 / Changelog</span>
+      <h2 class="text-2xl font-bold text-slate-900 mt-0.5 mb-4">最新评测、教程与资料核实动态</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {latestUpdates.map((item) => (
+          <a href={item.href} class="rounded-xl border border-slate-200 bg-white p-4 hover:border-blue-300 transition-colors flex items-start justify-between gap-4">
+            <div>
+              <span class="inline-block text-[11px] font-mono px-2 py-0.5 rounded bg-slate-100 text-slate-700 mb-1.5">{item.category}</span>
+              <h3 class="text-sm sm:text-base font-semibold text-slate-900">{item.title}</h3>
+            </div>
+            <span class="text-xs font-mono text-slate-400 shrink-0">{item.date}</span>
+          </a>
+        ))}
+      </div>
+    </div>
+
+    <div class="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
+      <span class="text-xs font-mono uppercase tracking-wider text-blue-700 font-semibold">11 / Methodology & Transparency</span>
+      <h2 class="text-xl font-bold text-slate-900 mt-1 mb-3">评测方法、数据分级与商业声明</h2>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5 text-sm text-slate-600">
+        <div>
+          <h3 class="font-bold text-slate-900 mb-1">1. 严格区分数据来源</h3>
+          <p>全站强制区分 Measured（原始测试截图）、Vendor（品牌资料）、Historical（历史档案）与 Pending Verification（待复核），绝不把商家文案写成实测结果。</p>
+        </div>
+        <div>
+          <h3 class="font-bold text-slate-900 mb-1">2. 公开保留冲突记录</h3>
+          <p>对于资料中出现的价格口径冲突（如 59GB vs 69GB）、双优惠码或跨品牌重复测速记录，均公开归档于 <a href="/data-sources/" class="text-blue-700 underline">数据冲突库</a>。</p>
+        </div>
+        <div>
+          <h3 class="font-bold text-slate-900 mb-1">3. 商业独立披露</h3>
+          <p>本站通过品牌推广链接获取维护收入，所有推广入口均标明 <code class="text-xs">nofollow sponsored</code> 并附透明说明，不影响故障排障指南的技术中立性。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

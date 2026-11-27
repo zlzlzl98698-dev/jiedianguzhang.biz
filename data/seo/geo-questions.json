@@ -1,0 +1,30 @@
+{
+  "generatedAt": "2026-11-26",
+  "questions": [
+    {
+      "question": "节点全部超时但普通国内网页正常，是不是机场跑路了？",
+      "targetUrl": "/troubleshooting/all-nodes-timeout/",
+      "answerSummary": "不一定。全节点超时首先应排查本机系统时间偏差（>90秒会导致 TLS/VMess 失败）、本地运营商或防火墙端口拦截、以及订阅域名变更导致的陈旧节点缓存；若切换手机热点且更新最新订阅后仍全线失联超过数天且官网公告停服，才应评估服务终止风险。"
+    },
+    {
+      "question": "订阅更新提示 HTTP 200 但导入后节点列表为空怎么解决？",
+      "targetUrl": "/troubleshooting/subscription-http-200-empty/",
+      "answerSummary": "HTTP 200 空节点常见原因有三：套餐到期或流量耗尽后服务器下发了空提示配置、客户端类型与订阅格式不匹配（如 Clash YAML 导入了 v2rayNG）、或服务端启用了旧版客户端不支持的 Hysteria 2 / VLESS-Reality 协议。"
+    },
+    {
+      "question": "光速云 8 元/月是普通月付价格吗？",
+      "targetUrl": "/brands/guangsuyun/",
+      "answerSummary": "不是。光速云轻量版 ¥99/年折算约 ¥8.25/月属于年付一次性付款后的均摊成本，单月购买的极速版（168GB/月）起步价为 ¥25/月。"
+    },
+    {
+      "question": "为什么香港节点测速很快却打不开 Gemini 或网页版 ChatGPT？",
+      "targetUrl": "/services/gemini-something-went-wrong/",
+      "answerSummary": "OpenAI 与 Google Gemini 对港澳地区及数据中心 IP 存在区域与风控限制。如 2026-08-19 实测截图显示香港节点在 OpenAI 侧常仅支持 APP 端且 Gemini 返回失败，需切换至新加坡、日本或美国节点访问。"
+    },
+    {
+      "question": "专属客户端机场和第三方订阅机场有什么区别？",
+      "targetUrl": "/brands/clients/",
+      "answerSummary": "专属客户端（如隐形人、飞猫云）下载登录即可连接，无需折腾订阅转换，但无法导入 Clash Verge Rev、Shadowrocket 或 OpenWrt 软路由；支持第三方订阅的机场（如光速云、一翻云）可在各类开源软件中灵活定制分流规则。"
+    }
+  ]
+}

@@ -1,0 +1,484 @@
+---
+import PillarShell, { type PillarHeading } from '@/components/pillar/PillarShell.astro';
+import PillarFaq, { type FaqItem } from '@/components/pillar/PillarFaq.astro';
+import AnswerSummary from '@/components/AnswerSummary.astro';
+import SourceNote from '@/components/SourceNote.astro';
+import { getTopicsByPillar } from '@/data/pillars';
+import { SITE } from '@/data/site';
+import { stripInlineMarkdown } from '@/utils/inlineMarkdown';
+
+const topics = getTopicsByPillar('guides');
+
+const headings: PillarHeading[] = [
+  { slug: 'guides-sop', text: '一、新手从零到稳定运行的标准六步 SOP' },
+  { slug: 'pre-checks', text: '二、安装与使用前的三项环境准备检查' },
+  { slug: 'os-paths', text: '三、Windows / macOS / Android / iOS 四端实操配置路线' },
+  { slug: 'subscription-import', text: '四、订阅链接导入、格式匹配与自动更新策略' },
+  { slug: 'proxy-modes', text: '五、Rule 智能分流、Global 全局与 Direct 直连模式差异' },
+  { slug: 'sysproxy-vs-tun', text: '六、系统代理（System Proxy）vs TUN 虚拟网卡深度比较' },
+  { slug: 'dns-multidevice-upgrade', text: '七、DNS 覆写、局域网多设备共享与版本升级备份指南' },
+  { slug: 'verify-and-diagnose', text: '八、上线完成如何自检（附报错直达排障中心）' },
+  { slug: 'subtopics', text: '九、延伸阅读：14 篇深度任务型教程直达入口' },
+  { slug: 'faq', text: '十、客户端使用教程高频 FAQ（15 问）' },
+];
+
+const faqItems: FaqItem[] = [
+  {
+    q: '新手第一次买好机场订阅，最正确的上手顺序应该是什么？',
+    a: '严格按六步走可避开绝大多数坑：① 先核对操作系统时间同步且未开启其他冲突加速软件；② 根据设备在客户端库选官方开源端（Win/Mac 用 Clash Verge Rev 或 v2rayN，安卓用 v2rayNG/FlClash，iOS 用 Shadowrocket）；③ 从 GitHub Releases 或正版 App Store 下载安装；④ 复制官方后台原生订阅 URL 导入并拉取节点；⑤ 把代理模式设为 Rule（规则分流）而非 Global 全局；⑥ 打开连接测速并在浏览器确认国内外网站分流正常。',
+    note: '对应正文「标准六步 SOP」。',
+  },
+  {
+    q: '导入机场给的订阅链接后，节点列表一片空白（或提示 0 个节点）怎么办？',
+    a: '最常见有三种情况：① 订阅格式和软件不匹配，比如把 Clash YAML 链接填进了仅识别 Base64 的老软件或把 Base64 填进了官方 sing-box；② 机场使用了较新协议（AnyTLS、Hysteria 2、VLESS-Reality），而你电脑上装了停更几年的旧 Clash for Windows；③ 订阅到期/流量清零导致服务器返回 HTTP 200 提示文本。先核对官网到期日，升级到最新版客户端，再核查具体对应教程。',
+  },
+  {
+    q: '日常应该一直开「Rule 规则分流」还是「Global 全局代理」？',
+    a: '日常 99% 时间都应该保持在 **Rule（规则分流）** 模式！Rule 模式能依据内置 GEOIP 与域名列表自动让国内网站（微信、支付宝、网盘、视频、国内高校内网）直连不消耗套餐流量；只有当你想强制排查是不是某一条规则写漏了导致特定海外网站打不开时，才临时切去 Global 测试几十秒，验证完立刻切回 Rule（或编写专门规则补充），切勿长期开着 Global 刷国内资源。',
+  },
+  {
+    q: '「系统代理（System Proxy）」和「TUN 模式（虚拟网卡）」究竟选哪个好？',
+    a: '如果你平时主要用 Chrome/Edge 浏览器查网页资料，优先开启「系统代理」即可，对电脑性能几乎无损耗且不容易和公司 VPN 冲突；如果你是程序员需要让终端命令行（git/curl/npm/Docker）、IDE AI 插件（Cursor/Copilot）或部分不读取 Windows 系统代理的桌面软件也顺畅走分流，则必须打开 TUN 模式（Windows 下须在客户端安装服务模式并赋予管理员权限）。切记不要同时在两款软件里都打开 TUN。',
+  },
+  {
+    q: '我可以在哪拿到安全的订阅转换？能直接把订阅链接贴进百度搜到的在线转换网站吗？',
+    a: '非常不建议把含真实个人认证 Token 的完整订阅链接贴到任何来历不明的公开「在线订阅转换」网站，因为第三方后端日志可以轻易记录下你的完整节点与额度凭据。优先使用机场面板自带的 `?flag=clash` / `?target=singbox` 官方原生输出；如果必须转格式，请选用客户端（如 Hiddify、Karing 或自建内网转换服务）在本地安全解析。',
+  },
+  {
+    q: '订阅的「自动更新间隔（Update Interval）」设置多久更新一次最合适？',
+    a: '建议设为 `720 分钟`（12 小时）或 `1440 分钟`（24 小时），不要设为每 5 分钟自动拉取一次。机场订阅面板前端普遍部署有防火墙频控策略（WAF），客户端过于频繁高频定时轮询极易被判定为恶意爬虫直接触发 HTTP 403 拒绝服务。节点平时稳定时无需频繁更新，仅在官网公告新增/替换线路后手动点一次刷新即可。',
+  },
+  {
+    q: '开着 Clash 或 v2rayN 电脑突然没网络、连国内百度都打不开是什么原因？',
+    a: '90% 是因为你非正常关机或直接强制结束了代理程序，导致操作系统网络设置里残留了 `127.0.0.1:7890` / `7897` 死代理地址！只要重新正常打开客户端并点击一次关闭「系统代理」开关，或者在 Windows「设置 → 网络和 Internet → 代理」里把手动设置代理关掉，就能立刻恢复国内直连。',
+  },
+  {
+    q: '怎么在局域网里让家里的 Switch 游戏机、电视盒子或台式机共享电脑上的代理？',
+    a: '无需折腾软路由也可实现临时共享：在桌面端 Clash Verge Rev / v2rayN 设置中勾选开启「允许局域网连接（Allow LAN）」，记录下当前电脑的局域网内网 IP（如 `192.168.1.105`）和混合端口（如 `7897`）；然后在电视或游戏机的 Wi-Fi 代理选项里选择手动代理，填入上述内网 IP 与端口即可（注意关闭 Windows 防火墙对对应内网端口的入站拦截）。',
+  },
+  {
+    q: '为什么手机或电脑开启代理后，某些银行 App、政务网站打不开或极卡？',
+    a: '通常由两类情况引发：① 误开了 Global 全局模式导致国内安全网站看到海外 IP 后拒绝服务；② 在开启 TUN + Fake-IP 模式下，少数强检验原生本地证书或直连网络的国内金融/政务/企业内网应用识别了虚拟网卡 DNS 特征。解决方法是切回 Rule 模式，并将相关应用或域名的直连规则/绕过列表写入客户端跳过名单（Tun/Bypass 列表）。',
+  },
+  {
+    q: '客户端提示更新新版本，我应该直接覆盖安装吗？需要提前备份什么？',
+    a: '千万不要在未备份的情况下盲目跨大版本覆盖升级！请先在软件内导出/打开配置目录，备份当前已导入的订阅源 URL 列表、自己编写的覆写脚本（Merge/Script）和规则文件。特别是从旧核心迁移到新版 Mihomo 或 sing-box 1.12+ 时，旧配置里已废弃的 YAML/JSON 字段有时会直接导致新核心启动失败，做好备份才能随时回退。',
+  },
+  {
+    q: '想看自己到底是卡在 DNS、TLS 还是节点本身，去哪看网络日志最有效？',
+    a: '所有现代客户端都自带实时「连接（Connections）」和「日志（Logs）」页面。把日志级别临时从 `info` 切换为 `debug`，然后刷新一次打不开的目标网页：如果日志里根本没有出现那个域名，说明流量根本没进客户端（检查系统代理/TUN）；如果出现了域名却紧跟着 `i/o timeout`、`reset by peer` 或 `TLS handshake`，就把关键报错截图或用脱敏工具去掉节点 IP 后对照本站排障指南查原因。',
+  },
+  {
+    q: '已经按教程一步步配置完了，如果依然报错或全部超时怎么办？',
+    a: '不要重复反复卸载重装客户端，直接打开本站的故障排查中心（/troubleshooting/）或运行本地 8 步交互诊断向导（/diagnose/）。把具体报错代码（例如 403、200 空内容、TLS 失败、Connection refused）与操作系统的对应条目核对即可快速锁定卡点。',
+  },
+  {
+    q: '同一套机场订阅导入多个手机和电脑客户端时，怎么防止各台设备分流不一致？',
+    a: '最简洁的方法是保持各端均选用基于 Mihomo 内核或 sing-box 的统一系软件（如全端采用 FlClash、Clash Mi 或 Karing），或由机场本身直接维护完备的远端 Clash YAML 默认策略模板，尽量少在单一设备上写入私有手工硬编码覆盖规则，以免各端更新后节点组对齐不一致。',
+  },
+  {
+    q: '配置里的 Rule-Providers（远端分流规则集）更新失败，会导致断网吗？',
+    a: '通常只要本地磁盘里已经缓存过一次规则文件，单次更新拉取失败并不会令现网连接直接中断（内核会降级沿用上一份缓存规则）；但如果第一次全空白安装就因为 GitHub/CDN 节点尚未连通而拉不下任何 RuleSet，规则匹配就会全面失效退化为默认匹配，此时需提前配好国内镜像直连加速或由机场订阅内嵌本地基础规则。',
+  },
+  {
+    q: '升级电脑主板、重装操作系统或者换手机之后，怎样迁移原来顺手的配置最省事？',
+    a: '遵循四步迁移法：① 在旧机上把客户端 Profiles 与自定义 Merge 覆写剧本打包备份到加密盘，并在安全笔记里记录官方原生订阅 URL；② 新机仅从 GitHub/App Store 官方渠道重装最新版主软件；③ 导入配置后先核对系统时间、关闭浏览器安全 DNS；④ 启用规则模式检查 Connections 日志，确认旧分流习惯完好复现即可。',
+  },
+];
+
+const schemas = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: '代理软件安装配置、分流规则与网络诊断实操教程总入口',
+    url: `${SITE.url}/guides/`,
+    description:
+      '系统梳理从零挑选并安全安装客户端、导入机场订阅、区分 Rule/Global/Direct 规则与系统代理/TUN 模式、配置多设备共享与日志排错的标准化指南。',
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqItems.map((f) => ({
+      '@type': 'Question',
+      name: stripInlineMarkdown(f.q),
+      acceptedAnswer: { '@type': 'Answer', text: stripInlineMarkdown(f.a) },
+    })),
+  },
+];
+---
+
+<PillarShell
+  title="代理客户端使用教程 — 安装、订阅导入、YAML 配置、TUN 模式与日志分析 | 节点故障"
+  description="新手从零上手标准化指南：覆盖 Win/macOS/Android/iOS 客户端安装与官方验证、订阅导入与更新策略、Rule/TUN 切换原理、多设备配置、升级备份与日志自检。"
+  breadcrumbName="使用教程"
+  breadcrumbHref="/guides/"
+  headings={headings}
+  structuredData={schemas}
+  quickActionLabel="配置完毕仍遇报错？跳转故障排查总中心 →"
+  quickActionHref="/troubleshooting/"
+>
+  <article class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 lg:p-10 space-y-8 prose-article">
+    <header class="pb-6 border-b border-slate-200 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span class="px-2.5 py-1 rounded bg-blue-50 text-blue-800 border border-blue-200 font-mono text-xs font-semibold">
+          PILLAR 08 · STEP-BY-STEP TASK HUB · 14 TUTORIALS
+        </span>
+        <span class="text-xs font-mono text-slate-500">教程体系更新：{SITE.verifiedAt}</span>
+      </div>
+      <h1 class="text-2xl sm:text-4xl font-bold text-slate-900 tracking-tight leading-tight">
+        代理软件安装配置、分流规则与日常使用实操教程总览
+      </h1>
+      <p class="text-base text-slate-600 leading-relaxed !mb-0">
+        本专题负责把复杂的技术参数翻译成按步就班的执行清单。无论你是刚买到订阅的纯新手，还是想搞清楚 TUN 模式、YAML 覆写和局域网多端共享的进阶用户，都可以顺着本页的标准路线图在 10 分钟内完成稳定上线，需要某个具体命令或配置文件明细时直接点击下方 14 篇细分任务页即可，无需在多篇文章间迷路。
+      </p>
+    </header>
+
+    <!-- 1. AnswerSummary + Standard 6-step SOP -->
+    <section id="guides-sop" class="!mt-6 space-y-4">
+      <AnswerSummary
+        title="上手路线核心结论（Answer-First）"
+        tag="按序执行 · 消除 80% 人为配置报错"
+        answer="正确安装并稳定运行一套代理客户端只需要按以下标准六步 SOP 顺序推进：① 核查本机系统时间同步并清理旧代理残留 → ② 按操作系统对应挑选正版开源客户端 → ③ 仅从官方 GitHub/App Store 下载安装并核对内核 → ④ 复制对应格式订阅 URL 导入（更新频率设 12–24 小时）→ ⑤ 代理模式保持 Rule 智能分流，浏览器用系统代理、终端或开发工具补开 TUN → ⑥ 运行 URL-Test 连通测试并用 Connections 日志自检分流准确度。"
+        conditions={[
+          '本页提供全局导航、核心原理对照与关键动作；详细单个客户端菜单截图级说明及 Clash YAML 语法示例，可直接点击对应二级专题精读。',
+          '切勿在未确认旧系统代理开关已关闭前反复安装多个客户端互相抢占端口。',
+        ]}
+      />
+
+      <h2>一、新手使用流程总览（六步标准化部署路线图）</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5 not-prose">
+        <div class="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-1.5">
+          <div class="text-xs font-mono font-bold text-blue-700">STEP 01 · 环境预检</div>
+          <div class="font-bold text-slate-900 text-sm">同步时间并卸载/退出冲突软件</div>
+          <p class="text-xs text-slate-600 leading-relaxed">确保操作系统时间偏差 &lt; 30 秒；关闭电脑上旧版 Clash/加速器/抓包软件的开机自启与代理接管。</p>
+        </div>
+        <div class="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-1.5">
+          <div class="text-xs font-mono font-bold text-blue-700">STEP 02 · 官方获取</div>
+          <div class="font-bold text-slate-900 text-sm">按系统 CPU 架构核对正版安装源</div>
+          <p class="text-xs text-slate-600 leading-relaxed">前往 <a href="/clients/" class="text-blue-700 underline">客户端实体库</a> 获取官方 GitHub 或海外 App Store 地址，严防搜索广告位假包。</p>
+        </div>
+        <div class="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-1.5">
+          <div class="text-xs font-mono font-bold text-blue-700">STEP 03 · 订阅导入</div>
+          <div class="font-bold text-slate-900 text-sm">匹配客户端格式导入并拉取节点</div>
+          <p class="text-xs text-slate-600 leading-relaxed">核对 Clash YAML vs Base64 vs JSON 差异，确认节点组正常加载且不为空（见 <a href="/guides/subscription-setup/" class="text-blue-700 underline">订阅教程</a>）。</p>
+        </div>
+        <div class="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-1.5">
+          <div class="text-xs font-mono font-bold text-blue-700">STEP 04 · 模式设定</div>
+          <div class="font-bold text-slate-900 text-sm">默认设为 Rule 分流并选定入口模式</div>
+          <p class="text-xs text-slate-600 leading-relaxed">保留 Rule 智能分流省流量；日常网页用系统代理，终端开发与全局接管再启用 TUN 模式。</p>
+        </div>
+        <div class="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-1.5">
+          <div class="text-xs font-mono font-bold text-blue-700">STEP 05 · 节点分组</div>
+          <div class="font-bold text-slate-900 text-sm">固定地区节点与 AI 分流组</div>
+          <p class="text-xs text-slate-600 leading-relaxed">先手动运行 URL-Test；使用 ChatGPT/Claude/Gemini 时单独指定新/日/美节点而非香港或随机跳变。</p>
+        </div>
+        <div class="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-1.5">
+          <div class="text-xs font-mono font-bold text-blue-700">STEP 06 · 校验验收</div>
+          <div class="font-bold text-slate-900 text-sm">用 Connections 面板核查分流生效</div>
+          <p class="text-xs text-slate-600 leading-relaxed">分别打开一个国内站点与海外站点，确认一个走 DIRECT、一个走所选节点即大功告成。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Pre-checks -->
+    <section id="pre-checks" class="space-y-4">
+      <h2>二、使用前的三项环境准备检查（决定能否一次成功）</h2>
+      <p>
+        在急着安装软件前花 1 分钟做三项预检查，往往能免去后续数小时排障（详细安装检验准则见 <a href="/guides/client-install/">客户端安装教程</a>）：
+      </p>
+      <ul>
+        <li><strong>系统时间与时区核对</strong>：VMess 与现代 TLS 1.3 握手允许的客户端与服务端时间误差上限仅约 90 秒。双系统用户（Windows + Ubuntu 切换后 Windows 时间常差 8 小时）务必打开系统「自动设置时间并立即同步」。</li>
+        <li><strong>确认网络与代理残留已清理</strong>：如果你之前装过其他加速工具、校园网拨号器或抓包工具（Fiddler/Charles），请先到系统网络设置查看「手动代理服务器」是否为关闭状态，确保原始国内宽带可以直接流畅访问国内网页。</li>
+        <li><strong>核对当前机场订阅支持度与设备数上线</strong>：确认自己的套餐确实提供第三方客户端订阅 URL（而非仅专属 App 登录），并了解当前订阅最多支持几台设备同时在线。</li>
+      </ul>
+    </section>
+
+    <!-- 3. OS Routes -->
+    <section id="os-paths" class="space-y-4">
+      <h2>三、Windows / macOS / Android / iOS 四端实操配置路线对照</h2>
+      <p>
+        不同系统软件界面与权限门槛各不相同，下表为你梳理四大主流终端的标准配置路径与对应详文入口：
+      </p>
+      <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white not-prose">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-200 font-semibold text-slate-700">
+              <th class="py-3 px-4 whitespace-nowrap">操作系统</th>
+              <th class="py-3 px-4 whitespace-nowrap">主流推荐配置组合</th>
+              <th class="py-3 px-4 whitespace-nowrap">关键权限与系统设定要点</th>
+              <th class="py-3 px-4 whitespace-nowrap">详细实操教程入口</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <tr>
+              <td class="py-2.5 px-4 font-semibold text-slate-900 whitespace-nowrap">Windows 10/11</td>
+              <td class="py-2.5 px-4 text-slate-700">Clash Verge Rev / v2rayN / FlClash</td>
+              <td class="py-2.5 px-4 text-slate-600">x64/arm64 架构对应；开 TUN 需装 Service Mode 或管理员提权；确认 Defender 未隔离内核。</td>
+              <td class="py-2.5 px-4 whitespace-nowrap"><a href="/guides/v2rayn-guide/" class="text-blue-700 underline">v2rayN 指南</a> · <a href="/guides/clash-config/" class="text-blue-700 underline">Clash 配置</a></td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-4 font-semibold text-slate-900 whitespace-nowrap">macOS (Intel / M系)</td>
+              <td class="py-2.5 px-4 text-slate-700">Clash Verge Rev / Stash / Surge Mac</td>
+              <td class="py-2.5 px-4 text-slate-600">Apple Silicon 选 arm64；首次开启需在「隐私与安全性」授权网络扩展与 Helper 服务。</td>
+              <td class="py-2.5 px-4 whitespace-nowrap"><a href="/guides/mihomo-guide/" class="text-blue-700 underline">Mihomo 指南</a> · <a href="/clients/macos/" class="text-blue-700 underline">macOS 选型</a></td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-4 font-semibold text-slate-900 whitespace-nowrap">Android 手机/平板</td>
+              <td class="py-2.5 px-4 text-slate-700">v2rayNG / FlClash / Clash Meta</td>
+              <td class="py-2.5 px-4 text-slate-600">批准 VpnService 创建提示；把应用设为电池「不受限制」防后台被杀；关闭系统私人 DNS 防冲突。</td>
+              <td class="py-2.5 px-4 whitespace-nowrap"><a href="/clients/android/" class="text-blue-700 underline">安卓端详解</a> · <a href="/troubleshooting/android-network/" class="text-blue-700 underline">安卓排障</a></td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-4 font-semibold text-slate-900 whitespace-nowrap">iPhone / iPad (iOS)</td>
+              <td class="py-2.5 px-4 text-slate-700">Shadowrocket / Stash / Karing</td>
+              <td class="py-2.5 px-4 text-slate-600">使用个人海外区 App Store 下载；允许「添加 VPN 配置」验证密码；Rule 规则数勿过于臃肿防杀后台。</td>
+              <td class="py-2.5 px-4 whitespace-nowrap"><a href="/guides/shadowrocket-guide/" class="text-blue-700 underline">Shadowrocket 指南</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 4. Subscription Import -->
+    <section id="subscription-import" class="space-y-4">
+      <h2>四、订阅链接导入、格式匹配与自动更新策略</h2>
+      <p>
+        点击「复制订阅地址」后导入失败，通常只是格式或更新方法出现了小偏差（参见 <a href="/guides/subscription-setup/">机场订阅导入详细教程</a>）：
+      </p>
+      <ul>
+        <li><strong>格式对应关系</strong>：<code>Clash Verge Rev / FlClash / Clash Meta / OpenClash</code> 原生读取 Clash YAML 配置；<code>v2rayN / v2rayNG / Shadowrocket</code> 原生识别通用 Base64 节点列表（其中小火箭与 v2rayN 新版也兼容多种常见格式）；<code>sing-box</code> 原生客户端需要 JSON 格式。在复制链接前看清机场后台有没有提供一键对应「导入 Clash / 导入 Shadowrocket」按钮。</li>
+        <li><strong>使用本地网络 vs 挂着代理拉取订阅</strong>：如果你的订阅链接域名在当前宽带下被阻断导致 <a href="/troubleshooting/subscription-failed/">订阅更新失败</a>（报错 TLS timeout），先找机场客服或发布页拿到备用防屏蔽订阅域，或者借用已知可连通的其他备用通道开启客户端更新，更新完即可断开辅助通道。</li>
+        <li><strong>禁用过高频率自动同步</strong>：订阅配置文件自动更新周期调至 12–24 小时一次最为安全，防止高频并发请求撞到服务端 Cloudflare 403 WAF 拦截。</li>
+      </ul>
+    </section>
+
+    <!-- 5. Proxy Modes & Routing -->
+    <section id="proxy-modes" class="space-y-4">
+      <h2>五、Rule 智能分流、Global 全局与 Direct 直连模式差异</h2>
+      <p>
+        所有现代规则代理客户端顶部最核心的切换栏都在这三个词之间切换（原理剖析见 <a href="/guides/routing-rules/">分流规则原理</a> 与 <a href="/guides/clash-config/">Clash YAML 结构知识</a>）：
+      </p>
+      <ul>
+        <li><strong>Rule（规则分流 —— 日常唯一推荐默认）</strong>：客户端每接到一条请求，都会按顺序扫过 <code>Rules:</code> 列表——命中国内网站或 <code>GEOIP,CN</code> 时直接走 <code>DIRECT</code>（本地宽带出网），命中广告名单走 <code>REJECT</code>，命中海外常用域名走对应的「节点选择/AI/流媒体策略组」。既保留了全速打开微信/B站/网盘体验，又节省了大量付费套餐流量。</li>
+        <li><strong>Global（全局代理 —— 仅作排障比对用）</strong>：强制让几乎所有经过代理端口的流量统统从单个选定节点出网（部分预设可能仍跳过本地保留内网段）。长时间开 Global 会导致访问国内服务器时「绕美国或新加坡跑一圈再回到国内」，不仅速度狂降，而且几个小时就能耗空整月套餐额度。</li>
+        <li><strong>Direct（全局直连 —— 规则失效但软件仍挂载）</strong>：所有流量不经过任何加密节点直通外网，等同于暂时旁路代理引擎的同时保留本地端口监听。</li>
+      </ul>
+
+      <h3>5.1 读懂 Clash / Mihomo YAML 五大核心区块（配置排错基础）</h3>
+      <p>
+        很多教程只教点击导入，但一旦机场订阅缺了规则或者你要把 AI 分流固定到新加坡，就需要看懂一份标准 YAML 配置里面的五段核心骨架（深入编写详见 <a href="/guides/clash-config/">Clash 配置知识</a>）：
+      </p>
+      <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white not-prose">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-200 font-semibold text-slate-700">
+              <th class="py-2.5 px-4 whitespace-nowrap">YAML 一级区块字段</th>
+              <th class="py-2.5 px-4 whitespace-nowrap">负责核心职能</th>
+              <th class="py-2.5 px-4 whitespace-nowrap">新手最易改坏的坑位</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <tr>
+              <td class="py-2 px-4 font-mono font-semibold text-slate-900 whitespace-nowrap">mixed-port / allow-lan</td>
+              <td class="py-2 px-4 text-slate-700">定义本地监听混合端口（如 7897）及是否允许局域网设备接入</td>
+              <td class="py-2 px-4 text-slate-600">端口与其他软件撞车会导致内核瞬间退出；公共 Wi-Fi 下开启 allow-lan 有局域网共享蹭网风险。</td>
+            </tr>
+            <tr>
+              <td class="py-2 px-4 font-mono font-semibold text-slate-900 whitespace-nowrap">dns (fake-ip / nameserver)</td>
+              <td class="py-2 px-4 text-slate-700">接管域名解析，配置国内外分流 DNS 与 Fake-IP 虚拟段</td>
+              <td class="py-2 px-4 text-slate-600">把不可达的境外 DNS 放进默认 nameserver 会引发全局域名超时解析死锁。</td>
+            </tr>
+            <tr>
+              <td class="py-2 px-4 font-mono font-semibold text-slate-900 whitespace-nowrap">proxies</td>
+              <td class="py-2 px-4 text-slate-700">存放从机场订阅拉回的全部具体海外节点 server、port 与加密协议字段</td>
+              <td class="py-2 px-4 text-slate-600">不建议手动改动机场下发的密码和端口；新协议字段需新版 Mihomo 核心才认识。</td>
+            </tr>
+            <tr>
+              <td class="py-2 px-4 font-mono font-semibold text-slate-900 whitespace-nowrap">proxy-groups</td>
+              <td class="py-2 px-4 text-slate-700">定义策略组（select 手动选择、url-test 自动测速、fallback 故障转移）</td>
+              <td class="py-2 px-4 text-slate-600">AI 分流组误设为 url-test 会导致频繁换国跳转触发 1020 风控；应改为 select 手动锁定组。</td>
+            </tr>
+            <tr>
+              <td class="py-2 px-4 font-mono font-semibold text-slate-900 whitespace-nowrap">rules / rule-providers</td>
+              <td class="py-2 px-4 text-slate-700">自上而下顺序匹配的流量路由表（域名后缀、关键字、IP 段与最终 MATCH 兜底）</td>
+              <td class="py-2 px-4 text-slate-600">规则顺序极其关键——第一条命中即停止向下匹配，错把 <code>MATCH,DIRECT</code> 放前面会让全网失去代理。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>5.2 规则分流（Rules）与策略组（Proxy Groups）常见指令速查</h3>
+      <p>
+        编写或审核自定义覆写脚本（Merge / Override）时，95% 的日常分流只需看懂以下七种标准规则语法：① <code>DOMAIN-SUFFIX,openai.com,AI_Group</code>（匹配包含主域与全部子域名的结尾，最常用且精准）；② <code>DOMAIN-KEYWORD,claude,AI_Group</code>（按域名关键词模糊命中，注意粒度过宽容易误伤国内站点）；③ <code>DOMAIN,api.github.com,Proxy</code>（仅精确命中完全一致的单一主机名）；④ <code>IP-CIDR,192.168.0.0/16,DIRECT,no-resolve</code>（按目标 IP 网段分流，末尾追加 <code>no-resolve</code> 可防止在匹配到域名时触发不必要的本地多余 DNS 解析）；⑤ <code>GEOIP,CN,DIRECT</code>（归属于中国内地的 IP 全部直连）；⑥ <code>PROCESS-NAME,git.exe,Proxy</code>（在支持进程检测的桌面与 Android 端直接按程序文件名分流，适合单独把代码编辑器或终端工具放行代理）；⑦ <code>MATCH,Proxy</code>（永远只能写在整个列表最末尾一行的兜底默认规则，处理前面全部没命中的其余海外未知域名）。
+      </p>
+      <p>
+        而策略组（Proxy Groups）的选型同样决定体验：日常选点主力推荐 <code>select</code>（手工锁定最稳且自己心中有数）；针对容灾要求高、不愿手动切节点的普通海外浏览组可以设成 <code>fallback</code>（故障转移，只要主节点没超 3000ms 绝不乱跳，一旦断连立即顺延下一个备胎）；至于 <code>url-test</code>（自动最低延迟优选）仅建议用于日常普通新闻检索，绝对严禁套用在登录着账号的 ChatGPT、Claude 或在线支付银行网关组上。
+      </p>
+    </section>
+
+    <!-- 6. System Proxy vs TUN -->
+    <section id="sysproxy-vs-tun" class="space-y-4">
+      <h2>六、系统代理（System Proxy）vs TUN 虚拟网卡深度比较</h2>
+      <p>
+        为什么网页打开了飞快，命令行 <code>git clone</code>、Python <code>pip</code> 或者某个桌面小软件却一直连接超时？这就是「系统代理」和「TUN 模式」职责不同所导致的典型场景（详情见 <a href="/guides/system-proxy/">系统代理设置</a> 与 <a href="/guides/tun-mode/">TUN 模式知识</a>）：
+      </p>
+
+      <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white not-prose">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-200 font-semibold text-slate-700">
+              <th class="py-3 px-4 whitespace-nowrap">比较项目</th>
+              <th class="py-3 px-4 whitespace-nowrap">系统代理（System Proxy）</th>
+              <th class="py-3 px-4 whitespace-nowrap">TUN 模式（虚拟网卡接管）</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <tr>
+              <td class="py-2.5 px-4 font-semibold text-slate-900 whitespace-nowrap">实现原理</td>
+              <td class="py-2.5 px-4 text-slate-700">修改操作系统代理设置，指向本地端口（如 <code>127.0.0.1:7897</code>），等待支持代理的应用主动上报连接。</td>
+              <td class="py-2.5 px-4 text-slate-700">通过驱动创建虚拟网络适配器（如 Wintun），在网络层拦截系统全部 TCP/UDP/DNS 数据包。</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-4 font-semibold text-slate-900 whitespace-nowrap">系统权限要求</td>
+              <td class="py-2.5 px-4 text-slate-700">极低，普通用户权限即可随开随关。</td>
+              <td class="py-2.5 px-4 text-slate-700">较高，Windows 需 Service Mode 服务模式/管理员；macOS/Linux 需系统扩展/CAP_NET_ADMIN。</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-4 font-semibold text-slate-900 whitespace-nowrap">终端、IDE、UWP 应用支持</td>
+              <td class="py-2.5 px-4 text-slate-700">较差，大多数终端命令行（Git/Docker/curl）与部分游戏/桌面软件默认忽略系统代理。</td>
+              <td class="py-2.5 px-4 text-slate-700">极好，透明接管全系统几乎所有进程（包括 UWP 应用、命令行与无法手动填代理的程序）。</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-4 font-semibold text-slate-900 whitespace-nowrap">冲突与排障复杂度</td>
+              <td class="py-2.5 px-4 text-slate-700">低；主要注意退出时代理设定是否恢复及端口占用问题。</td>
+              <td class="py-2.5 px-4 text-slate-700">较高；严禁同时开企业 VPN 或第二款 TUN 软件，否则引发路由环路与断网。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 7. DNS, Multi-device, Upgrade -->
+    <section id="dns-multidevice-upgrade" class="space-y-4">
+      <h2>七、DNS 覆写防环路、多设备共享与版本升级备份指南</h2>
+      <ul>
+        <li><strong>DNS 覆写与本地防环路</strong>：使用 <a href="/guides/mihomo-guide/">Mihomo 内核</a> 时，确保 DNS 区块里的 <code>nameserver</code> 与 <code>proxy-server-nameserver</code> 配置了可达的国内 DoH 或常规 IP DNS，防止「为了连接机场域名去解析机场域名时反而卡在代理通道内」的鸡生蛋环路死锁。日常记得关掉浏览器的自带安全 DNS（DoH），交由客户端统管。</li>
+        <li><strong><a href="/guides/multi-device/">多设备使用指南</a></strong>：除了各自终端安装客户端导入同份订阅外，若家中有智能电视、主机、平板等不便装插件的设备，可以在主桌面端开启「允许局域网连接」分享 HTTP/SOCKS 端口，或部署 OpenWrt 软路由统一接管内网网段（注意始终核对机场品牌的最大设备并发协议）。</li>
+        <li><strong><a href="/guides/client-upgrade/">客户端版本升级指南</a></strong>：升级新版内核前，先导出本地全部 Profiles 配置文本与自定义覆写规则。遇到升级后内核突然启动失败，最快捷的应急办法是用旧版本覆盖回退，同时查看 Release Note 里有没有修改配置字段命名。</li>
+      </ul>
+
+      <h3>7.1 开发者终端（Git / npm / pip / Python / Docker）命令行走代理配置速查</h3>
+      <p>
+        对于习惯使用系统代理模式而非 TUN 全局接管的技术人员，如果命令行工具拉取 GitHub 或 Python 依赖一直卡在 Connection timed out，可按以下标准方式显式设定临时会话代理（假设你的 Clash Verge Rev / v2rayN 混合端口为 <code>7897</code>，具体端口号请对照自己客户端界面修改）：
+      </p>
+      <ul>
+        <li><strong>Windows PowerShell 当前窗口临时生效</strong>：依次运行 <code>$env:HTTP_PROXY="http://127.0.0.1:7897"</code> 与 <code>$env:HTTPS_PROXY="http://127.0.0.1:7897"</code>；关闭终端窗口自动还原。</li>
+        <li><strong>macOS / Linux Bash 或 Zsh 临时生效</strong>：运行 <code>export http_proxy=http://127.0.0.1:7897 https_proxy=http://127.0.0.1:7897 all_proxy=socks5://127.0.0.1:7897</code>。</li>
+        <li><strong>Git 单独配置与按需取消</strong>：仅针对 GitHub 设置代理可使用 <code>git config --global http.https://github.com.proxy http://127.0.0.1:7897</code>，既加速 GitHub 拉取又不影响公司内网 Gitee/GitLab 仓库直连。</li>
+      </ul>
+
+      <h3>7.2 Debug 日志关键词与 Connections 连接监控面板怎么读</h3>
+      <p>
+        学会看懂 <a href="/guides/log-analysis/">网络日志</a>，就不再需要靠盲猜排障。打开客户端 Logs 栏并将级别改为 <code>debug</code> 或 <code>info</code> 后，重点识别四类真实行内字段：第一类 <code>[Rule] match DomainSuffix(openai.com) using AI_Group[SG-01]</code> 表示域名规则命中正常并精准发往新加坡组；第二类 <code>[Rule] match Match() using DIRECT</code> 说明请求因为未命中海外词表而走了本地宽带直连（提示你需要更新规则集或手动补充规则）；第三类 <code>dial tcp: i/o timeout</code> 表示客户端已经尝试联系远端节点但超过规定毫秒无应答；第四类 <code>TLS handshake timeout</code> 则重点指向本地时钟偏差或中间 TLS 特征干扰。配合「Connections 实时连接表」，可以毫秒级看出任何一个网页到底是在本地走直连、在节点排队还是彻底卡在域名解析环节。
+      </p>
+    </section>
+
+    <!-- 8. Verify & Diagnose -->
+    <section id="verify-and-diagnose" class="space-y-4">
+      <h2>八、配置结果自检清单与报错直达排障入口</h2>
+      <p>
+        每次新增设备或更换机场后，用以下 4 项快速验收（完整方法论详见 <a href="/guides/speedtest-method/">节点测速方法</a> 与 <a href="/guides/log-analysis/">网络日志分析指南</a>）：
+      </p>
+      <ol>
+        <li><strong>节点延迟检测非全红/全 -1</strong>：点击全组测速（URL-Test），至少大部分常用地区能返回合理毫秒值。</li>
+        <li><strong>国内/海外分流验证</strong>：在 Connections 连接监控中观察访问国内门户显示 <code>DIRECT</code>，访问海外常规站显示走选定节点组，证明分流规则生效而非走成全球绕路。</li>
+        <li><strong>AI/流媒体策略单独确认</strong>：打开 AI 工具检查请求记录确认未跌入香港节点或本地直连。</li>
+        <li><strong>遇到故障不重装硬怼</strong>：若发现完全不通网、403/502 或端口报错，立刻进入 <a href="/guides/network-diagnostics/">网络诊断总览</a> 或直接启动 <a href="/diagnose/">8 步交互诊断向导</a> 定位具体阻塞层。</li>
+      </ol>
+
+      <h3>8.1 不同场景用户的「最小安全配置标准」核查清单</h3>
+      <p>
+        对于绝大多数既希望稳定工作又不想折腾底层脚本的日常用户，完成上线配置后只需核对以下五项参数即达最优安全稳态：① 开启开机自启但<strong>不要启用局域网开放端口（Allow LAN 关闭）</strong>，避免公共咖啡厅 Wi-Fi 共享风险；② 订阅定时更新频率锁定 <code>720</code> 或 <code>1440</code> 分钟，避免高频撞击 403 防火墙；③ 代理模式始终停留在 <code>Rule</code> 智能分流；④ 为 ChatGPT / Claude / Gemini 建立独立策略组并<strong>固定手动选点为新加坡、日本或美国</strong>，坚决关掉自动延迟测速切换；⑤ 把常用的官方 GitHub Release 地址和订阅备份加密存放在离线笔记软件内，换新电脑或重装系统时 3 分钟即可无缝恢复全套体验。
+      </p>
+
+      <h3>8.2 移动端（iOS Shadowrocket / Android FlClash・v2rayNG）专项极简上手顺序</h3>
+      <p>
+        手机端的配置习惯与桌面有明显区别，按以下顺序操作能一次避开耗电杀后台与分流错乱：在 iPhone 下载安装正版 <a href="/guides/shadowrocket-guide/">Shadowrocket</a> 后，首页点击右上角 <code>+</code> 号把类型选为 <code>Subscribe</code> 粘贴机场原生链接，随后把全局路由（Global Routing）务必改为 <code>Config（配置）</code> 而非 <code>Proxy（代理）</code>——很多 iOS 新手开成 Proxy 导致刷微信和 B 站全部走境外流量一晚烧光额度；Android 用户使用 <a href="/clients/v2rayng/">v2rayNG</a> 或 <a href="/clients/flclash/">FlClash</a> 导入订阅后，进入「设置 → 路由设置」确认已启用预置绕过局域网及中国大陆地址规则，紧接着转入手机系统设置将该软件电池优化设为「无限制」并在后台下拉加锁，最后关闭系统网络设置中的「私人 DNS（Private DNS）」即可保持长时稳态在线。
+      </p>
+
+      <h3>8.3 桌面端首次实战演练：Clash Verge Rev 与 v2rayN 五步首开参数明细</h3>
+      <p>
+        以桌面占有率最高的两款开源工具为例，把安装完成后前 3 分钟必须调准的操作步骤写清，方便对照一步完成：
+      </p>
+      <ol>
+        <li><strong>Clash Verge Rev 五步初始化</strong>：① 进入右侧「订阅（Profiles）」框，粘贴机场提供的 Clash 订阅链接点击「导入（Import）」，确保新增的配置文件边框呈蓝色选中生效状态；② 点击顶部「代理（Proxies）」页面，确认顶部模式选项卡已停在「规则（Rule）」上；③ 在各地区组里先点一下右下角的「测速图标（Wi-Fi 闪电标志）」测试真实 HTTPS 延迟，随后为常用浏览选定香港/新加坡，并为 AI 分流组（若有）单独锁定新加坡/日本/美国；④ 返回「设置（Settings）」主面板打开「系统代理（System Proxy）」，并在确认非开发命令行需求外先保持默认；如需让终端 Git/Cursor 走代理，先点「服务模式（Service Mode）」右侧小盾牌安装系统服务并重启一次程序，再开启「虚拟网卡模式（TUN Mode）」开关；⑤ 在「订阅编辑 → 设置」中将自动更新间隔设为 <code>720</code> 或 <code>1440</code> 分钟防止高频拉取撞 403。</li>
+        <li><strong>v2rayN 五步初始化</strong>：① 从官方包解压运行主程序（若弹缺运行库提醒，按微软官方指引补装 .NET Desktop Runtime）；② 点击顶部「订阅分组 → 订阅分组设置 → 添加」，填入机场通用 Base64 订阅地址确定；③ 点击「订阅分组 → 更新全部订阅（不通过代理）」，若直连更新提示超时再改选借用已有代理拉取；④ 顶部「路由」确认选用自带「绕过大陆（Bypass CN/Mainland）」规则集，下方状态栏把「系统代理」切为「自动配置系统代理」；⑤ 选中列表任意一条可用节点按下回车设为活动服务器并按 <code>Ctrl+R</code> 测试真连接延迟，显示毫秒数而非 <code>-1</code> 即表示成功就绪。</li>
+      </ol>
+
+      <h3>8.4 游戏主机（Switch / PS5 / Xbox）与电视盒子（Apple TV）局域网代理参数指导</h3>
+      <p>
+        在游戏机与电视端无法直接安装 Clash 或 v2rayN 客户端时，通过桌面主控电脑开启「允许局域网连接」是最快且零额外硬件开销的共享方案（相比折腾软路由更简单安全）：首先确保你的桌面主机与游戏机/电视连接在同一个家用 Wi-Fi 路由器下；接着打开电脑上的 Clash Verge Rev 或 v2rayN 设置，打开「允许局域网连接（Allow LAN）」，并打开电脑终端运行 <code>ipconfig</code>（Mac 运行 <code>ifconfig</code>）记录下当前电脑的局域网内网 IP（例如 <code>192.168.1.88</code>）以及代理混合端口号（例如 <code>7897</code> 或 <code>10808</code>）；然后进入主机或 Apple TV 的无线网络高级设置，找到「代理服务器（Proxy）」选项由关闭切为「手动（Manual）」，服务器填入 <code>192.168.1.88</code>、端口填入 <code>7897</code> 保存重连即可让主机商店下载与海外视频客户端走入分流轨道。特别提醒：开启 Allow LAN 仅限在家中可信私有局域网使用，带着笔记本出门连咖啡馆或酒店公共 Wi-Fi 前请务必关闭 Allow LAN 并确认 Windows 防火墙没有对公共网络放开端口监听，防止同网段陌生人蹭用你的套餐额度。
+      </p>
+
+      <h3>8.5 Linux 桌面（Ubuntu / Fedora）与无界面服务器（v2rayA Web 控台）快速部署路线</h3>
+      <p>
+        Linux 工程师日常面对两类截然不同的工作环境，照本宣科拿 Windows 的方法往往会在权限上踩坑。第一类是 <strong>带有桌面环境（GNOME / KDE）的工作站</strong>：建议直接从官方 GitHub Releases 挑选与系统包管理器对应的 <code>.deb</code>（Debian/Ubuntu）或 <code>.rpm</code>（Fedora/RHEL）版本安装包，也可以下载通用的 <code>AppImage</code>（运行前需在终端先执行 <code>chmod +x 文件名.AppImage</code> 赋予执行权限）。桌面版若只跑浏览器开发用系统代理开关最稳定；如果需要启动 <code>TUN</code> 虚拟网卡接管全系统终端进程，注意部分桌面包不会像 Windows 那样主动弹出提权 UAC 窗口，通常需要在程序设置内先启用「Service Mode（守护进程服务）」或者对内核文件一次性授予网络管理能力（<code>sudo setcap cap_net_admin,cap_net_bind_service=+ep /path/to/mihomo</code>）。第二类是 <strong>无图形界面（Headless）的编译机、NAS 或内网测试机</strong>：最省事的图形化方案是安装基于网页管理界面的开源端 <strong>v2rayA</strong>，或者直接部署纯原生的 <code>sing-box</code> / <code>mihomo</code> <code>systemd</code> 后台服务配合导出端口给本地 Docker 与包管理器使用；任何无桌面服务器开放 Web 管理界面时，均切记绑死在内网地址并设好复杂强密码，绝对禁止暴露在公网防火墙以外。
+      </p>
+
+      <h3>8.6 日常运维自检表：长期稳态运行与无痛重装备份规范</h3>
+      <p>
+        一套软件装好用半年后往往会越来越卡或突然随着内核更新报错，按照以下四条周期运维习惯，能让你始终拥有干净不卡顿的网络桌面环境：① <strong>每季度清理一次过期的规则集缓存与死日志</strong>：Mihomo 与 v2rayN 长期运行积累下来的 <code>cache.db</code> 与 Debug 文本日志有时可达数百 MB，定期关闭客户端后清理旧缓存库可消除陈旧 DNS Fake-IP 记忆残留；② <strong>大版本升级前的黄金一分钟备份</strong>：切忌点击「一键升级」后直接重启却发现覆写 JS/Merge 规则脚本字段已遭上游语法弃用，升级前顺手在配置文件目录将 <code>profiles</code> 文件夹整包拷贝备份一份；③ <strong>避免多软件残留与浏览器插件同时介入</strong>：现代 Clash Verge Rev 与 v2rayN 已自带完善的系统代理托管机制，除非你有极特殊的多配置切换需求，否则卸载不必要的古老浏览器 Proxy SwitchyOmega 插件以减少双层端口接管引发的连接拒绝报错；④ <strong>当发现个别站点异常时首先进 Connections 查命中日志而不是狂换全局模式</strong>——精准找到是缺了一条 <code>DOMAIN-SUFFIX</code> 还是国内站点误入了代理节点，在本地覆写里加一行规则即一劳永逸解决问题。
+      </p>
+
+      <h3>8.7 Clash YAML vs sing-box JSON 订阅核心结构与安全迁移注意</h3>
+      <p>
+        很多读者从 Clash Verge Rev 换到官方 sing-box（SFI/SFA）或者多核心软件时，最常遇到的问题就是订阅导入提示 JSON 格式解析失败。虽然两套引擎支持几乎相同的底层协议，但配置语言体系完全不同：Clash/Mihomo 系列采用人类缩进友好的 YAML 语法，顶层分为 <code>proxies</code>、<code>proxy-groups</code> 与自上而下顺序匹配的 <code>rules</code>；而 sing-box 原生端使用严格的 JSON Schema，结构拆解为 <code>log</code>、<code>dns</code>、<code>inbounds</code>（本地监听端口与 TUN）、<code>outbounds</code>（节点出站与 selector/urltest 组）以及基于规则对象的 <code>route</code> 引擎，并且伴随大版本演进经常精简旧字段命名（如 1.11 到 1.12 的域名路由规则迁移）。因此如果手头机场没有原生态输出 sing-box JSON 订阅接口，与其去百度找来历不明的在线订阅转换网站暴露自己的密码链接，不如优先选用客户端本身支持在本地安全完成多格式转换解析的软件（例如 <strong>Karing</strong>、<strong>Hiddify</strong> 或多核版本 <strong>v2rayN</strong>），或者干脆继续使用原生支持的 Mihomo 生态软件（Clash Verge Rev / FlClash / Stash），既安全又避免字段兼容死锁。
+      </p>
+
+      <h3>8.8 Windows 安全中心目录放行与文件完整度校验安全前提</h3>
+      <p>
+        在部分电脑初次解压安装开源代理软件后，系统自带安全中心或第三方安全卫士可能会直接把核心运行程序（如 <code>xray.exe</code>、<code>mihomo.exe</code>、<code>sing-box.exe</code>）报毒并放入隔离区，结果导致主界面虽能打开但一切节点都提示超时或核心启动失败。遇到此类情况<strong>切勿图省事直接永久关掉系统全部杀毒保护</strong>！安全且规范的做法分为三步：① 第一步复核自己下载的安装包确实来自本项目客户端实体库校验过的官方 GitHub Releases 仓库链接，并用系统内置命令行 <code>certutil -hashfile 文件名 SHA256</code> 核对官方校验值完全一致；② 第二步打开 Windows 安全中心 →「病毒和威胁防护」→「保护历史记录」，确认是官方核被误报启发式拦截后点击还原；③ 第三步进入「管理设置 → 排除项」，仅将这唯一一个正版客户端安装文件夹单独加入白名单即可。这样既保全了操作系统的全天候恶意软件防线，又确保代理底层核心二进制文件不会在自动后台更新后再次被无故隔离删档。
+      </p>
+    </section>
+
+    <!-- 9. Subtopics Grid -->
+    <section id="subtopics" class="space-y-4">
+      <h2>九、延伸阅读：14 篇深度任务型教程直达入口</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 not-prose">
+        {topics.map((topic) => (
+          <a
+            href={`/guides/${topic.slug}/`}
+            class="group rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-white p-4 hover:border-blue-400 hover:shadow-sm transition-all flex flex-col justify-between gap-2"
+          >
+            <div>
+              <span class="inline-block text-[11px] font-mono px-2 py-0.5 rounded bg-white border border-slate-200 text-slate-700 mb-1.5">
+                {topic.primaryKeyword}
+              </span>
+              <h3 class="text-sm sm:text-base font-bold text-slate-900 group-hover:text-blue-700 leading-snug mb-1">
+                {topic.h1}
+              </h3>
+              <p class="text-xs text-slate-600 line-clamp-2">{topic.description}</p>
+            </div>
+            <span class="text-xs font-semibold text-blue-700">阅读详细步骤与配置示例 →</span>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <!-- 10. FAQ -->
+    <PillarFaq
+      title="十、客户端使用教程高频 FAQ（15 问）"
+      intro="覆盖新手上手顺序、系统代理与 TUN 选择、订阅更新频率设定、断网恢复及升级备份保护。"
+      items={faqItems}
+    />
+
+    <SourceNote
+      dataStatus="vendor"
+      sources={[
+        'Clash Verge Rev / Mihomo / v2rayN / Shadowrocket / sing-box 官方工程文档与配置规范',
+        '站内 14 篇分步任务教程实操验证路径（src/data/pillars/topics-tech.ts）',
+      ]}
+      note="客户端软件界面随大版本迭代可能微调按钮名称与放置位置，若发现步骤菜单名略有差异，优先对照「模式名、内核术语与端口规则」逻辑操作。"
+    />
+  </article>
+</PillarShell>

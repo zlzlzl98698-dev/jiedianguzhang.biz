@@ -1,0 +1,336 @@
+---
+import { ALL_BRANDS, getLowestMonthlyPrice } from '@/data/brands';
+import type { BrandEntity } from '@/data/brands/types';
+import { ALL_CLIENTS } from '@/data/clients/clients';
+import { ERROR_CODES } from '@/data/diagnostics/error-codes';
+import { AFFILIATE_LINKS } from '@/data/links';
+import conflictsData from '../../data/seo/data-conflicts.json';
+import speedtestManifest from '../../public/images/speedtests/speedtest-manifest.json';
+import type { TopicLiveModuleSpec } from '@/data/pillars/types';
+import { renderInlineMarkdown } from '@/utils/inlineMarkdown';
+
+interface Props {
+  spec: TopicLiveModuleSpec;
+  sectionId: string;
+}
+
+const { spec, sectionId } = Astro.props;
+
+function statusBadge(status: BrandEntity['dataStatus']) {
+  if (status === 'measured') return { label: '有实测图', cls: 'bg-emerald-50 text-emerald-800 border-emerald-200' };
+  if (status === 'partial') return { label: '部分实测', cls: 'bg-sky-50 text-sky-800 border-sky-200' };
+  if (status === 'historical') return { label: '历史待核实', cls: 'bg-amber-50 text-amber-800 border-amber-200' };
+  if (status === 'pending-verification') return { label: '多口径待核', cls: 'bg-violet-50 text-violet-800 border-violet-200' };
+  return { label: '品牌资料', cls: 'bg-slate-100 text-slate-700 border-slate-200' };
+}
+
+function getFilteredBrands(slice: string): BrandEntity[] {
+  const s = slice.toLowerCase();
+  if (s === 'tier1') return ALL_BRANDS.filter((b) => b.promoTier === 'primary' || b.promoTier === 'tier1');
+  if (s === 'measured') {
+    return ALL_BRANDS.filter((b) => Boolean(b.speedtestImage) || b.evidenceImages.length > 0 || b.dataStatus === 'measured');
+  }
+  if (s === 'third-party') return ALL_BRANDS.filter((b) => b.subscriptionSupport === 'both' || b.subscriptionSupport === 'third-party-only');
+  if (s === 'proprietary') return ALL_BRANDS.filter((b) => b.subscriptionSupport === 'proprietary-only');
+  if (s === 'historical') return ALL_BRANDS.filter((b) => b.promoTier === 'historical' || b.dataStatus === 'historical' || b.affiliateStatus === 'historical-unverified');
+  if (s === 'cheap') {
+    return ALL_BRANDS.filter((b) => {
+      const low = getLowestMonthlyPrice(b);
+      return low !== null && low <= 12;
+    }).slice(0, 14);
+  }
+  if (s === 'monthly') {
+    return ALL_BRANDS.filter((b) => b.plans.some((p) => p.billingCycle === '月付' && p.priceCny > 0)).slice(0, 14);
+  }
+  if (s === 'annual') {
+    return ALL_BRANDS.filter((b) => b.plans.some((p) => p.billingCycle === '年付')).slice(0, 14);
+  }
+  if (s === 'non-expiring') {
+    return ALL_BRANDS.filter((b) =>
+      b.plans.some((p) => p.billingCycle === '一次性' || p.name.includes('不限') || p.name.includes('永久')),
+    );
+  }
+  if (s === 'high-traffic') {
+    return ALL_BRANDS.filter((b) =>
+      b.plans.some((p) => (p.trafficGb ?? 0) >= 300) || b.entrySummary.includes('600G') || b.entrySummary.includes('500G'),
+    ).slice(0, 12);
+  }
+  if (s === 'coupons') {
+    return ALL_BRANDS.filter((b) => Boolean(b.couponCode));
+  }
+  if (s === 'multi-device') {
+    return ALL_BRANDS.filter((b) => b.deviceLimit.includes('不限') || b.deviceLimit.includes('10') || b.deviceLimit.includes('8') || b.subscriptionSupport === 'both').slice(0, 12);
+  }
+  if (s === 'backup') {
+    return ALL_BRANDS.filter((b) =>
+      b.subscriptionSupport === 'both' || b.subscriptionSupport === 'third-party-only' ||
+      b.plans.some((p) => p.billingCycle === '一次性' || p.priceCny <= 10),
+    ).slice(0, 12);
+  }
+  return ALL_BRANDS.slice(0, 12);
+}
+
+const brandRows = spec.type === 'pricing-slice' || spec.type === 'brand-slice' ? getFilteredBrands(spec.slice) : [];
+const clientRows =
+  spec.type === 'client-matrix'
+    ? ALL_CLIENTS.filter((c) => {
+        if (spec.slice === 'all') return true;
+        if (spec.slice === 'mihomo') return c.coreEngine.toLowerCase().includes('mihomo');
+        if (spec.slice === 'sing-box') return c.coreEngine.toLowerCase().includes('sing-box');
+        if (spec.slice === 'xray') return c.coreEngine.toLowerCase().includes('xray');
+        return c.platforms.some((p) => p.toLowerCase() === spec.slice.toLowerCase());
+      })
+    : [];
+
+const serviceTarget = spec.slice.toLowerCase();
+const serviceRows =
+  spec.type === 'service-matrix'
+    ? ALL_BRANDS.filter((b) => b.serviceAvailability.length > 0 || b.evidenceImages.length > 0).map((b) => {
+        const matched = b.serviceAvailability.filter((item) => {
+          const sv = item.service.toLowerCase();
+          if (serviceTarget === 'ai') return sv.includes('chatgpt') || sv.includes('openai') || sv.includes('claude') || sv.includes('gemini');
+          if (serviceTarget === 'streaming') return sv.includes('netflix') || sv.includes('youtube') || sv.includes('disney') || sv.includes('tiktok');
+          return sv.includes(serviceTarget);
+        });
+        return { brand: b, items: matched.length > 0 ? matched : b.serviceAvailability.slice(0, 2) };
+      }).filter((x) => x.items.length > 0).slice(0, 14)
+    : [];
+
+const manifestAssets = speedtestManifest.assets || [];
+const conflictsList = conflictsData.conflicts || [];
+---
+
+<section class="not-prose my-8 rounded-2xl border border-slate-200 bg-slate-50/70 p-4 sm:p-6 space-y-4">
+  <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
+    <div>
+      <h2 id={sectionId} class="text-lg sm:text-xl font-bold text-slate-900">{spec.heading}</h2>
+      {spec.subtitle && <p class="text-xs sm:text-sm text-slate-600 mt-1" set:html={renderInlineMarkdown(spec.subtitle)} />}
+    </div>
+    <span class="px-2.5 py-1 rounded bg-white border border-slate-200 font-mono text-[11px] text-slate-600">
+      实时库引用 · 2026-11-26 核对
+    </span>
+  </div>
+
+  {(spec.type === 'pricing-slice' || spec.type === 'brand-slice') && (
+    <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+      <table class="w-full text-left border-collapse text-xs sm:text-sm">
+        <thead>
+          <tr class="bg-slate-900 text-white whitespace-nowrap">
+            <th class="py-2.5 px-3">品牌</th>
+            <th class="py-2.5 px-3">开业/资料状态</th>
+            <th class="py-2.5 px-3">入门参考价</th>
+            <th class="py-2.5 px-3">客户端订阅</th>
+            <th class="py-2.5 px-3">优惠码与限制</th>
+            <th class="py-2.5 px-3">核查详情</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+          {brandRows.map((b) => {
+            const st = statusBadge(b.dataStatus);
+            const link = AFFILIATE_LINKS[b.brandId];
+            return (
+              <tr class="hover:bg-slate-50/80">
+                <td class="py-2.5 px-3 font-bold text-slate-900 whitespace-nowrap">
+                  <a href={`/brands/${b.slug}/`} class="hover:text-blue-700 underline decoration-slate-300 underline-offset-2">
+                    {b.name}
+                  </a>
+                </td>
+                <td class="py-2.5 px-3 whitespace-nowrap">
+                  <span class="text-xs text-slate-600 mr-1.5">{b.launchYear}</span>
+                  <span class={`inline-block px-1.5 py-0.5 rounded border text-[11px] font-medium ${st.cls}`}>{st.label}</span>
+                </td>
+                <td class="py-2.5 px-3 text-slate-700 font-mono text-xs" set:html={renderInlineMarkdown(b.entrySummary.split('；')[0])} />
+                <td class="py-2.5 px-3 text-xs whitespace-nowrap">
+                  {b.subscriptionSupport === 'proprietary-only'
+                    ? '仅专属端'
+                    : b.subscriptionSupport === 'both'
+                      ? '自研+第三方'
+                      : b.subscriptionSupport === 'third-party-only'
+                        ? '第三方订阅'
+                        : '待核实'}
+                </td>
+                <td class="py-2.5 px-3 text-xs text-slate-700">
+                  {b.couponCode ? <code class="px-1.5 py-0.5 rounded bg-blue-50 text-blue-800 font-mono">{b.couponCode}</code> : '暂无'}
+                  {b.couponRestrictions ? <span class="block text-[11px] text-slate-500 mt-0.5">{b.couponRestrictions}</span> : null}
+                </td>
+                <td class="py-2.5 px-3 whitespace-nowrap space-x-2">
+                  <a href={`/brands/${b.slug}/`} class="text-blue-700 font-semibold hover:underline">档案</a>
+                  {link?.affiliateUrl && link.status !== 'format-anomaly' && (
+                    <a
+                      href={link.affiliateUrl}
+                      target="_blank"
+                      rel="nofollow sponsored noopener"
+                      class="inline-block px-2 py-0.5 rounded bg-slate-900 text-white text-[11px] hover:bg-blue-700"
+                    >
+                      官网 ↗
+                    </a>
+                  )}
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  )}
+
+  {spec.type === 'brand-conflicts' && (
+    <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+      <table class="w-full text-left border-collapse text-xs sm:text-sm">
+        <thead>
+          <tr class="bg-slate-900 text-white whitespace-nowrap">
+            <th class="py-2.5 px-3">冲突编号</th>
+            <th class="py-2.5 px-3">品牌与字段</th>
+            <th class="py-2.5 px-3">来源 A vs 来源 B 差异</th>
+            <th class="py-2.5 px-3">站内采信处理规则</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+          {conflictsList.map((c) => (
+            <tr class="hover:bg-slate-50/80 align-top">
+              <td class="py-2.5 px-3 font-mono font-semibold text-slate-900 whitespace-nowrap">{c.id}</td>
+              <td class="py-2.5 px-3 whitespace-nowrap">
+                {ALL_BRANDS.some((b) => b.slug === c.brandId) ? (
+                  <a href={`/brands/${c.brandId}/`} class="font-bold text-blue-700 hover:underline">{c.brandName}</a>
+                ) : (
+                  <span class="font-bold text-slate-900">{c.brandName}</span>
+                )}
+                <div class="text-[11px] text-slate-500">{c.field}（{c.severity}）</div>
+              </td>
+              <td class="py-2.5 px-3 text-xs text-slate-700 space-y-1">
+                <div><span class="font-semibold text-slate-900">A：</span><span set:html={renderInlineMarkdown(c.sourceA)} /></div>
+                <div><span class="font-semibold text-slate-900">B：</span><span set:html={renderInlineMarkdown(c.sourceB)} /></div>
+              </td>
+              <td class="py-2.5 px-3 text-xs text-slate-700" set:html={renderInlineMarkdown(c.resolution)} />
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )}
+
+  {spec.type === 'client-matrix' && (
+    <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+      <table class="w-full text-left border-collapse text-xs sm:text-sm">
+        <thead>
+          <tr class="bg-slate-900 text-white whitespace-nowrap">
+            <th class="py-2.5 px-3">客户端</th>
+            <th class="py-2.5 px-3">支持系统</th>
+            <th class="py-2.5 px-3">底层内核</th>
+            <th class="py-2.5 px-3">配置格式与关键协议</th>
+            <th class="py-2.5 px-3">状态与详情</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+          {clientRows.map((c) => (
+            <tr class="hover:bg-slate-50/80">
+              <td class="py-2.5 px-3 font-bold text-slate-900 whitespace-nowrap">
+                <a href={`/clients/${c.slug}/`} class="text-blue-700 hover:underline">{c.name}</a>
+              </td>
+              <td class="py-2.5 px-3 text-xs text-slate-700">{c.platforms.join(' / ')}</td>
+              <td class="py-2.5 px-3 font-mono text-xs text-slate-800">{c.coreEngine}</td>
+              <td class="py-2.5 px-3 text-xs text-slate-700">{c.configFormats[0]} · {c.supportedProtocols.slice(0, 4).join('、')}</td>
+              <td class="py-2.5 px-3 text-xs">
+                <span class="text-slate-600">{c.pricingModel}</span> ·{' '}
+                <a href={`/clients/${c.slug}/`} class="text-blue-700 font-semibold hover:underline">手册 →</a>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )}
+
+  {spec.type === 'service-matrix' && (
+    <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+      <table class="w-full text-left border-collapse text-xs sm:text-sm">
+        <thead>
+          <tr class="bg-slate-900 text-white whitespace-nowrap">
+            <th class="py-2.5 px-3">品牌</th>
+            <th class="py-2.5 px-3">服务项目与实测/口径状态</th>
+            <th class="py-2.5 px-3">细节说明与限制边界</th>
+            <th class="py-2.5 px-3">品牌档案</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+          {serviceRows.map(({ brand, items }) => (
+            <tr class="hover:bg-slate-50/80 align-top">
+              <td class="py-2.5 px-3 font-bold text-slate-900 whitespace-nowrap">{brand.name}</td>
+              <td class="py-2.5 px-3 text-xs space-y-1">
+                {items.map((it) => (
+                  <div>
+                    <span class="font-semibold text-slate-900">{it.service}：</span>
+                    <span class={it.status === 'supported' ? 'text-emerald-700' : it.status === 'partial' ? 'text-amber-700' : 'text-rose-700'}>
+                      {it.status === 'supported' ? '实测/档案支持' : it.status === 'partial' ? '部分节点/条件限制' : '需避开/待核'}
+                    </span>
+                  </div>
+                ))}
+              </td>
+              <td class="py-2.5 px-3 text-xs text-slate-700" set:html={renderInlineMarkdown(items.map((it) => it.note).join('；'))} />
+              <td class="py-2.5 px-3 whitespace-nowrap text-xs">
+                <a href={`/brands/${brand.slug}/`} class="text-blue-700 font-semibold hover:underline">核对详情 →</a>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )}
+
+  {spec.type === 'network-telemetry' && (
+    <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+      <table class="w-full text-left border-collapse text-xs sm:text-sm">
+        <thead>
+          <tr class="bg-slate-900 text-white whitespace-nowrap">
+            <th class="py-2.5 px-3">实测截图品牌</th>
+            <th class="py-2.5 px-3">测试时间戳</th>
+            <th class="py-2.5 px-3">展示协议 / 测量工具</th>
+            <th class="py-2.5 px-3">线路架构与可信备注</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+          {manifestAssets.slice(0, 12).map((a) => {
+            const brandMatch = ALL_BRANDS.find((b) => b.name === a.brand || a.brand.includes(b.name));
+            return (
+              <tr class="hover:bg-slate-50/80">
+                <td class="py-2.5 px-3 font-bold text-slate-900 whitespace-nowrap">
+                  {brandMatch ? <a href={`/brands/${brandMatch.slug}/`} class="text-blue-700 hover:underline">{a.brand}</a> : a.brand}
+                </td>
+                <td class="py-2.5 px-3 font-mono text-xs whitespace-nowrap">{a.testedAt}</td>
+                <td class="py-2.5 px-3 text-xs text-slate-700">{a.protocolDisplayed} · {a.toolFamily}</td>
+                <td class="py-2.5 px-3 text-xs text-slate-600">{a.reviewNote || '截图可见时间戳，限单次抽样参考'}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  )}
+
+  {spec.type === 'error-triage' && (
+    <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+      <table class="w-full text-left border-collapse text-xs sm:text-sm">
+        <thead>
+          <tr class="bg-slate-900 text-white whitespace-nowrap">
+            <th class="py-2.5 px-3">日志/HTTP 错误</th>
+            <th class="py-2.5 px-3">典型归因层</th>
+            <th class="py-2.5 px-3">第一优先操作</th>
+            <th class="py-2.5 px-3">对应专篇</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+          {ERROR_CODES.map((e) => (
+            <tr class="hover:bg-slate-50/80">
+              <td class="py-2.5 px-3 font-mono font-semibold text-slate-900 whitespace-nowrap">{e.code}</td>
+              <td class="py-2.5 px-3 text-xs text-slate-700">{e.category}</td>
+              <td class="py-2.5 px-3 text-xs text-slate-700" set:html={renderInlineMarkdown(e.quickFix)} />
+              <td class="py-2.5 px-3 text-xs whitespace-nowrap">
+                <a href={e.articleHref} class="text-blue-700 font-semibold hover:underline">查看专篇 →</a>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )}
+</section>
